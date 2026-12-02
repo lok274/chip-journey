@@ -1,0 +1,20 @@
+html[data-sector=solar] { --studio-blue:#059669; --studio-blue-text:#047857; --studio-blue-soft:#e7f7ef; --sector-cta:#047857; --sector-secondary:#d97706; }
+html[data-sector=ev] { --studio-blue:#4f46e5; --studio-blue-text:#4338ca; --studio-blue-soft:#eeecff; --sector-cta:#4338ca; --sector-secondary:#9333ea; }
+html[data-sector=biopharma] { --studio-blue:#a33672; --studio-blue-text:#9d245f; --studio-blue-soft:#fff0f6; --sector-cta:#9d245f; --sector-secondary:#7256ae; }
+html[data-sector=renewable] { --studio-blue:#008573; --studio-blue-text:#006b5d; --studio-blue-soft:#e2f7f0; --sector-cta:#006b5d; --sector-secondary:#ca8a04; }
+html[data-sector=solar][data-theme=dark] { --studio-blue:#5ee0af; --studio-blue-text:#a5f3d0; --studio-blue-soft:#174337; }
+html[data-sector=ev][data-theme=dark] { --studio-blue:#b4b2ff; --studio-blue-text:#c7c4ff; --studio-blue-soft:#30295a; }
+html[data-sector=biopharma][data-theme=dark] { --studio-blue:#ffa9d0; --studio-blue-text:#ffd0e2; --studio-blue-soft:#51283f; }
+html[data-sector=renewable][data-theme=dark] { --studio-blue:#70e1c1; --studio-blue-text:#b5f4df; --studio-blue-soft:#164335; }
+html[data-sector] .studio-brand-mark { background:linear-gradient(135deg,var(--sector-cta),var(--sector-secondary)); }
+html[data-sector] .studio-current-module { border-color:var(--studio-blue); }
+html[data-sector] .status-dot, html[data-sector] .studio-progress::before { background:var(--sector-cta); }
+html[data-sector] .hero-actions .primary, html[data-sector] .action, html[data-sector] .next, html[data-sector] .quiz-next, html[data-sector] .career-filter-buttons button[aria-pressed=true] { background:var(--sector-cta); border-color:var(--sector-cta); color:#fff; }
+html[data-sector] .hero-actions .primary:hover, html[data-sector] .action:hover, html[data-sector] .next:hover { filter:brightness(.9); }
+html[data-sector] .action:disabled { background:#2b998c; opacity:1; }
+html[data-sector] .quiz-progress progress::-webkit-progress-value { background:var(--sector-cta); }
+html[data-sector] .quiz-progress progress::-moz-progress-bar { background:var(--sector-cta); }
+html[data-sector] #studio-hero-bar { accent-color:var(--sector-cta); }
+html[data-sector] .quiz-card-option:has(input:checked) { border-color:var(--studio-blue); }
+html[data-sector] .concept-tag { color:var(--studio-blue-text); background:var(--studio-blue-soft); }
+html[data-sector] .material-icon { color:var(--studio-blue-text); background:var(--studio-blue-soft); }

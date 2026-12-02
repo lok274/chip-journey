@@ -40,6 +40,9 @@ body { background: var(--studio-page); color: var(--studio-text); }
 .studio-current-module strong, .studio-current-module small { display: block; }
 .studio-current-module strong { font-size: 14px; }
 .studio-current-module small { color: var(--studio-muted); font-size: 12px; }
+.studio-other-module { display:flex; align-items:center; gap:11px; min-height:44px; padding:9px 11px; border-radius:10px; color:var(--studio-muted); text-decoration:none; font-size:14px; font-weight:700; }
+.studio-other-module:hover, .studio-other-module:focus-visible { background:var(--studio-soft); color:var(--studio-text); }
+.studio-other-module > span:first-child { font-size:20px; line-height:1; }
 .studio-nav { display: grid; gap: 3px; margin-bottom: 20px; }
 .studio-nav a { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 10px; border-radius: 8px; color: var(--studio-muted); text-decoration: none; font-size: 14px; font-weight: 700; }
 .studio-nav a span { color: var(--studio-muted); font-family: ui-monospace, monospace; font-size: 12px; }

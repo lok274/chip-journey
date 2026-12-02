@@ -1,4 +1,4 @@
-window.initQuizUI = function initQuizUI() {
+window.initQuizUI = function initQuizUI({ recommendation = { name: '太陽能光伏產業', href: 'solar/', description: '從矽材料、太陽能電池到發電系統，探索能源與半導體的聯繫。' } } = {}) {
   const questions = window.CHIP_FINAL_QUIZ;
   const quiz = document.getElementById('final-quiz');
   const summary = document.getElementById('quiz-score');
@@ -59,7 +59,7 @@ window.initQuizUI = function initQuizUI() {
         <h4>你答對了 <strong>${score} / ${questions.length}</strong> 題</h4>
         <p>每次練習都是認識晶片多一點的機會。你可以回看題目，或重新挑戰。</p>
         <div class="quiz-card-actions"><button class="quiz-back" type="button" data-quiz-action="review">回看題目</button><button class="quiz-next" type="button" data-quiz-action="restart">重新挑戰</button></div>
-        <div class="quiz-recommendation"><span>探索下一個行業</span><h5>半導體材料與設備</h5><p>深入了解晶圓、化學材料及製造設備如何支持晶片生產，看看材料及設備工程師的工作。</p><a href="#industry-materials">探索材料與設備</a></div>
+        <div class="quiz-recommendation"><span>探索下一個行業</span><h5>${recommendation.name}</h5><p>${recommendation.description}</p><a href="${recommendation.href}">探索${recommendation.name}</a></div>
       </div>`;
     summary.querySelector('.quiz-result').focus();
   }

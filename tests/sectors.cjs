@@ -1,0 +1,89 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM } = require('jsdom');
+
+for (const [id, count] of [['solar', 6], ['ev', 8], ['biopharma', 6], ['renewable', 6]]) {
+  const dom = new JSDOM(fs.readFileSync(path.join(id, 'index.html'), 'utf8'), {
+    url: `https://example.org/chip-journey/${id}/`, runScripts: 'outside-only'
+  });
+  const { window } = dom;
+  const { document } = window;
+  for (const el of document.querySelectorAll('script[src], link[rel=stylesheet]')) {
+    const ref = (el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
+    assert.ok(fs.existsSync(path.resolve(id, ref)), `${id}: missing asset ${ref}`);
+  }
+  assert.equal(document.querySelectorAll('.studio-modules a').length, 6);
+  window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  for (const file of [`${id}/data.js`, 'quiz-ui.js', 'studio-shell.js', 'sector-app.js']) window.eval(fs.readFileSync(file, 'utf8'));
+  const data = window.SECTOR_DATA;
+  const find = selector => document.querySelector(selector);
+  const click = selector => { const el = find(selector); assert.ok(el, `${id}: missing ${selector}`); el.click(); return el; };
+  assert.equal(data.steps.length, count);
+  assert.equal(find('#sector-name').textContent, data.name);
+  assert.equal(document.querySelectorAll('.industry-card').length, 6);
+  assert.equal(document.querySelectorAll('#glossary-list details').length, data.glossary.length);
+  assert.equal(find('#studio-hero-bar').max, count);
+  for (let i = 0; i < count; i++) {
+    click(`[data-step="${i}"]`);
+    assert.equal(find('#step-title').textContent, data.steps[i].title);
+    assert.match(find('#process-visual').innerHTML, /<svg/);
+    const beforeScene = find('#process-visual [data-scene]').innerHTML;
+    assert.ok(data.steps[i].detail.length && data.steps[i].industry);
+    assert.ok(data.steps[i].quiz.answer >= 0 && data.steps[i].quiz.answer < data.steps[i].quiz.options.length);
+    click('#action-button');
+    assert.notEqual(find('#process-visual [data-scene]').innerHTML, beforeScene, `${id}: visual for step ${i + 1} must change`);
+    assert.match(find(`[data-step="${i}"]`).getAttribute('aria-label'), /已完成/);
+  }
+  assert.equal(find('#studio-hero-bar').value, count);
+  assert.equal(find('#studio-hero-progress').textContent, `${count} / ${count}`);
+  click('#tab-question');
+  const answer = data.steps[count - 1].quiz.answer;
+  const feedback = find('#step-quiz .quiz-feedback');
+  click(`[data-mini-answer="${answer}"]`);
+  assert.equal(find('#step-quiz .quiz-feedback'), feedback);
+  assert.match(find('#step-quiz .quiz-feedback').textContent, /答對了/);
+  click('[data-career-filter="軟件與數據"]');
+  assert.ok(document.querySelectorAll('.industry-card').length > 0);
+  const link = find('[data-related-step]');
+  const stepIndex = Number(link.dataset.relatedStep);
+  link.click();
+  assert.equal(find('#step-title').textContent, data.steps[stepIndex].title);
+  assert.equal(window.location.hash, '#lab');
+  const search = find('#glossary-search');
+  search.value = 'no-match-123';
+  search.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.match(find('#glossary-status').textContent, /找不到/);
+  search.value = '';
+  search.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.equal(document.querySelectorAll('#glossary-list details').length, data.glossary.length);
+  assert.equal(find('[data-quiz-action=next]').disabled, true);
+  data.finalQuiz.forEach(question => {
+    const input = find(`input[name="final-quiz-answer"][value="${question.answer}"]`);
+    assert.ok(input);
+    input.checked = true;
+    input.dispatchEvent(new window.Event('change', { bubbles: true }));
+    click('[data-quiz-action=next]');
+  });
+  assert.match(find('#quiz-score').textContent, /6\s*\/\s*6/);
+  assert.equal(find('.quiz-recommendation a').getAttribute('href'), data.next.href);
+  assert.ok(data.sources.every(source => source.url.startsWith('https://')));
+  assert.ok(data.industries.every(item => item.steps.every(i => Number.isInteger(i) && i >= 0 && i < count)));
+  assert.ok(fs.existsSync(path.join(id, data.next.href, 'index.html')));
+  dom.window.close();
+}
+const catalogDom = new JSDOM(fs.readFileSync('catalog.html', 'utf8'), { url: 'https://example.org/chip-journey/catalog.html', runScripts: 'outside-only' });
+catalogDom.window.localStorage.setItem('chip-journey-theme', 'dark');
+catalogDom.window.eval(fs.readFileSync('catalog-theme.js', 'utf8'));
+const catalog = catalogDom.window.document;
+assert.equal(catalog.documentElement.dataset.theme, 'dark');
+catalog.querySelector('#catalog-theme').click();
+assert.equal(catalog.documentElement.dataset.theme, 'light');
+assert.equal(catalog.querySelectorAll('.catalog-card').length, 12);
+assert.equal(catalog.querySelectorAll('.catalog-ready').length, 5);
+for (const link of catalog.querySelectorAll('.catalog-ready')) {
+  const target = link.getAttribute('href');
+  assert.ok(fs.existsSync(path.resolve(target, 'index.html')), `Missing catalog target ${target}`);
+}
+catalogDom.window.close();
+console.log('通過：四個新行業的步驟、圖解、進度、篩選、術語、測驗和跨行業連結。');

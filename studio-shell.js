@@ -78,7 +78,7 @@
     const { completed, total } = event.detail || {};
     if (!Number.isFinite(completed) || !Number.isFinite(total) || total < 1) return;
     const value = Math.max(0, Math.min(completed, total));
-    progress.textContent = `已完成 ${value} / ${total} 工序`;
+    progress.textContent = `已完成 ${value} / ${total} 步驟`;
     heroProgress.textContent = `${value} / ${total}`;
     heroBar.max = total;
     heroBar.value = value;
