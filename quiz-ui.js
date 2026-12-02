@@ -1,0 +1,87 @@
+window.initQuizUI = function initQuizUI() {
+  const questions = window.CHIP_FINAL_QUIZ;
+  const quiz = document.getElementById('final-quiz');
+  const summary = document.getElementById('quiz-score');
+  const answers = Array(questions.length).fill(null);
+  let index = 0;
+
+  function updateAnswerDisplay() {
+    const question = questions[index];
+    const answer = answers[index];
+    const answered = answers.filter(value => value !== null).length;
+    const feedback = quiz.querySelector('.quiz-card-feedback');
+    const next = quiz.querySelector('[data-quiz-action="next"]');
+    const progress = quiz.querySelector('progress');
+    const progressLabel = quiz.querySelector('.quiz-progress-label');
+    progress.value = answered;
+    progressLabel.textContent = `已回答 ${answered} / ${questions.length} 題`;
+    next.disabled = answer === null;
+    if (answer === null) {
+      feedback.textContent = '';
+      feedback.classList.remove('incorrect');
+    } else {
+      const correct = answer === question.answer;
+      feedback.textContent = `${correct ? '答對了！' : '再想想。'} ${question.explanation}`;
+      feedback.classList.toggle('incorrect', !correct);
+    }
+  }
+
+  function showQuestion(moveFocus = false) {
+    const question = questions[index];
+    quiz.hidden = false;
+    summary.innerHTML = '';
+    quiz.innerHTML = `
+      <div class="quiz-progress">
+        <div class="quiz-progress-top"><span>第 ${index + 1} / ${questions.length} 題</span><label class="quiz-progress-label" for="quiz-progress"></label></div>
+        <progress id="quiz-progress" max="${questions.length}" value="0"></progress>
+      </div>
+      <fieldset class="quiz-card">
+        <legend class="quiz-card-question" tabindex="-1">${question.question}</legend>
+        <div class="quiz-card-options">${question.options.map((option, i) => `
+          <label class="quiz-card-option"><input type="radio" name="final-quiz-answer" value="${i}" ${answers[index] === i ? 'checked' : ''}><span>${option}</span></label>`).join('')}
+        </div>
+        <p class="quiz-card-feedback" role="status" aria-live="polite"></p>
+      </fieldset>
+      <div class="quiz-card-actions">
+        <button class="quiz-back" type="button" data-quiz-action="back" ${index === 0 ? 'disabled' : ''}>上一題</button>
+        <button class="quiz-next" type="button" data-quiz-action="next">${index === questions.length - 1 ? '查看成績' : '下一題'}</button>
+      </div>`;
+    updateAnswerDisplay();
+    if (moveFocus) quiz.querySelector('.quiz-card-question').focus();
+  }
+
+  function showResult() {
+    const score = answers.filter((answer, i) => answer === questions[i].answer).length;
+    quiz.hidden = true;
+    summary.innerHTML = `
+      <div class="quiz-result" tabindex="-1">
+        <span class="quiz-result-label">測驗完成</span>
+        <h4>你答對了 <strong>${score} / ${questions.length}</strong> 題</h4>
+        <p>每次練習都是認識晶片多一點的機會。你可以回看題目，或重新挑戰。</p>
+        <div class="quiz-card-actions"><button class="quiz-back" type="button" data-quiz-action="review">回看題目</button><button class="quiz-next" type="button" data-quiz-action="restart">重新挑戰</button></div>
+        <div class="quiz-recommendation"><span>探索下一個行業</span><h5>半導體材料與設備</h5><p>深入了解晶圓、化學材料及製造設備如何支持晶片生產，看看材料及設備工程師的工作。</p><a href="#industry-materials">探索材料與設備</a></div>
+      </div>`;
+    summary.querySelector('.quiz-result').focus();
+  }
+
+  quiz.addEventListener('change', event => {
+    const choice = event.target;
+    if (choice.name !== 'final-quiz-answer') return;
+    answers[index] = Number(choice.value);
+    updateAnswerDisplay();
+  });
+  quiz.addEventListener('click', event => {
+    const action = event.target.closest('[data-quiz-action]')?.dataset.quizAction;
+    if (action === 'back' && index > 0) { index--; showQuestion(true); }
+    if (action === 'next' && answers[index] !== null) {
+      if (index < questions.length - 1) { index++; showQuestion(true); }
+      else showResult();
+    }
+  });
+  summary.addEventListener('click', event => {
+    const action = event.target.closest('[data-quiz-action]')?.dataset.quizAction;
+    if (action === 'review') { index = questions.length - 1; showQuestion(true); }
+    if (action === 'restart') { answers.fill(null); index = 0; showQuestion(true); }
+  });
+  showQuestion();
+};

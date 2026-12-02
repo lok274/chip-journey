@@ -1,53 +1,84 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const vm = require('node:vm');
+const { JSDOM } = require('jsdom');
 
-const elements = new Map();
-function element(id) {
-  if (!elements.has(id)) elements.set(id, {
-    id, textContent: '', innerHTML: '', disabled: false, dataset: {}, attributes: {},
-    listeners: {}, classList: { toggle() {} },
-    addEventListener(name, handler) { this.listeners[name] = handler; },
-    setAttribute(name, value) { this.attributes[name] = value; }
-  });
-  return elements.get(id);
+const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { url: 'https://example.org/chip-journey/', runScripts: 'outside-only' });
+const { window } = dom;
+const { document } = window;
+for (const file of ['lessons.js', 'industry.js', 'industry-ui.js', 'quiz-ui.js', 'app.js']) window.eval(fs.readFileSync(file, 'utf8'));
+const find = selector => document.querySelector(selector);
+const click = selector => { const item = find(selector); assert.ok(item, `Missing ${selector}`); item.click(); return item; };
+const labTab = find('.lab-tabs');
+assert.equal(find('[role=tab][aria-selected=true]').textContent, '原理');
+click('#tab-question');
+assert.equal(find('#panel-question').hidden, false);
+assert.equal(find('#panel-principle').hidden, true);
+find('#tab-question').focus();
+labTab.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+assert.equal(document.activeElement.id, 'tab-principle');
+assert.equal(document.activeElement.getAttribute('aria-selected'), 'true');
+click('#tab-question');
+click('#step-quiz [data-answer="1"]');
+assert.match(find('#step-quiz .quiz-feedback').textContent, /答對了/);
+click('#action-button');
+assert.match(find('[data-step="0"]').getAttribute('aria-label'), /已完成/);
+assert.ok(find('[data-step="0"] .step-done'));
+assert.match(find('#step-quiz .quiz-feedback').textContent, /答對了/);
+assert.equal(find('#tab-question').getAttribute('aria-selected'), 'true');
+click('#next-step');
+assert.equal(find('#step-title').textContent, '沉積薄膜');
+click('#action-button');
+assert.match(find('#progress-text').textContent, /2 \/ 10/);
+for (let i = 2; i < 10; i++) {
+  click(`[data-step="${i}"]`);
+  assert.equal(find('#step-title').textContent, window.CHIP_LESSONS[i].title);
+  click('#action-button');
+  assert.match(find(`[data-step="${i}"]`).getAttribute('aria-label'), /已完成/);
 }
-const document = { getElementById: element, listeners: {}, addEventListener(name, handler) { this.listeners[name] = handler; } };
-const context = vm.createContext({ window: {}, document, location: { hash: '' }, console });
-for (const file of ['lessons.js', 'industry.js', 'app.js']) vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
-const lessons = context.window.CHIP_LESSONS;
-assert.equal(lessons.length, 10);
-assert.equal(context.window.CHIP_INDUSTRY.length, 6);
-assert.equal(context.window.CHIP_FINAL_QUIZ.length, 6);
-assert.equal(context.window.CHIP_GLOSSARY.length, 12);
-assert.equal(element('step-title').textContent, lessons[0].title);
-for (let i = 0; i < lessons.length; i++) {
-  assert.equal(element('step-title').textContent, lessons[i].title);
-  assert.match(element('process-visual').innerHTML, /<svg/);
-  assert.equal(element('action-button').disabled, false);
-  element('action-button').listeners.click();
-  assert.equal(element('action-button').disabled, true);
-  assert.match(element('action-result').textContent, /操作完成/);
-  assert.match(element('progress-text').textContent, new RegExp(`${i + 1} / 10`));
-  if (i < lessons.length - 1) element('next-step').listeners.click();
+assert.match(find('#progress-text').textContent, /10 \/ 10/);
+
+assert.equal(document.querySelectorAll('.industry-card').length, 6);
+click('[data-career-filter="軟件與數據"]');
+assert.equal(find('[data-career-filter="軟件與數據"]').getAttribute('aria-pressed'), 'true');
+assert.equal([...document.querySelectorAll('.industry-card')].filter(card => !card.hidden).length, 2);
+assert.match(find('#industry-tools .career-list').textContent, /軟件工程師/);
+assert.doesNotMatch(find('#industry-tools .career-list').textContent, /電路模組設計工程師/);
+click('[data-career-filter="全部"]');
+click('#industry-fabrication [data-related-step="2"]');
+assert.equal(find('#step-title').textContent, '光刻：畫出圖案');
+assert.equal(window.location.hash, '#lab');
+
+const search = find('#glossary-search');
+function searchFor(value) { search.value = value; search.dispatchEvent(new window.Event('input', { bubbles: true })); }
+searchFor(' 光刻 ');
+assert.ok([...document.querySelectorAll('#glossary-list summary')].some(el => el.textContent.includes('光刻')));
+searchFor('not-a-term');
+assert.match(find('#glossary-status').textContent, /找不到/);
+searchFor('');
+assert.equal(document.querySelectorAll('#glossary-list details').length, 12);
+
+const quiz = find('#final-quiz');
+assert.equal(quiz.querySelectorAll('fieldset').length, 1);
+assert.equal(find('[data-quiz-action=next]').disabled, true);
+const answers = window.CHIP_FINAL_QUIZ;
+function choose(n) { const input = find(`input[name="final-quiz-answer"][value="${n}"]`); input.checked = true; input.dispatchEvent(new window.Event('change', { bubbles: true })); }
+for (let i = 0; i < answers.length; i++) {
+  choose(i === 0 ? (answers[i].answer + 1) % answers[i].options.length : answers[i].answer);
+  assert.equal(find('[data-quiz-action=next]').disabled, false);
+  click('[data-quiz-action=next]');
 }
-element('next-step').listeners.click();
-assert.equal(context.location.hash, 'industry');
-element('previous-step').listeners.click();
-assert.equal(element('step-title').textContent, lessons[8].title);
-assert.equal(element('action-button').disabled, true);
-for (const q of [...lessons.map(item => item.quiz), ...context.window.CHIP_FINAL_QUIZ]) {
-  assert.ok(q.options.length >= 2);
-  assert.ok(q.answer >= 0 && q.answer < q.options.length);
-  assert.ok(q.explanation);
-}
-for (let i = 0; i < context.window.CHIP_FINAL_QUIZ.length; i++) {
-  const q = context.window.CHIP_FINAL_QUIZ[i];
-  const feedback = { textContent: '', classList: { toggle() {} } };
-  const container = { querySelectorAll: () => [button], querySelector: () => feedback };
-  const button = { dataset: { quiz: 'final', question: String(i), answer: String(q.answer) }, classList: { toggle() {} }, setAttribute() {}, closest: selector => selector === '[data-quiz]' ? button : container };
-  document.listeners.click({ target: button });
-  assert.match(feedback.textContent, /答對了/);
-}
-assert.match(element('quiz-score').textContent, /答對 6 題/);
-console.log('通過：10 個工序操作、進度與導覽、資料結構及 6 題綜合測驗。');
+assert.match(find('#quiz-score').textContent, /5\s*\/\s*6/);
+click('[data-quiz-action=review]');
+for (let i = 5; i > 0; i--) click('[data-quiz-action=back]');
+choose(answers[0].answer);
+for (let i = 0; i < 6; i++) click('[data-quiz-action=next]');
+assert.match(find('#quiz-score').textContent, /6\s*\/\s*6/);
+click('[data-career-filter="軟件與數據"]');
+assert.equal(find('#industry-materials').hidden, true);
+click('a[href="#industry-materials"]');
+assert.equal(find('#industry-materials').hidden, false);
+click('[data-quiz-action=restart]');
+assert.equal(find('[data-quiz-action=next]').disabled, true);
+assert.match(find('.quiz-progress-label').textContent, /0 \/ 6/);
+console.log('通過：分頁與鍵盤、工序完成、產業篩選與跳轉、術語搜尋、逐題測驗與推薦。');
+dom.window.close();

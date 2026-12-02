@@ -1,0 +1,12 @@
+.career-filter-heading { font-weight: 800; font-size: .95rem; margin-bottom: .65rem; }
+.career-filter-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.career-filter-buttons button, .related-step-buttons button { min-height: 44px; border: 1px solid #c6d6e9; border-radius: 999px; background: #fff; color: #34526d; padding: .55rem .9rem; font: inherit; font-size: .85rem; font-weight: 700; }
+.career-filter-buttons button:hover, .related-step-buttons button:hover { border-color: #2874d6; color: #1764bf; background: #f0f6ff; }
+.career-filter-buttons button[aria-pressed="true"] { color: #fff; background: #216bc9; border-color: #216bc9; }
+.career-filter-status { min-height: 1.5em; color: #60748a; font-size: .85rem; margin: .65rem 0 1.2rem; }
+.industry-card[hidden] { display: none; }
+.related-steps { border-top: 1px solid #e3ebf4; margin-top: 1rem; padding-top: .9rem; }
+.related-steps > span { display: block; color: #637b93; font-size: .8rem; font-weight: 700; margin-bottom: .5rem; }
+.related-step-buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+.related-step-buttons button { border-radius: 7px; font-size: .8rem; padding: .4rem .65rem; text-align: left; }
+@media (pointer: coarse) { .career-filter-buttons button, .related-step-buttons button { min-height: 48px; } }

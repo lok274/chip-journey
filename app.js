@@ -1,7 +1,7 @@
 (() => {
   const lessons = window.CHIP_LESSONS;
   const completed = new Set();
-  const answers = new Map();
+  const stepAnswers = new Map();
   let current = 0;
   const $ = (id) => document.getElementById(id);
   const svgText = (x, y, text, color = '#4d6c86', size = 14) => `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}" font-family="sans-serif">${text}</text>`;
@@ -25,13 +25,23 @@
     return `<svg viewBox="0 0 400 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
   }
   function quizMarkup(q, prefix, index) {
-    return `<div class="quiz-question"><p>${q.question}</p><div class="quiz-options" role="group" aria-label="${q.question}">${q.options.map((option, i) => `<button type="button" class="quiz-option" data-quiz="${prefix}" data-question="${index}" data-answer="${i}" aria-pressed="false">${option}</button>`).join('')}</div><p class="quiz-feedback" aria-live="polite"></p></div>`;
+    const selected = stepAnswers.get(index);
+    const feedback = selected === undefined ? '' : `${selected === q.answer ? '答對了！' : '再想想。'} ${q.explanation}`;
+    return `<div class="quiz-question"><p>${q.question}</p><div class="quiz-options" role="group" aria-label="${q.question}">${q.options.map((option, i) => `<button type="button" class="quiz-option${selected === i ? ' selected' : ''}" data-quiz="${prefix}" data-question="${index}" data-answer="${i}" aria-pressed="${selected === i}">${option}</button>`).join('')}</div><p class="quiz-feedback" aria-live="polite">${feedback}</p></div>`;
   }
   function renderStep() {
     const step = lessons[current];
     const done = completed.has(current);
     $('step-count').textContent = `${lessons.length} 個工序`;
-    $('step-nav').innerHTML = lessons.map((s, i) => `<button type="button" data-step="${i}" class="${i === current ? 'active' : ''}" ${i === current ? 'aria-current="step"' : ''}><span class="step-num">${String(i + 1).padStart(2, '0')}</span>${s.title}</button>`).join('');
+    $('step-nav').innerHTML = lessons.map((s, i) => `<button type="button" data-step="${i}" class="${i === current ? 'active' : ''}" aria-label="第 ${i + 1} 步：${s.title}，${completed.has(i) ? '已完成' : '未完成'}" ${i === current ? 'aria-current="step"' : ''}><span class="step-num">${String(i + 1).padStart(2, '0')}</span><span class="step-name">${s.title}</span>${completed.has(i) ? '<span class="step-done" aria-hidden="true">✓</span>' : ''}</button>`).join('');
+    const stepNav = $('step-nav');
+    if (stepNav.scrollWidth > stepNav.clientWidth) {
+      const active = stepNav.querySelector('[aria-current="step"]');
+      const containerRect = stepNav.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      if (activeRect.left < containerRect.left) stepNav.scrollBy({ left: activeRect.left - containerRect.left });
+      else if (activeRect.right > containerRect.right) stepNav.scrollBy({ left: activeRect.right - containerRect.right });
+    }
     $('step-label').textContent = `STEP ${String(current + 1).padStart(2, '0')} / ${String(lessons.length).padStart(2, '0')}`;
     $('step-title').textContent = step.title;
     $('step-subtitle').textContent = step.subtitle;
@@ -49,36 +59,68 @@
     $('next-step').innerHTML = current === lessons.length - 1 ? '探索產業地圖 <span aria-hidden="true">→</span>' : '下一個工序 <span aria-hidden="true">→</span>';
     $('progress-text').textContent = `已操作 ${completed.size} / ${lessons.length} 步`;
   }
+  function renderGlossary(query = '') {
+    const term = query.trim().toLocaleLowerCase();
+    const matches = window.CHIP_GLOSSARY.filter(item => `${item.term} ${item.definition}`.toLocaleLowerCase().includes(term));
+    $('glossary-list').innerHTML = matches.map(item => `<details><summary>${item.term}<span>＋</span></summary><p>${item.definition}</p></details>`).join('');
+    $('glossary-status').textContent = matches.length ? `找到 ${matches.length} 個術語` : '找不到符合的術語，請試試其他關鍵字。';
+  }
+  function activateTab(tab, focus = false) {
+    document.querySelectorAll('.lab-tabs [role="tab"]').forEach(item => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+    });
+    if (focus) tab.focus();
+  }
   function init() {
     renderStep();
-    $('industry-grid').innerHTML = window.CHIP_INDUSTRY.map((item, i) => `<article class="industry-card"><span class="industry-number">${String(i + 1).padStart(2, '0')} / ${['DESIGN','TOOLS','MATERIALS','FABRICATION','PACKAGING','PRODUCTS'][i]}</span><h3>${item.title}</h3><p>${item.description}</p><div class="career">相關職業：${item.careers.join('、')}</div></article>`).join('');
-    $('glossary-list').innerHTML = window.CHIP_GLOSSARY.map(item => `<details><summary>${item.term}<span>＋</span></summary><p>${item.definition}</p></details>`).join('');
-    $('final-quiz').innerHTML = window.CHIP_FINAL_QUIZ.map((q, i) => `<fieldset><legend>${i + 1}. ${q.question}</legend><div class="quiz-options" role="group" aria-label="${q.question}">${q.options.map((option, j) => `<button type="button" class="quiz-option" data-quiz="final" data-question="${i}" data-answer="${j}" aria-pressed="false">${option}</button>`).join('')}</div><p class="quiz-feedback" aria-live="polite"></p></fieldset>`).join('');
+    window.initIndustryUI({ onStep(index) {
+      current = index;
+      renderStep();
+      location.hash = 'lab';
+      $('step-title').focus({ preventScroll: true });
+    } });
+    window.initQuizUI();
+    renderGlossary();
+    $('glossary-search').addEventListener('input', event => renderGlossary(event.target.value));
+    const tablist = document.querySelector('.lab-tabs');
+    tablist.addEventListener('click', event => {
+      const tab = event.target.closest('[role="tab"]');
+      if (tab) activateTab(tab);
+    });
+    tablist.addEventListener('keydown', event => {
+      const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+      const currentIndex = tabs.indexOf(document.activeElement);
+      if (currentIndex < 0) return;
+      let next;
+      if (event.key === 'ArrowRight') next = (currentIndex + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (currentIndex + tabs.length - 1) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      activateTab(tabs[next], true);
+    });
   }
   $('step-nav').addEventListener('click', event => {
     const button = event.target.closest('[data-step]');
-    if (button) { current = Number(button.dataset.step); renderStep(); }
+    if (button) { current = Number(button.dataset.step); renderStep(); $('step-nav').querySelector(`[data-step="${current}"]`).focus(); }
   });
   $('action-button').addEventListener('click', () => { completed.add(current); renderStep(); $('action-result').textContent = '操作完成！' + lessons[current].summary; });
   $('previous-step').addEventListener('click', () => { if (current > 0) { current--; renderStep(); } });
   $('next-step').addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else { location.hash = 'industry'; } });
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-quiz]');
+    const button = event.target.closest('[data-quiz="step"]');
     if (!button) return;
     const index = Number(button.dataset.question);
-    const isFinal = button.dataset.quiz === 'final';
-    const q = isFinal ? window.CHIP_FINAL_QUIZ[index] : lessons[index].quiz;
+    const q = lessons[index].quiz;
     const answer = Number(button.dataset.answer);
-    const container = button.closest(isFinal ? 'fieldset' : '.quiz-question');
+    const container = button.closest('.quiz-question');
     container.querySelectorAll('.quiz-option').forEach(option => { const selected = option === button; option.classList.toggle('selected', selected); option.setAttribute('aria-pressed', String(selected)); });
-    const correct = answer === q.answer;
-    const feedback = container.querySelector('.quiz-feedback');
-    feedback.textContent = `${correct ? '答對了！' : '再想想。'} ${q.explanation}`;
-    feedback.classList.toggle('incorrect', !correct);
-    if (isFinal) {
-      answers.set(index, correct);
-      $('quiz-score').textContent = answers.size === window.CHIP_FINAL_QUIZ.length ? `已完成 ${answers.size} 題，目前答對 ${[...answers.values()].filter(Boolean).length} 題。可以重新選擇答案。` : `已回答 ${answers.size} / ${window.CHIP_FINAL_QUIZ.length} 題`;
-    }
+    stepAnswers.set(index, answer);
+    container.querySelector('.quiz-feedback').textContent = `${answer === q.answer ? '答對了！' : '再想想。'} ${q.explanation}`;
   });
   init();
 })();

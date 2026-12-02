@@ -1,0 +1,6 @@
+{
+  "name": "chip-journey",
+  "private": true,
+  "scripts": { "test": "node tests/smoke.cjs" },
+  "devDependencies": { "jsdom": "31.0.1" }
+}
