@@ -6,7 +6,7 @@
   const completed = new Set();
   const miniAnswers = new Map();
   let current = 0;
-  const categories = ['全部', '研發設計', '工程製造', '軟件與數據'];
+  const categories = data.categories || ['全部', '研發設計', '工程製造', '軟件與數據'];
   let category = '全部';
   window.CHIP_FINAL_QUIZ = data.finalQuiz;
 
@@ -36,7 +36,13 @@
     hydro: '<path d="M80 96q30-13 60 0t60 0t60 0t60 0v68H80z" fill="#b4dff1"/><circle cx="220" cy="125" r="30" fill="#659fc3" stroke="#3e799d" stroke-width="4"/><path d="M220 98v54m-27-27h54m-46-19 38 38m0-38-38 38" stroke="#e1f1f7" stroke-width="3"/>',
     geothermal: '<path d="M80 105h240v65H80z" fill="#e9d2b5"/><path d="M102 140q27-18 54 0t54 0t54 0" fill="none" stroke="#da9370" stroke-width="5"/><path d="M170 153V80h70v52" fill="none" stroke="#678dad" stroke-width="7"/><path d="M180 69q-10-11 0-20m25 20q-10-11 0-20m25 20q-10-11 0-20" fill="none" stroke="#b8c8d5" stroke-width="4"/>',
     powergrid: '<path d="M89 164h222M125 164l35-96h80l35 96M160 69l-20 95m100-95 20 95M138 120h124M149 93h102" fill="none" stroke="#6089a4" stroke-width="5"/><path d="M80 78h240" stroke="#9ab8c8" stroke-width="4"/>',
-    balance: '<rect x="94" y="64" width="212" height="113" rx="10" fill="#e0ecf7" stroke="#668cb5" stroke-width="4"/><path d="M115 145l36-24 28 10 30-39 29 14 45-25" fill="none" stroke="#4ba78e" stroke-width="6"/><circle cx="151" cy="121" r="5" fill="#4ba78e"/><circle cx="209" cy="92" r="5" fill="#4ba78e"/>'
+    balance: '<rect x="94" y="64" width="212" height="113" rx="10" fill="#e0ecf7" stroke="#668cb5" stroke-width="4"/><path d="M115 145l36-24 28 10 30-39 29 14 45-25" fill="none" stroke="#4ba78e" stroke-width="6"/><circle cx="151" cy="121" r="5" fill="#4ba78e"/><circle cx="209" cy="92" r="5" fill="#4ba78e"/>',
+    deposit: '<path d="M103 89l97-45 97 45zM118 98h164v65H118z" fill="#d8e8f4" stroke="#6085a5" stroke-width="4"/><path d="M151 101v59m49-59v59m49-59v59M104 166h192" stroke="#6085a5" stroke-width="5"/><circle cx="200" cy="76" r="13" fill="#b69251"/>',
+    credit: '<rect x="74" y="84" width="95" height="68" rx="8" fill="#d8e8f4" stroke="#6085a5" stroke-width="3"/><rect x="233" y="84" width="95" height="68" rx="8" fill="#e8e0ca" stroke="#b69251" stroke-width="3"/><path d="M170 101h62m-8-7 8 7-8 7M230 134h-61m8-7-8 7 8 7" fill="none" stroke="#6e8fa3" stroke-width="4"/>',
+    payment: '<rect x="78" y="78" width="100" height="74" rx="9" fill="#d8e8f4" stroke="#6085a5" stroke-width="4"/><rect x="224" y="78" width="100" height="74" rx="9" fill="#e8e0ca" stroke="#b69251" stroke-width="4"/><path d="M179 115h44m-9-9 9 9-9 9" fill="none" stroke="#6e8fa3" stroke-width="4"/>',
+    insurance: '<path d="M200 53l61 22v42c0 32-24 48-61 60-37-12-61-28-61-60V75z" fill="#e8e0ca" stroke="#b69251" stroke-width="4"/><path d="M174 113h52M200 87v52" stroke="#a37c3d" stroke-width="5"/>',
+    markets: '<rect x="88" y="69" width="224" height="104" rx="9" fill="#e2edf6" stroke="#789bb4" stroke-width="4"/><path d="M110 148l35-31 35 15 35-45 35 14 40-23" fill="none" stroke="#a68547" stroke-width="5"/><circle cx="180" cy="132" r="5" fill="#a68547"/>',
+    oversight: '<rect x="120" y="57" width="160" height="121" rx="9" fill="#e6edf4" stroke="#789bb4" stroke-width="4"/><path d="M144 90h108m-108 25h108m-108 25h65" stroke="#88a6ba" stroke-width="5"/><circle cx="250" cy="150" r="23" fill="#e8d9b5" stroke="#a68547" stroke-width="4"/>'
   };
   const beforeSymbols = {
     material: '<path d="M108 148l35-72 36 29 31-51 74 94z" fill="#d6c4a4" stroke="#9e8a70" stroke-width="4"/><path d="M164 132l22-28 22 28" fill="none" stroke="#9e8a70" stroke-width="3"/>',
@@ -64,7 +70,13 @@
     hydro: '<path d="M75 90q30-15 60 0t60 0t60 0t60 0M75 119q30-15 60 0t60 0t60 0t60 0M75 148q30-15 60 0t60 0t60 0t60 0" fill="none" stroke="#81bbd5" stroke-width="7"/>',
     geothermal: '<path d="M80 105h240v65H80z" fill="#e9d2b5"/><path d="M102 140q27-18 54 0t54 0t54 0" fill="none" stroke="#da9370" stroke-width="5"/>',
     powergrid: '<circle cx="120" cy="110" r="35" fill="#f5d285"/><path d="M200 66v90m-26-55 26-35 26 35M260 91h45v58h-45z" fill="#c3e6df" stroke="#5c9b91" stroke-width="4"/>',
-    balance: '<circle cx="125" cy="103" r="29" fill="#f5d285"/><path d="M220 95v69M220 95l-30-30m30 30 37-25m-37 25 10 44" stroke="#80a9c0" stroke-width="5"/>'
+    balance: '<circle cx="125" cy="103" r="29" fill="#f5d285"/><path d="M220 95v69M220 95l-30-30m30 30 37-25m-37 25 10 44" stroke="#80a9c0" stroke-width="5"/>',
+    deposit: '<rect x="125" y="82" width="150" height="82" rx="12" fill="#e8e0ca" stroke="#b69251" stroke-width="4"/><circle cx="217" cy="123" r="7" fill="#9c7e48"/>',
+    credit: '<path d="M103 89l97-45 97 45zM118 98h164v65H118z" fill="#d8e8f4" stroke="#6085a5" stroke-width="4"/><path d="M151 101v59m49-59v59m49-59v59" stroke="#6085a5" stroke-width="5"/>',
+    payment: '<rect x="133" y="80" width="134" height="78" rx="9" fill="#d8e8f4" stroke="#6085a5" stroke-width="4"/><path d="M133 105h134" stroke="#6085a5" stroke-width="7"/>',
+    insurance: '<circle cx="200" cy="84" r="22" fill="#c7dcea"/><path d="M151 159c0-38 24-51 49-51s49 13 49 51" fill="#e2edf6" stroke="#789bb4" stroke-width="4"/>',
+    markets: '<rect x="102" y="82" width="86" height="72" rx="8" fill="#d8e8f4" stroke="#6085a5" stroke-width="3"/><rect x="213" y="82" width="86" height="72" rx="8" fill="#e8e0ca" stroke="#b69251" stroke-width="3"/>',
+    oversight: '<rect x="133" y="64" width="134" height="105" rx="9" fill="#e6edf4" stroke="#789bb4" stroke-width="4"/><path d="M154 92h92m-92 24h92m-92 24h64" stroke="#88a6ba" stroke-width="5"/>'
   };
   function picture(step, done) {
     const shape = (done ? symbols : beforeSymbols)[step.visual.kind] || symbols.material;

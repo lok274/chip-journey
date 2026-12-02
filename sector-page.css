@@ -2,10 +2,12 @@ html[data-sector=solar] { --studio-blue:#059669; --studio-blue-text:#047857; --s
 html[data-sector=ev] { --studio-blue:#4f46e5; --studio-blue-text:#4338ca; --studio-blue-soft:#eeecff; --sector-cta:#4338ca; --sector-secondary:#9333ea; }
 html[data-sector=biopharma] { --studio-blue:#a33672; --studio-blue-text:#9d245f; --studio-blue-soft:#fff0f6; --sector-cta:#9d245f; --sector-secondary:#7256ae; }
 html[data-sector=renewable] { --studio-blue:#008573; --studio-blue-text:#006b5d; --studio-blue-soft:#e2f7f0; --sector-cta:#006b5d; --sector-secondary:#ca8a04; }
+html[data-sector=finance] { --studio-blue:#996522; --studio-blue-text:#80500e; --studio-blue-soft:#faf1df; --sector-cta:#80500e; --sector-secondary:#416f94; }
 html[data-sector=solar][data-theme=dark] { --studio-blue:#5ee0af; --studio-blue-text:#a5f3d0; --studio-blue-soft:#174337; }
 html[data-sector=ev][data-theme=dark] { --studio-blue:#b4b2ff; --studio-blue-text:#c7c4ff; --studio-blue-soft:#30295a; }
 html[data-sector=biopharma][data-theme=dark] { --studio-blue:#ffa9d0; --studio-blue-text:#ffd0e2; --studio-blue-soft:#51283f; }
 html[data-sector=renewable][data-theme=dark] { --studio-blue:#70e1c1; --studio-blue-text:#b5f4df; --studio-blue-soft:#164335; }
+html[data-sector=finance][data-theme=dark] { --studio-blue:#f4c578; --studio-blue-text:#f9daa5; --studio-blue-soft:#493a22; }
 html[data-sector] .studio-brand-mark { background:linear-gradient(135deg,var(--sector-cta),var(--sector-secondary)); }
 html[data-sector] .studio-current-module { border-color:var(--studio-blue); }
 html[data-sector] .status-dot, html[data-sector] .studio-progress::before { background:var(--sector-cta); }

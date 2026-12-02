@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
-for (const [id, count] of [['solar', 6], ['ev', 8], ['biopharma', 6], ['renewable', 6]]) {
+for (const [id, count] of [['solar', 6], ['ev', 8], ['biopharma', 6], ['renewable', 6], ['finance', 6]]) {
   const dom = new JSDOM(fs.readFileSync(path.join(id, 'index.html'), 'utf8'), {
     url: `https://example.org/chip-journey/${id}/`, runScripts: 'outside-only'
   });
@@ -13,7 +13,7 @@ for (const [id, count] of [['solar', 6], ['ev', 8], ['biopharma', 6], ['renewabl
     const ref = (el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
     assert.ok(fs.existsSync(path.resolve(id, ref)), `${id}: missing asset ${ref}`);
   }
-  assert.equal(document.querySelectorAll('.studio-modules a').length, 6);
+  assert.equal(document.querySelectorAll('.studio-modules a').length, 7);
   window.matchMedia = () => ({ matches: false, addEventListener() {} });
   for (const file of [`${id}/data.js`, 'quiz-ui.js', 'studio-shell.js', 'sector-app.js']) window.eval(fs.readFileSync(file, 'utf8'));
   const data = window.SECTOR_DATA;
@@ -43,7 +43,8 @@ for (const [id, count] of [['solar', 6], ['ev', 8], ['biopharma', 6], ['renewabl
   click(`[data-mini-answer="${answer}"]`);
   assert.equal(find('#step-quiz .quiz-feedback'), feedback);
   assert.match(find('#step-quiz .quiz-feedback').textContent, /答對了/);
-  click('[data-career-filter="軟件與數據"]');
+  const filterCategory = (data.categories || ['全部', '研發設計', '工程製造', '軟件與數據']).at(-1);
+  click(`[data-career-filter="${filterCategory}"]`);
   assert.ok(document.querySelectorAll('.industry-card').length > 0);
   const link = find('[data-related-step]');
   const stepIndex = Number(link.dataset.relatedStep);
@@ -69,7 +70,8 @@ for (const [id, count] of [['solar', 6], ['ev', 8], ['biopharma', 6], ['renewabl
   assert.equal(find('.quiz-recommendation a').getAttribute('href'), data.next.href);
   assert.ok(data.sources.every(source => source.url.startsWith('https://')));
   assert.ok(data.industries.every(item => item.steps.every(i => Number.isInteger(i) && i >= 0 && i < count)));
-  assert.ok(fs.existsSync(path.join(id, data.next.href, 'index.html')));
+  const target = path.resolve(id, data.next.href);
+  assert.ok(fs.existsSync(target.endsWith('.html') ? target : path.join(target, 'index.html')));
   dom.window.close();
 }
 const catalogDom = new JSDOM(fs.readFileSync('catalog.html', 'utf8'), { url: 'https://example.org/chip-journey/catalog.html', runScripts: 'outside-only' });
@@ -79,11 +81,11 @@ const catalog = catalogDom.window.document;
 assert.equal(catalog.documentElement.dataset.theme, 'dark');
 catalog.querySelector('#catalog-theme').click();
 assert.equal(catalog.documentElement.dataset.theme, 'light');
-assert.equal(catalog.querySelectorAll('.catalog-card').length, 12);
-assert.equal(catalog.querySelectorAll('.catalog-ready').length, 5);
+assert.equal(catalog.querySelectorAll('.catalog-card').length, 13);
+assert.equal(catalog.querySelectorAll('.catalog-ready').length, 6);
 for (const link of catalog.querySelectorAll('.catalog-ready')) {
   const target = link.getAttribute('href');
   assert.ok(fs.existsSync(path.resolve(target, 'index.html')), `Missing catalog target ${target}`);
 }
 catalogDom.window.close();
-console.log('通過：四個新行業的步驟、圖解、進度、篩選、術語、測驗和跨行業連結。');
+console.log('通過：五個新行業的步驟、圖解、進度、篩選、術語、測驗和跨行業連結。');

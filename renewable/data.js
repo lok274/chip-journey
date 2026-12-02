@@ -135,5 +135,5 @@ window.SECTOR_DATA = {
     { title: '美國能源部：地熱常見問題', url: 'https://www.energy.gov/hgeo/geothermal/geothermal-faqs' },
     { title: '美國能源資訊署：能源與環境', url: 'https://www.eia.gov/energyexplained/energy-and-the-environment/' }
   ],
-  next: { name: '太陽能光伏', href: '../solar/', description: '進一步探索矽材料、光伏電池和太陽能組件如何製造。' }
+  next: { name: '金融業', href: '../finance/', description: '探索銀行、支付、保險和金融市場的基本運作。' }
 };
