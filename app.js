@@ -58,6 +58,7 @@
     $('previous-step').disabled = current === 0;
     $('next-step').innerHTML = current === lessons.length - 1 ? '探索產業地圖 <span aria-hidden="true">→</span>' : '下一個工序 <span aria-hidden="true">→</span>';
     $('progress-text').textContent = `已操作 ${completed.size} / ${lessons.length} 步`;
+    window.dispatchEvent(new window.CustomEvent('chip-progress', { detail: { completed: completed.size, total: lessons.length } }));
   }
   function renderGlossary(query = '') {
     const term = query.trim().toLocaleLowerCase();

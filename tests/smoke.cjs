@@ -5,7 +5,8 @@ const { JSDOM } = require('jsdom');
 const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { url: 'https://example.org/chip-journey/', runScripts: 'outside-only' });
 const { window } = dom;
 const { document } = window;
-for (const file of ['lessons.js', 'industry.js', 'industry-ui.js', 'quiz-ui.js', 'app.js']) window.eval(fs.readFileSync(file, 'utf8'));
+window.matchMedia = query => ({ matches: query.includes('max-width'), addEventListener() {} });
+for (const file of ['lessons.js', 'industry.js', 'industry-ui.js', 'quiz-ui.js', 'studio-shell.js', 'app.js']) window.eval(fs.readFileSync(file, 'utf8'));
 const find = selector => document.querySelector(selector);
 const click = selector => { const item = find(selector); assert.ok(item, `Missing ${selector}`); item.click(); return item; };
 const labTab = find('.lab-tabs');
@@ -22,6 +23,9 @@ click('#step-quiz [data-answer="1"]');
 assert.match(find('#step-quiz .quiz-feedback').textContent, /答對了/);
 click('#action-button');
 assert.match(find('[data-step="0"]').getAttribute('aria-label'), /已完成/);
+assert.equal(find('#studio-hero-progress').textContent, '1 / 10');
+assert.equal(find('#studio-hero-bar').value, 1);
+assert.match(find('#studio-progress').textContent, /1 \/ 10/);
 assert.ok(find('[data-step="0"] .step-done'));
 assert.match(find('#step-quiz .quiz-feedback').textContent, /答對了/);
 assert.equal(find('#tab-question').getAttribute('aria-selected'), 'true');
@@ -36,6 +40,16 @@ for (let i = 2; i < 10; i++) {
   assert.match(find(`[data-step="${i}"]`).getAttribute('aria-label'), /已完成/);
 }
 assert.match(find('#progress-text').textContent, /10 \/ 10/);
+click('#studio-theme');
+assert.equal(document.documentElement.dataset.theme, 'dark');
+click('#studio-theme');
+assert.equal(document.documentElement.dataset.theme, 'light');
+click('#studio-menu');
+assert.equal(find('#studio-menu').getAttribute('aria-expanded'), 'true');
+document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+assert.equal(find('#studio-menu').getAttribute('aria-expanded'), 'false');
+click('#studio-search');
+assert.equal(document.activeElement.id, 'glossary-search');
 
 assert.equal(document.querySelectorAll('.industry-card').length, 6);
 click('[data-career-filter="軟件與數據"]');
