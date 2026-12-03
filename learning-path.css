@@ -13,6 +13,8 @@
 .learning-path-levels a span,.learning-path-levels a small,.learning-path-note { color:var(--studio-muted); font-size:13px; line-height:1.5; }
 .learning-path-levels a small { margin-top:auto; font-weight:800; }
 .learning-path-note { margin:12px 0 0; }
+.learning-path-subjects { display:inline-block; margin-top:12px; padding:8px 12px; border:1px solid var(--studio-border); border-radius:9px; color:var(--studio-blue-text); font-weight:700; text-decoration:none; }
+.learning-path-subjects:focus-visible { outline:3px solid var(--studio-blue); outline-offset:3px; }
 .learning-path-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:8px; }
 .learning-path-actions button { border:0; padding:7px 0; background:transparent; color:var(--studio-blue-text); text-decoration:underline; font:inherit; font-size:13px; cursor:pointer; }
 .learning-path-actions p { margin:0; color:var(--studio-muted); font-size:13px; }

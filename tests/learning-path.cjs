@@ -25,7 +25,7 @@ for (const item of manifest) {
     }
     window.eval(read('modules/industry-progress.js'));
     window.eval(read('learning-path.js'));
-    assert.equal(root.querySelectorAll('a').length,3);
+    assert.equal(root.querySelectorAll('.learning-path-levels a').length,3);
     assert.equal(root.querySelectorAll('[aria-current="page"]').length,1);
     assert.equal(root.querySelector('#learning-path-progress').value,0);
     window.IndustryProgress.markComplete(item.id,level);

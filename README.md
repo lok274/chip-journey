@@ -13,6 +13,7 @@
 - `data/perspectives-first.js`、`data/perspectives-second.js`：各行業商業模式、運作關係和決策情境；`modules/industry-perspectives.js` 與 `perspectives.css` 負責呈現及互動。
 - `data/angles-*.js`：各行業七個觀察角度；`modules/industry-angles.js` 和 `industry-angles.css` 負責呈現，來源連結為相關背景資料。
 - `data/angle-cases-*.js`：各角度的延伸解說、具日期的真實案例、解讀及原始來源。
+- `subjects.html`、`subjects-app.js`、`subjects.css` 和 `data/subjects-*.js`：從中學基礎至大學概念及專業實務入門的行業學科教材；每科各層包含例子及練習。
 - `quiz-ui.js`：共用測驗介面，由各頁傳入題目及推薦資料。
 - `deep-data/<ID>.js`、`deep-app.js` 和 `deep.css`：各行業的深入教材資料與共用頁面；行業資料、資料來源和圖解分開維護。
 - 各行業資料夾的 `data.js`、`development.js` 和 `company-data/`：教材、發展和公司內容；半導體教材在根目錄，是既有例外。
@@ -25,5 +26,7 @@
 安裝 Node.js 後，執行 `npm ci` 安裝測試依賴，再執行 `npm test`。測試包含互動、主題、行業資料和側欄一致性。修改行業清單後，可執行 `npm run nav:sync` 更新靜態側欄，再執行測試。完整新增步驟見 [新增行業的維護方法](docs/新增行業.md)。
 
 修改教學分類後執行 `npm run taxonomy:sync` 更新目錄；一個行業的側欄主要分類須與目錄中的其中一個大類一致。學習者答完該層測驗並查看成績後，完成狀態才記在瀏覽器本機；不保存答案或分數，不會跨裝置同步。可在學習路線清除本機所有行業的進度。
+
+學科練習採自行展開答案，與三層行業測驗的完成狀態分開，不記錄學科答案或成績。學科頁需透過 HTTP 載入行業清單；本機預覽應使用 HTTP 伺服器，GitHub Pages 則可直接使用。
 
 公司消息和來源是附查閱日期的靜態內容，需定期人工核實更新。`work/` 下的舊整合工具是一次性工作檔，不應重跑。

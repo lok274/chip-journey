@@ -13,6 +13,7 @@
     <div class="learning-path-head"><div><span class="learning-path-kicker">LEARNING PATH · 學習路線</span><p class="learning-path-title">選擇適合你的程度</p></div><div><label for="learning-path-progress" id="learning-path-label">已完成 0 / 3 層</label><progress id="learning-path-progress" value="0" max="3"></progress></div></div>
     <ol class="learning-path-levels">${levels.map(level => `<li><a href="${level.href}"${level.id === current ? ' aria-current="page"' : ''}><strong>${level.label}</strong><span>${level.description}</span><small data-level-status="${level.id}">未完成</small></a></li>`).join('')}</ol>
     <p class="learning-path-note">三個程度可自由選擇。答完該層測驗並查看成績後標記完成；完成狀態只存於這個瀏覽器，不記錄答案或分數。</p>
+    <a class="learning-path-subjects" href="${id === 'chip' ? '' : '../'}subjects.html?industry=${encodeURIComponent(id)}&amp;level=${encodeURIComponent(current)}">探索相關學科知識 →</a>
     <div class="learning-path-actions"><button type="button" id="learning-path-clear">清除本機所有行業進度</button><p id="learning-path-message" role="status"></p></div>
   </nav>`;
 
