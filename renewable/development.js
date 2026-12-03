@@ -32,7 +32,7 @@ window.INDUSTRY_DEVELOPMENT = {
     { question: '討論水力設施時，為何要看生態影響？', options: ['水力在所有地點都沒有影響', '有生態評估就不需考慮供電', '水流和棲息地可能受影響，須與供電效益一併評估'], answer: 2, explanation: '水力項目可能改變水流或棲息地，需比較不同影響。' }
   ],
   sources: [
-    { title: '美國能源部：風能歷史', url: 'https://www.energy.gov/cmei/systems/history-us-wind-energy', accessed: '2026-12-03' },
+    { title: '美國能源部：風能歷史', url: 'https://www.energy.gov/cmei/systems/history-us-wind-energy-0', accessed: '2026-12-03' },
     { title: '美國能源部：太陽能研究背景', url: 'https://www.energy.gov/sites/prod/files/BasicResearchNeedsforSolarEnergyUtulization.pdf', accessed: '2026-12-03' },
     { title: '香港機電工程署：上網電價', url: 'https://re.emsd.gov.hk/tc_chi/fit/int/fit_int.html', accessed: '2026-12-03' },
     { title: '美國能源部：水力發電歷史', url: 'https://www.energy.gov/cmei/water/history-hydropower', accessed: '2026-12-03' }

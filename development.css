@@ -43,4 +43,4 @@
 .dev-score { color:var(--studio-blue-text); font-weight:800; }
 .dev-footer { padding:25px 20px; text-align:center; border-top:1px solid var(--studio-border); color:var(--studio-muted); }
 @media (max-width:900px) { .dev-grid.four { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width:650px) { .dev-hero,.dev-grid,.dev-grid.four { grid-template-columns:1fr; } .dev-wrap { padding:20px 14px 55px; } .dev-header-inner { padding:10px 14px; } .dev-header-brand { font-size:13px; } .dev-return { font-size:12px; } .dev-nav { flex-wrap:nowrap; overflow-x:auto; padding-bottom:5px; } .dev-nav a { flex:none; } }
+@media (max-width:650px) { .dev-hero,.dev-grid,.dev-grid.four { grid-template-columns:1fr; } .dev-wrap { padding:20px 14px 55px; } .dev-header-inner { padding:10px 14px; } .dev-header-brand { font-size:13px; } .dev-return { font-size:12px; } .dev-header #catalog-theme { width:44px; min-width:44px; overflow:hidden; font-size:0; } .dev-header #catalog-theme::before { content:'◐'; font-size:20px; } .dev-nav { flex-wrap:nowrap; overflow-x:auto; padding-bottom:5px; } .dev-nav a { flex:none; } }

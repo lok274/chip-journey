@@ -3,9 +3,9 @@ window.INDUSTRY_DEVELOPMENT = {
   milestones: [
     { period: '1839', title: '發現光伏效應', description: '貝克勒爾觀察到光照可產生電的效應，為光伏研究提供起點；距離實用電池仍有很長時間。', source: 0 },
     { period: '1954', title: '矽光伏電池', description: '貝爾實驗室研究人員製作較實用的矽太陽能電池，讓光轉電逐漸走向產品。', source: 0 },
-    { period: '1958', title: '太空應用', description: '美國先鋒一號衛星使用光伏電池供電，太空用途成為早期市場。', source: 1 },
+    { period: '1958', title: '太空應用', description: '美國先鋒一號衛星使用光伏電池供電，太空用途成為早期市場。', source: 4 },
     { period: '1973', title: '尋找地面用途', description: '石油供應危機促使部分地區增加太陽能研發，尋找更多地面發電用途。', source: 0 },
-    { period: '2018', title: '香港分布式發電', description: '中電的上網電價安排開始收取款項；合資格系統須符合相關技術及安全要求。', source: 2 }
+    { period: '2018', title: '香港分布式發電', description: '中電供電範圍內成功申請的用戶可自 2018 年 10 月起收取上網電價；合資格系統須符合相關技術及安全要求。', source: 2 }
   ],
   ecosystem: { description: '光伏產業包括材料、組件、電力設備、安裝及維護。企業可透過出售設備、工程或維修服務取得收入；項目收益視乎地點、成本和合約。', participants: [
     { name: '材料及電池製造商', role: '處理矽等材料並製造光伏電池。' },
@@ -36,6 +36,7 @@ window.INDUSTRY_DEVELOPMENT = {
     { title: '美國能源部：太陽能研究歷史與背景', url: 'https://www.energy.gov/sites/prod/files/BasicResearchNeedsforSolarEnergyUtulization.pdf', accessed: '2026-12-03' },
     { title: '美國能源部：光伏技術發展背景', url: 'https://www1.eere.energy.gov/analysis/pdfs/solar_rd_linkages_report7.18.11.pdf', accessed: '2026-12-03' },
     { title: '香港機電工程署：上網電價簡介', url: 'https://re.emsd.gov.hk/tc_chi/fit/int/fit_int.html', accessed: '2026-12-03' },
-    { title: '美國能源部：光伏系統設計基礎', url: 'https://www.energy.gov/cmei/systems/solar-photovoltaic-system-design-basics', accessed: '2026-12-03' }
+    { title: '美國能源部：光伏系統設計基礎', url: 'https://www.energy.gov/cmei/systems/solar-photovoltaic-system-design-basics', accessed: '2026-12-03' },
+    { title: '美國 NASA：先鋒一號衛星', url: 'https://www.nasa.gov/image-article/vanguard-satellite-1958/', accessed: '2026-12-03' }
   ]
 };

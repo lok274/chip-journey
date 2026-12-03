@@ -153,7 +153,7 @@ window.INDUSTRY_DEVELOPMENT = {
     },
     {
       "title": "香港金管局：外匯基金及金管局起源",
-      "url": "https://www.hkma.gov.hk/media/eng/publication-and-research/annual-report/1993/05_role_MA.pdf",
+      "url": "https://www.hkma.gov.hk/eng/key-functions/reserves-management/history/",
       "accessed": "2026-12-03"
     }
   ]
