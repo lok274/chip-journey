@@ -83,7 +83,7 @@
       location.hash = 'lab';
       $('step-title').focus({ preventScroll: true });
     } });
-    window.initQuizUI({ questions: window.CHIP_FINAL_QUIZ });
+    window.initQuizUI({ questions: window.CHIP_FINAL_QUIZ, onComplete: () => window.IndustryProgress?.markComplete('chip', 'basic') });
     renderGlossary();
     $('glossary-search').addEventListener('input', event => renderGlossary(event.target.value));
     const tablist = document.querySelector('.lab-tabs');

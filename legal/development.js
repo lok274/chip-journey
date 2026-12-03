@@ -28,7 +28,7 @@ window.INDUSTRY_DEVELOPMENT = {
     }
   ],
   "ecosystem": {
-    "description": "法律服務由不同專業及機構共同提供服務，資金可來自公共資源、服務費或其他安排；運作模式依地區及機構而異。",
+    "description": "法律服務由不同專業及機構共同提供服務，資金可來自公共資源、服務費或其他安排；運作模式依地區及機構而異。 條款、事實和適用法律都影響選擇；個案結果不能單憑相似標題推斷。〔來源 2、7〕 AI 摘要可能有錯或引用不適用資料，原文及法律效力需核對。〔來源 8、7〕 不同方法的程序、成本和效力可能不同，須按個案及適用法律評估。〔來源 9〕",
     "participants": [
       {
         "name": "律師／法律助理",
@@ -100,34 +100,34 @@ window.INDUSTRY_DEVELOPMENT = {
   ],
   "quiz": [
     {
-      "question": "小企業遇合約爭議：哪種做法較合適？",
+      "question": "小企業與供應商發生合約爭議，初步了解問題時應先核對甚麼？",
       "options": [
-        "先核對合約、事實及協商選項",
-        "立即假設對方違約",
-        "只看其他機構的做法，毋須了解本身情況"
-      ],
-      "answer": 0,
-      "explanation": "合約條款及實際事實影響雙方權利；先釐清這些內容，再比較協商與其他解決方法。"
-    },
-    {
-      "question": "AI 產生判例摘要：哪種做法較合適？",
-      "options": [
-        "不查證直接引用",
-        "核對原始判例及適用地區",
-        "只看其他機構的做法，毋須了解本身情況"
-      ],
-      "answer": 1,
-      "explanation": "AI 摘要可能有錯或忽略背景；核對原判例及適用範圍，才能評估引用是否可靠。"
-    },
-    {
-      "question": "生成式 AI 提供判例引用後應怎樣處理？",
-      "options": [
-        "只要格式正確便可直接引用",
-        "以工具輸出代替專業判斷",
-        "核對判例原文、效力及適用地區"
+        "只按網上類似案例標題判定勝訴",
+        "只看公司規模，不查合約及地區",
+        "合約、可查證事實及可能的協商選項"
       ],
       "answer": 2,
-      "explanation": "AI 可能產生虛構或過時的引用；應檢查原文、是否仍有效，以及是否適用於相關地區。"
+      "explanation": "條款、事實和適用法律都影響選擇；個案結果不能單憑相似標題推斷。"
+    },
+    {
+      "question": "法律助理用 AI 整理判例摘要，交給律師前應怎樣處理？",
+      "options": [
+        "核對判例原文、效力及適用地區",
+        "只檢查文字流暢便可引用",
+        "只核對案件名稱，不看日期和內容"
+      ],
+      "answer": 0,
+      "explanation": "AI 摘要可能有錯或引用不適用資料，原文及法律效力需核對。"
+    },
+    {
+      "question": "當事人考慮協商、調解或訴訟，應如何初步比較？",
+      "options": [
+        "假設所有方法程序和法律效力相同",
+        "比較目標、可能時間成本、程序及適用規則",
+        "只按對方公司規模選擇，不看爭議"
+      ],
+      "answer": 1,
+      "explanation": "不同方法的程序、成本和效力可能不同，須按個案及適用法律評估。"
     }
   ],
   "sources": [
@@ -159,6 +159,21 @@ window.INDUSTRY_DEVELOPMENT = {
     {
       "title": "香港律政司：普通法歷史",
       "url": "https://www.doj.gov.hk/en/community_engagement/speeches/pdf/sj20160809e2.pdf",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "香港律師會：專業操守指引",
+      "url": "https://www.hklawsoc.org.hk/en/Support-Members/Professional-Support/Professional-Guide/The-hong-kong-solicitors-guide--to-professional-conduct--volume-1",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "Thomson Reuters：跨境法律研究工具",
+      "url": "https://www.thomsonreuters.com/en/press-releases/2026/october/legal-work-crosses-borders-now-so-does-cocounsel-legal",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "香港律政司：調解服務",
+      "url": "https://www.doj.gov.hk/en/legal_dispute/mediation.html",
       "accessed": "2026-12-03"
     }
   ]

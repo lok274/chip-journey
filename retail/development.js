@@ -34,7 +34,7 @@ window.INDUSTRY_DEVELOPMENT = {
     }
   ],
   "ecosystem": {
-    "description": "由選品、供應商到店舖、網上訂單及售後，探索零售如何連接產品與顧客。不同參與者透過商品、合約或服務取得收入；實際收入及責任取決於各方安排。",
+    "description": "由選品、供應商到店舖、網上訂單及售後，探索零售如何連接產品與顧客。不同參與者透過商品、合約或服務取得收入；實際收入及責任取決於各方安排。 促銷、供應及庫存記錄互相影響，需協調數量及交期。〔來源 3、9〕 訂單及送達紀錄有助分辨交付問題，實際責任須按條款與事實判斷。〔來源 7、8〕 逐案核對條款後分析產品資料及退貨原因，才能評估是否需要改進。〔來源 7、9〕",
     "participants": [
       {
         "name": "市場研究員",
@@ -106,34 +106,34 @@ window.INDUSTRY_DEVELOPMENT = {
   ],
   "quiz": [
     {
-      "question": "網上商品資料與實際產品不符，應怎樣？",
+      "question": "門店與網店共用庫存，宣傳活動可能帶來需求增加，採購及店務應先協調甚麼？",
       "options": [
-        "核實後更新產品描述",
-        "繼續沿用原資料以免修改",
-        "只刪除顧客的訂單記錄"
-      ],
-      "answer": 0,
-      "explanation": "清晰描述、價格及供應狀態有助顧客比較；商品資料應準確更新。"
-    },
-    {
-      "question": "顧客網上付款完成後，商戶還需處理甚麼？",
-      "options": [
-        "只核對付款，不安排交付",
-        "按訂單安排備貨和交付",
-        "先標記完成，不檢查交貨"
-      ],
-      "answer": 1,
-      "explanation": "交易需處理付款及訂單資料；送貨安排可能受庫存、地點及合作服務商影響。"
-    },
-    {
-      "question": "顧客要求退貨時，應先查看甚麼？",
-      "options": [
-        "只按員工個人喜好",
-        "先作決定，不了解購買情況",
-        "購買條款、商品狀況及適用規定"
+        "只按海報排版決定補貨數量",
+        "只看商品原價，忽略庫存同步",
+        "預期需求、現有庫存及供應時間"
       ],
       "answer": 2,
-      "explanation": "退貨資格和期限依合約、產品和適用法例而異；退回商品也需檢查。"
+      "explanation": "促銷、供應及庫存記錄互相影響，需協調數量及交期。"
+    },
+    {
+      "question": "顧客收到到貨通知卻找不到包裹，客服與配送方應先如何配合？",
+      "options": [
+        "核對訂單、送達紀錄和交付條件",
+        "只修改網站字體，不追查紀錄",
+        "未核對前就假設責任一定屬於顧客"
+      ],
+      "answer": 0,
+      "explanation": "訂單及送達紀錄有助分辨交付問題，實際責任須按條款與事實判斷。"
+    },
+    {
+      "question": "促銷期後退貨增加，客服與採購團隊如何改善？",
+      "options": [
+        "直接假設所有退貨都違規，不查交易",
+        "按條款處理個案，分析原因及商品資料",
+        "只比較下一期廣告流量，不看退貨原因"
+      ],
+      "answer": 1,
+      "explanation": "逐案核對條款後分析產品資料及退貨原因，才能評估是否需要改進。"
     }
   ],
   "sources": [
@@ -165,6 +165,21 @@ window.INDUSTRY_DEVELOPMENT = {
     {
       "title": "Walmart：2020 年年報中的公司歷史",
       "url": "https://corporate.walmart.com/content/dam/corporate/documents/press-center/walmart-releases-2020-annual-report-and-proxy-statement/2020-walmart-annual-report.pdf",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "美國聯邦貿易委員會：網購建議",
+      "url": "https://consumer.ftc.gov/articles/online-shopping",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "美國聯邦貿易委員會：遠程訂單規則的商家指引",
+      "url": "https://www.ftc.gov/business-guidance/resources/business-guide-ftcs-mail-internet-or-telephone-order-merchandise-rule",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "Target：第三季業績",
+      "url": "https://corporate.target.com/getmedia/bdfa5ae0-ed6a-4cfc-af14-7f438ee8cd66/Target-Corporation-Reports-Third-Quarter-Earnings.pdf",
       "accessed": "2026-12-03"
     }
   ]

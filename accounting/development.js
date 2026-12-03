@@ -28,7 +28,7 @@ window.INDUSTRY_DEVELOPMENT = {
     }
   ],
   "ecosystem": {
-    "description": "會計與審計由不同專業及機構共同提供服務，資金可來自公共資源、服務費或其他安排；運作模式依地區及機構而異。",
+    "description": "會計與審計由不同專業及機構共同提供服務，資金可來自公共資源、服務費或其他安排；運作模式依地區及機構而異。 財務報表審計一般提供合理而非絕對保證，管理層負責編製報表。〔來源 5、6〕 差異可能來自時間差、遺漏或錯誤，需追查後才決定處理。〔來源 7、8〕 不同期間及政策影響可比性，附註提供重要背景。〔來源 8、9〕",
     "participants": [
       {
         "name": "會計文員／財務會計師",
@@ -100,34 +100,34 @@ window.INDUSTRY_DEVELOPMENT = {
   ],
   "quiz": [
     {
-      "question": "客戶要求審計師保證一定沒有舞弊：哪種做法較合適？",
+      "question": "客戶希望審計師保證一定沒有舞弊，審計師應如何說明？",
       "options": [
-        "說明審計提供合理保證及其限制",
-        "承諾百分百找出所有錯誤",
-        "只看其他機構的做法，毋須了解本身情況"
+        "說明合理保證及審計證據的限制",
+        "承諾一定找出所有舞弊以取得客戶信任",
+        "表示財務報表由審計師獨自負責編製"
       ],
       "answer": 0,
-      "explanation": "審計提供合理保證，並非保證發現所有錯誤或舞弊；清楚說明限制可避免客戶誤解。"
+      "explanation": "財務報表審計一般提供合理而非絕對保證，管理層負責編製報表。"
     },
     {
-      "question": "系統發現帳目差異：哪種做法較合適？",
+      "question": "銀行對帳發現一筆差異，會計與相關團隊應先怎樣？",
       "options": [
-        "直接刪除差異",
-        "追查原始紀錄及原因",
-        "只看其他機構的做法，毋須了解本身情況"
+        "先把差額刪除，毋須查交易",
+        "核對原始憑證、記錄時間及原因",
+        "只改變報表格式，不核對紀錄"
       ],
       "answer": 1,
-      "explanation": "差異可能由時間差、遺漏或錯誤造成；核對憑證與記錄後，才能決定如何處理。"
+      "explanation": "差異可能來自時間差、遺漏或錯誤，需追查後才決定處理。"
     },
     {
-      "question": "比較兩間公司的財務報表時應注意甚麼？",
+      "question": "投資者比較兩間公司的報表，除了數字還要看甚麼？",
       "options": [
-        "只看營業額而忽略期間",
-        "假設不同準則下的數字可以直接比較",
-        "報告期間、會計政策與附註"
+        "只比較兩個不同時期的收入數字",
+        "只看公司名字，不了解報表期間",
+        "報告期間、會計政策及附註"
       ],
       "answer": 2,
-      "explanation": "比較前要確認期間和會計政策是否相近，並閱讀附註了解數字背後的估計與限制。"
+      "explanation": "不同期間及政策影響可比性，附註提供重要背景。"
     }
   ],
   "sources": [
@@ -149,6 +149,31 @@ window.INDUSTRY_DEVELOPMENT = {
     {
       "title": "KPMG：審計平台及 AI",
       "url": "https://kpmg.com/xx/en/media/press-releases/2025/04/kpmg-advances-ai-integration-in-kpmg-clara-smart-audit-platform.html",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "國際會計師聯合會：高質量審計",
+      "url": "https://www.ifac.org/what-we-do/speak-out-global-voice/points-view/achieving-high-quality-audits",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "國際會計師聯合會：管理層及審計師責任",
+      "url": "https://www.ifac.org/knowledge-gateway/discussion/global-messaging-help-inform-pao-conversations-key-stakeholders-related-covid-19",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "KPMG：香港審計質量管理報告",
+      "url": "https://kpmg.com/cn/en/media/press-releases/2026/06/kpmg-strengthens-system-of-quality-management-framework-to-drive-continuous-audit-quality-improvement-in-hk.html",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "IFRS 基金會：財務報表呈列",
+      "url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-1-presentation-of-financial-statements/",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "IFRS 基金會：財務報表中利潤與現金流的不同",
+      "url": "https://www.ifrs.org/content/dam/ifrs/meetings/2016/july/asaf/primary-financial-statements-improving-statement-of-cash-flow/ap4a-discussion-paper-frc.pdf",
       "accessed": "2026-12-03"
     }
   ]

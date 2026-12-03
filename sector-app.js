@@ -120,5 +120,5 @@
   });
   $('sector-industry-count').textContent = data.industries.length;
   $('sector-quiz-count').textContent = data.finalQuiz.length;
-  renderStep(); renderFilter(); renderGlossary(); window.initQuizUI({ questions: data.finalQuiz, recommendation: data.next });
+  renderStep(); renderFilter(); renderGlossary(); window.initQuizUI({ questions: data.finalQuiz, recommendation: data.next, onComplete: () => window.IndustryProgress?.markComplete(data.id, 'basic') });
 })();

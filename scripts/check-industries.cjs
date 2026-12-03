@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { execFileSync } = require('node:child_process');
 const { JSDOM } = require('jsdom');
 
 const root = path.resolve(__dirname, '..');
@@ -119,4 +120,5 @@ for (const item of manifest) {
     assert.equal(sector.name, item.sectorName || item.name, `${sectorFile}: 名稱不符`);
   }
 }
+execFileSync(process.execPath, [path.join(root, 'scripts/sync-catalog-taxonomy.cjs'), '--check'], { stdio:'inherit' });
 console.log(`通過：${manifest.length} 個行業的清單、目錄、導覽、資料及頁面資源一致。`);

@@ -28,7 +28,7 @@ window.INDUSTRY_DEVELOPMENT = {
     }
   ],
   "ecosystem": {
-    "description": "教育與培訓由不同專業及機構共同提供服務，資金可來自公共資源、服務費或其他安排；運作模式依地區及機構而異。",
+    "description": "教育與培訓由不同專業及機構共同提供服務，資金可來自公共資源、服務費或其他安排；運作模式依地區及機構而異。 課程設計及教學需要配合學習者的背景和目標，教師可觀察反應並調整活動。〔來源 5、6〕 平台是否適切取決於教學目的、使用條件、資料保障及實際支援。〔來源 7、8〕 教育資金可能來自不同來源，實際安排依地區和機構而異。〔來源 8〕",
     "participants": [
       {
         "name": "教師／教育心理學家",
@@ -100,34 +100,34 @@ window.INDUSTRY_DEVELOPMENT = {
   ],
   "quiz": [
     {
-      "question": "學生對概念未掌握：哪種做法較合適？",
+      "question": "新課程的學生背景各異，課程設計師和教師應如何合作？",
       "options": [
-        "先用提問及例子找出困難",
-        "直接加快進度",
-        "只看其他機構的做法，毋須了解本身情況"
+        "先了解學生背景及目標，再共同調整教材和活動",
+        "設計師只決定座位，教師不必了解學生",
+        "統一使用同一進度，無須檢視學習需要"
       ],
       "answer": 0,
-      "explanation": "先找出學生的具體困難，才能針對誤解調整解釋；單純加快進度可能讓問題持續。"
+      "explanation": "課程設計及教學需要配合學習者的背景和目標，教師可觀察反應並調整活動。"
     },
     {
-      "question": "引入學習平台：哪種做法較合適？",
+      "question": "學校比較兩個教學平台，除了功能數量還應評估甚麼？",
       "options": [
-        "只按功能數量選擇",
-        "檢查無障礙、私隱及學習用途",
-        "只看其他機構的做法，毋須了解本身情況"
+        "只看功能數量最多的平台",
+        "學習目標、無障礙、私隱及教師支援",
+        "只參考其他學校價格，不了解學生需要"
       ],
       "answer": 1,
-      "explanation": "平台若不符合學習目的，或部分學生無法使用，即使功能豐富也未必有效；私隱亦需保障。"
+      "explanation": "平台是否適切取決於教學目的、使用條件、資料保障及實際支援。"
     },
     {
-      "question": "公司安排職員持續學習屬於甚麼？",
+      "question": "一個培訓機構準備開設新課程，怎樣比較不同資金安排？",
       "options": [
-        "只有正規學校才算教育",
-        "所有職場培訓都必須頒授學位",
-        "職場培訓，也是終身學習的一部分"
+        "只比較宣傳口號，不理會課程成本",
+        "假設所有地區的教育資金來源都相同",
+        "比較公共資源、服務費及其他來源，並留意機構條件"
       ],
       "answer": 2,
-      "explanation": "學習不限於正規學校，成年人也會透過職場培訓或自學持續發展技能。"
+      "explanation": "教育資金可能來自不同來源，實際安排依地區和機構而異。"
     }
   ],
   "sources": [
@@ -149,6 +149,31 @@ window.INDUSTRY_DEVELOPMENT = {
     {
       "title": "香港教育局：十二年免費教育",
       "url": "https://www.edb.gov.hk/en/student-parents/ncs-students/overview/",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "UNESCO：學習評估",
+      "url": "https://www.unesco.org/en/learning-assessments?hub=343",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "Education Endowment Foundation：教學回饋",
+      "url": "https://educationendowmentfoundation.org.uk/education-evidence/guidance-reports/feedback/",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "UNESCO：埃及教師 AI 能力框架",
+      "url": "https://www.unesco.org/en/articles/national-artificial-intelligence-competency-framework-teachers-launched-egypt?hub=378",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "UNESCO：教育融資",
+      "url": "https://www.unesco.org/en/education-financing",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "印第安納大學：倒推課程設計",
+      "url": "https://citl.indiana.edu/teaching-resources/course-design/backward-course-design/index.html",
       "accessed": "2026-12-03"
     }
   ]

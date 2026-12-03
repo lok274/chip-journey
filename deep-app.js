@@ -63,5 +63,6 @@
       return;
     }
     score.textContent = `你答對了 ${answers.filter((answer, i) => Number(answer.value) === data.quiz[i].answer).length} / ${data.quiz.length} 題。`;
+    window.IndustryProgress?.markComplete(data.id, 'advanced');
   });
 })();

@@ -2,8 +2,9 @@
   "name": "chip-journey",
   "private": true,
   "scripts": {
-    "test": "node tests/theme.cjs && node tests/smoke.cjs && node tests/sectors.cjs && node tests/development.cjs && node tests/deep.cjs && node scripts/sync-industry-navigation.cjs --check && node scripts/check-industries.cjs",
-    "nav:sync": "node scripts/sync-industry-navigation.cjs --write"
+    "test": "node tests/theme.cjs && node tests/smoke.cjs && node tests/sectors.cjs && node tests/development.cjs && node tests/deep.cjs && node tests/progress.cjs && node tests/learning-path.cjs && node tests/taxonomy.cjs && node scripts/sync-industry-navigation.cjs --check && node scripts/check-industries.cjs",
+    "nav:sync": "node scripts/sync-industry-navigation.cjs --write",
+    "taxonomy:sync": "node scripts/sync-catalog-taxonomy.cjs --write"
   },
   "devDependencies": { "jsdom": "31.0.1" }
 }

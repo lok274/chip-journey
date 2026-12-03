@@ -29,7 +29,13 @@
 .catalog-icon-rose { color: #bd4263; background: #fff0f3; }
 .catalog-card { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid #dce4ee; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px #0f172a09; }
 .catalog-number { color: #71849a; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; }
-.catalog-card h3 { margin: 9px 0 5px; font-size: 17px; line-height: 1.5; }
+.catalog-card h3, .catalog-card h4 { margin: 0 0 5px; font-size: 17px; line-height: 1.5; }
+.catalog-major-nav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; }
+.catalog-major-nav a { display:inline-flex; align-items:center; min-height:44px; padding:8px 13px; border-radius:999px; color:var(--studio-blue-text); background:var(--studio-blue-soft); font-size:14px; font-weight:700; text-decoration:none; }
+.catalog-major-nav a:hover { text-decoration:underline; }
+.catalog-major-nav a:focus-visible, .catalog-topics a:focus-visible { outline:3px solid var(--studio-blue); outline-offset:3px; }
+.catalog-major { margin-top:32px; scroll-margin-top:80px; }
+.catalog-major h3 { margin:0 0 12px; color:var(--studio-text); font-size:20px; line-height:1.4; }
 .catalog-card p { margin: 0 0 16px; color: #52657c; font-size: 14px; line-height: 1.75; }
 .catalog-topics { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; }
 .catalog-topics a, .catalog-topics span { display: inline-flex; align-items: center; min-height: 33px; padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 700; }

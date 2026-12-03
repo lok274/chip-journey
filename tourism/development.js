@@ -34,7 +34,7 @@ window.INDUSTRY_DEVELOPMENT = {
     }
   ],
   "ecosystem": {
-    "description": "從旅客規劃到住宿、交通和目的地體驗，探索旅遊與酒店服務網絡。不同參與者透過商品、合約或服務取得收入；實際收入及責任取決於各方安排。",
+    "description": "從旅客規劃到住宿、交通和目的地體驗，探索旅遊與酒店服務網絡。不同參與者透過商品、合約或服務取得收入；實際收入及責任取決於各方安排。 房務負責準備客房，前台需要掌握狀態及向旅客說明，安排依酒店情況而異。〔來源 2、6〕 旅遊涉及不同群體；人流集中可能同時帶來收益和社區壓力。〔來源 7、8〕 平台、酒店及旅客的安排可能不同，需核對預訂條款及聯絡負責方。〔來源 9〕〔來源 3、6〕",
     "participants": [
       {
         "name": "旅遊顧問",
@@ -106,34 +106,34 @@ window.INDUSTRY_DEVELOPMENT = {
   ],
   "quiz": [
     {
-      "question": "旅客辦理入住時，酒店可能要求甚麼？",
+      "question": "旅客提早到酒店，但客房仍未準備好，哪兩組通常需要先協調？",
       "options": [
-        "核對預訂及身份資料",
-        "只核對天氣預測",
-        "只確認旅客參觀過的景點"
-      ],
-      "answer": 0,
-      "explanation": "入住時可能需要核對身份及付款條件，具體要求依地區和住宿合約而定。"
-    },
-    {
-      "question": "熱門景點經常擠迫，旅遊管理應考慮甚麼？",
-      "options": [
-        "只增加宣傳以吸引更多人",
-        "旅客、居民及環境承載",
-        "只考慮商戶收益，不考慮居民"
+        "只由酒店銷售部修改所有房價",
+        "前台與房務，並按酒店政策向旅客說明",
+        "只由旅客自行決定房間已可入住"
       ],
       "answer": 1,
-      "explanation": "旅遊體驗涉及居民和小商戶；接待大量遊客也可能增加環境及社區壓力。"
+      "explanation": "房務負責準備客房，前台需要掌握狀態及向旅客說明，安排依酒店情況而異。"
     },
     {
-      "question": "酒店收到設施故障回饋，應怎辦？",
+      "question": "景點假日經常擠迫，目的地管理者應比較哪些影響？",
       "options": [
-        "只記下好評並忽略故障",
-        "等待其他旅客重複投訴才處理",
-        "記錄問題並安排檢查改善"
+        "只看入場人數，不考慮居民需要",
+        "只看廣告曝光，不評估交通安排",
+        "旅客體驗、居民生活、交通及環境壓力"
       ],
       "answer": 2,
-      "explanation": "投訴處理和安全記錄有助改善服務；資料收集應考慮私隱及適用規定。"
+      "explanation": "旅遊涉及不同群體；人流集中可能同時帶來收益和社區壓力。"
+    },
+    {
+      "question": "旅客透過平台訂房後要更改入住日期，應先核對甚麼？",
+      "options": [
+        "只按旅客所在時區決定酒店政策",
+        "預訂方、付款及更改條款，再聯絡適當方",
+        "假設每個平台和酒店取消條款相同"
+      ],
+      "answer": 1,
+      "explanation": "平台、酒店及旅客的安排可能不同，需核對預訂條款及聯絡負責方。"
     }
   ],
   "sources": [
@@ -160,6 +160,26 @@ window.INDUSTRY_DEVELOPMENT = {
     {
       "title": "香港旅遊發展局：機構資料",
       "url": "https://www.discoverhongkong.com/eng/hktb/about/corporateinfo.html",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "國際勞工組織：酒店接待員工作職責",
+      "url": "https://webapps.ilo.org/ilostat-files/ISCO/newdocs-08-2021/ISCO-08/ISCO-08%20EN%20Vol%201.pdf",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "聯合國旅遊組織：目的地人流管理",
+      "url": "https://tourism-villages.unwto.org/en/news/nurturing-innovation-insights-from-the-sharing-of-good-practices-series-in-rupit/",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "聯合國旅遊組織：澳洲西南地區旅遊影響觀察",
+      "url": "https://insto.unwto.org/wp-content/uploads/2023/10/2022-2023-Annual-Progress-Report-of-the-Australia-South-West-Sustainable-Tourism-Observatory.pdf",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "Booking.com：更改預訂及取消政策",
+      "url": "https://www.booking.com/customer-service.html",
       "accessed": "2026-12-03"
     }
   ]

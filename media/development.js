@@ -28,7 +28,7 @@ window.INDUSTRY_DEVELOPMENT = {
     }
   ],
   "ecosystem": {
-    "description": "媒體與娛樂涉及多種工作：構思與研究、策劃與融資、製作與錄製、後期與權利、發行與推廣、觀眾與回饋。不同機構可能負責多個環節，收入及分工視乎服務和合約。",
+    "description": "媒體與娛樂涉及多種工作：構思與研究、策劃與融資、製作與錄製、後期與權利、發行與推廣、觀眾與回饋。不同機構可能負責多個環節，收入及分工視乎服務和合約。 能播放歌曲不等於可把它剪入影片並公開；使用條件視乎權利及合約。〔來源 6、7〕 字幕可改善可及性，但文字、時間及觀眾需要都要檢查。〔來源 2、8〕 製作、發行及平台可能由不同機構負責，權利及渠道安排因合約而異。〔來源 5、9〕",
     "participants": [
       {
         "name": "構思與研究",
@@ -108,34 +108,34 @@ window.INDUSTRY_DEVELOPMENT = {
   ],
   "quiz": [
     {
-      "question": "短片想用流行歌曲時，哪項做法較合適？",
+      "question": "學生短片想配流行歌曲，製作與版權人員應先做甚麼？",
       "options": [
-        "確認授權或選用有適當許可的音樂",
-        "直接使用並不查權利",
-        "不評估情況，直接沿用以往安排"
+        "核對用途、公開地區與所需授權",
+        "只因歌曲在網上可播放便直接剪入",
+        "只問拍攝人員器材是否足夠"
       ],
       "answer": 0,
-      "explanation": "需要時間或費用，但可降低侵權風險。"
+      "explanation": "能播放歌曲不等於可把它剪入影片並公開；使用條件視乎權利及合約。"
     },
     {
-      "question": "影片希望服務更多觀眾時，哪項做法較合適？",
+      "question": "影片要提供字幕，製作團隊除了翻譯還需安排甚麼？",
       "options": [
-        "只提供沒有字幕的版本",
-        "設計字幕並檢查內容",
-        "不評估情況，直接沿用以往安排"
+        "只增加字幕數量，毋須核對內容",
+        "核對字幕文字、時間及目標觀眾需要",
+        "只調整封面，不檢查文字或同步"
       ],
       "answer": 1,
-      "explanation": "增加製作時間，亦可改善理解與可及性。"
+      "explanation": "字幕可改善可及性，但文字、時間及觀眾需要都要檢查。"
     },
     {
-      "question": "使用別人的音樂前應做甚麼？",
+      "question": "作品完成後要接觸觀眾，製作團隊應與哪些角色協調？",
       "options": [
-        "只要註明作者便一定毋須授權",
-        "只要不收費便一定可使用",
-        "查清並取得適當授權"
+        "只由攝影人員決定所有地區的播映權",
+        "只看拍攝日期，不需安排發行",
+        "發行、平台及宣傳方按合約安排渠道"
       ],
       "answer": 2,
-      "explanation": "查清並取得適當授權。剪接、調色或混音令作品完整；使用音樂、影像等素材時須確認權利。"
+      "explanation": "製作、發行及平台可能由不同機構負責，權利及渠道安排因合約而異。"
     }
   ],
   "sources": [
@@ -162,6 +162,26 @@ window.INDUSTRY_DEVELOPMENT = {
     {
       "title": "Netflix：喜劇製作室",
       "url": "https://about.netflix.com/en/news/netflix-launches-netflix-is-a-joke-niaj-studios",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "世界知識產權組織：版權常見問題",
+      "url": "https://www.wipo.int/en/web/copyright/faq-copyright",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "世界知識產權組織：影視項目開發與製作計劃",
+      "url": "https://www.wipo.int/web-publications/development-and-pitching-of-audiovisual-projects-a-guide-for-independent-filmmakers/en/2-from-an-idea-to-the-final-cut.html",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "UNESCO：數碼環境中的文化及語言多樣性",
+      "url": "https://www.unesco.org/en/articles/protecting-and-promoting-cultural-and-linguistic-diversity-digital-environment",
+      "accessed": "2026-12-03"
+    },
+    {
+      "title": "世界知識產權組織：電影版權與發行收入",
+      "url": "https://www.wipo.int/en/web/copyright/creative-industries/how-to-make-a-living-from-movie-copyright",
       "accessed": "2026-12-03"
     }
   ]

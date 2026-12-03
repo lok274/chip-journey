@@ -1,0 +1,19 @@
+.learning-path { margin:0 0 24px; padding:20px; border:1px solid var(--studio-border); border-radius:16px; background:var(--studio-surface); color:var(--studio-text); box-shadow:var(--studio-shadow); }
+.learning-path-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.learning-path-kicker { color:var(--studio-blue-text); font-size:12px; font-weight:800; letter-spacing:.06em; }
+.learning-path-title { margin:4px 0 0; color:var(--studio-text); font-size:18px; font-weight:800; }
+.learning-path-head label { display:block; color:var(--studio-muted); font-size:13px; font-weight:700; }
+.learning-path-head progress { width:140px; max-width:100%; accent-color:var(--studio-blue); }
+.learning-path-levels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0 0; padding:0; list-style:none; }
+.learning-path-levels li { min-width:0; }
+.learning-path-levels a { display:flex; flex-direction:column; gap:4px; min-height:110px; padding:14px; border:1px solid var(--studio-border); border-radius:12px; background:var(--studio-surface); color:var(--studio-text); text-decoration:none; }
+.learning-path-levels a[aria-current="page"] { border:2px solid var(--studio-blue); background:var(--studio-blue-soft); padding:13px; }
+.learning-path-levels a[aria-current="page"] strong::after { content:' · 目前頁面'; }
+.learning-path-levels a:focus-visible,.learning-path-actions button:focus-visible { outline:3px solid var(--studio-blue); outline-offset:3px; }
+.learning-path-levels a span,.learning-path-levels a small,.learning-path-note { color:var(--studio-muted); font-size:13px; line-height:1.5; }
+.learning-path-levels a small { margin-top:auto; font-weight:800; }
+.learning-path-note { margin:12px 0 0; }
+.learning-path-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:8px; }
+.learning-path-actions button { border:0; padding:7px 0; background:transparent; color:var(--studio-blue-text); text-decoration:underline; font:inherit; font-size:13px; cursor:pointer; }
+.learning-path-actions p { margin:0; color:var(--studio-muted); font-size:13px; }
+@media(max-width:650px) { .learning-path { padding:16px; } .learning-path-levels { grid-template-columns:1fr; } .learning-path-levels a { min-height:0; } }

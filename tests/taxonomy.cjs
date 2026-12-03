@@ -1,0 +1,42 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM } = require('jsdom');
+const groups = require('../data/taxonomy.json');
+const manifest = require('../data/industries.json');
+const industryById = new Map(manifest.map(item => [item.id, item]));
+const document = new JSDOM(fs.readFileSync('catalog.html', 'utf8'), { url:'https://example.org/chip-journey/catalog.html' }).window.document;
+const sections = [...document.querySelectorAll('.catalog-major')];
+const jumps = [...document.querySelectorAll('.catalog-major-nav a')];
+assert.equal(sections.length, 7);
+assert.equal(jumps.length, 7);
+assert.equal(document.querySelectorAll('.catalog-major .catalog-card').length, 19);
+const found = new Set();
+groups.forEach((group, groupIndex) => {
+  const section = sections[groupIndex];
+  const heading = section.querySelector('h3');
+  assert.equal(heading.id, `major-${group.id}`);
+  assert.equal(jumps[groupIndex].getAttribute('href'), `#${heading.id}`);
+  assert.equal(heading.textContent, group.name);
+  const cards = [...section.querySelectorAll('.catalog-card')];
+  assert.equal(cards.length, group.categories.length);
+  group.categories.forEach((category, categoryIndex) => {
+    const card = cards[categoryIndex];
+    assert.equal(card.querySelector('h4').textContent, category.name);
+    const links = [...card.querySelectorAll('.catalog-topics a')];
+    assert.equal(links.length, category.industries.length);
+    category.industries.forEach((id, i) => {
+      const industry = industryById.get(id);
+      assert.ok(industry, `未知行業：${id}`);
+      assert.equal(links[i].textContent, industry.name);
+      assert.equal(links[i].getAttribute('href'), industry.path);
+      assert.ok(fs.existsSync(path.resolve(industry.path, 'index.html')), `缺少教材：${id}`);
+      found.add(id);
+    });
+  });
+});
+assert.deepEqual(found, new Set(manifest.map(item => item.id)));
+assert.equal(document.querySelectorAll('a[href="fintech/"]').length > 1, true);
+assert.equal(document.querySelectorAll('a[href="./"]').length > 0, true);
+assert.equal(document.querySelectorAll('.catalog-ready').length, manifest.length);
+console.log('通過：分類目錄七大類、十九子類、重疊行業及教材入口。');

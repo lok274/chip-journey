@@ -5,6 +5,8 @@
 ## 程式結構
 
 - `data/industries.json`：已上線行業的導覽清單；同步與檢查工具共用這份清單。
+- `data/taxonomy.json`：目錄的教學大類與子類；一個行業可列於多個子類。
+- `modules/industry-progress.js`、`learning-path.js`：記錄並顯示三層學習路線的完成狀態。
 - `modules/theme.js`：主題設定和切換；由 `studio-shell.js` 或 `catalog-theme.js` 接入各頁。
 - `modules/sector-visuals.js`：行業實驗室的圖解；`sector-app.js` 負責互動。
 - `modules/development-render.js`：行業發展專題的畫面；`development-app.js` 負責互動。
@@ -18,5 +20,7 @@
 ## 檢查與維護
 
 安裝 Node.js 後，執行 `npm ci` 安裝測試依賴，再執行 `npm test`。測試包含互動、主題、行業資料和側欄一致性。修改行業清單後，可執行 `npm run nav:sync` 更新靜態側欄，再執行測試。完整新增步驟見 [新增行業的維護方法](docs/新增行業.md)。
+
+修改教學分類後執行 `npm run taxonomy:sync` 更新目錄；一個行業的側欄主要分類須與目錄中的其中一個大類一致。學習者答完該層測驗並查看成績後，完成狀態才記在瀏覽器本機；不保存答案或分數，不會跨裝置同步。可在學習路線清除本機所有行業的進度。
 
 公司消息和來源是附查閱日期的靜態內容，需定期人工核實更新。`work/` 下的舊整合工具是一次性工作檔，不應重跑。

@@ -33,6 +33,7 @@
     event.preventDefault();
     const answers = data.quiz.map((_,i) => form.querySelector(`input[name="dev-question-${i}"]:checked`));
     document.getElementById('dev-score').textContent = answers.some(answer => !answer) ? '請先回答所有題目。' : `你答對了 ${answers.filter((answer,i) => Number(answer.value) === data.quiz[i].answer).length} / ${data.quiz.length} 題。`;
+    if (answers.every(Boolean)) window.IndustryProgress?.markComplete(data.id, 'intermediate');
   });
   showMilestone(0);
 })();
