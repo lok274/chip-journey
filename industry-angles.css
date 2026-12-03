@@ -5,5 +5,9 @@
 .angle-card[open] summary { color:var(--studio-blue-text); }
 .angle-content { padding:0 20px 18px; }
 .angle-content p { color:var(--studio-muted); line-height:1.8; margin:8px 0; }
+.angle-case { margin:18px 0; padding:18px; border:1px solid var(--studio-border); border-left:4px solid var(--studio-blue); border-radius:12px; }
+.angle-case h3 { margin:5px 0; font-size:17px; line-height:1.45; }
+.angle-case-label { color:var(--studio-blue-text); font-size:13px; font-weight:800; }
+.angle-case a { overflow-wrap:anywhere; }
 .angle-content .angle-question { color:var(--studio-text); background:var(--studio-blue-soft); border-radius:10px; padding:12px 14px; }
 .angle-sources { font-size:14px; overflow-wrap:anywhere; }
