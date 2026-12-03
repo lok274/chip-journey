@@ -1,0 +1,9 @@
+.angle-list { display:grid; gap:10px; }
+.angle-card { border:1px solid var(--studio-border); border-radius:14px; background:var(--studio-surface); box-shadow:var(--studio-shadow); }
+.angle-card summary { padding:16px 20px; min-height:50px; cursor:pointer; color:var(--studio-text); font-weight:800; }
+.angle-card summary:focus-visible { outline:3px solid var(--studio-blue); outline-offset:3px; }
+.angle-card[open] summary { color:var(--studio-blue-text); }
+.angle-content { padding:0 20px 18px; }
+.angle-content p { color:var(--studio-muted); line-height:1.8; margin:8px 0; }
+.angle-content .angle-question { color:var(--studio-text); background:var(--studio-blue-soft); border-radius:10px; padding:12px 14px; }
+.angle-sources { font-size:14px; overflow-wrap:anywhere; }
