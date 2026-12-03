@@ -1,0 +1,53 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM } = require('jsdom');
+
+const ids = ['chip','software','cybersecurity','networks','finance','fintech','electronics','robotics','aerospace','materials','sensors','ev','solar','renewable','biopharma','medical-devices','environment','agriculture-food'];
+const built = ids.filter(id => fs.existsSync(id === 'chip' ? 'development.html' : `${id}/development.html`));
+assert.ok(built.length > 0, 'No industry development pages');
+for (const id of built) {
+  const dir = id === 'chip' ? '.' : id;
+  const dataFile = id === 'chip' ? 'chip-development.js' : `${id}/development.js`;
+  const dom = new JSDOM(fs.readFileSync(path.join(dir,'development.html'),'utf8'), { url:`https://example.org/chip-journey/${id === 'chip' ? '' : `${id}/`}development.html`,runScripts:'outside-only' });
+  const { window } = dom;
+  const { document } = window;
+  for (const el of document.querySelectorAll('script[src],link[rel=stylesheet]')) {
+    const ref = (el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
+    assert.ok(fs.existsSync(path.resolve(dir,ref)), `${id}: missing ${ref}`);
+  }
+  window.matchMedia = () => ({matches:false,addEventListener(){}});
+  for (const file of [dataFile,'catalog-theme.js','development-app.js']) window.eval(fs.readFileSync(file,'utf8'));
+  const data = window.INDUSTRY_DEVELOPMENT;
+  const find = selector => { const el=document.querySelector(selector); assert.ok(el, `${id}: missing ${selector}`); return el; };
+  assert.equal(data.id,id);
+  assert.ok(data.milestones.length >= 4 && data.ecosystem.participants.length >= 4 && data.challenges.length >= 2 && data.scenarios.length >= 2 && data.careers.length >= 3 && data.quiz.length >= 3 && data.sources.length >= 3,`${id}: incomplete content`);
+  assert.ok(data.milestones.every(m => Number.isInteger(m.source) && data.sources[m.source] && m.period && m.title && m.description),`${id}: invalid milestone source`);
+  assert.ok(data.sources.every(s => s.url.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(s.accessed)),`${id}: invalid source`);
+  for (const match of JSON.stringify(data).matchAll(/〔來源\s*(\d+)〕/g)) assert.ok(Number(match[1]) >= 1 && Number(match[1]) <= data.sources.length,`${id}: invalid reference`);
+  assert.ok(fs.readFileSync(path.join(dir,'index.html'),'utf8').includes('href="development.html"'));
+  find('[data-milestone="1"]').click();
+  assert.equal(find('[data-milestone="1"]').getAttribute('aria-pressed'),'true');
+  assert.match(find('#dev-milestone-detail').textContent,new RegExp(data.milestones[1].title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+  for (let i=0;i<data.scenarios.length;i++) {
+    find(`[data-scenario="${i}"][data-choice="A"]`).click();
+    assert.equal(find(`#dev-impact-${i}`).textContent,data.scenarios[i].impactA);
+    find(`[data-scenario="${i}"][data-choice="B"]`).click();
+    assert.equal(find(`#dev-impact-${i}`).textContent,data.scenarios[i].impactB);
+  }
+  const form=find('#dev-quiz-form');
+  form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  assert.match(find('#dev-score').textContent,/請先回答/);
+  data.quiz.forEach((q,i) => {
+    assert.ok(q.answer>=0 && q.answer<q.options.length && q.explanation,`${id}: bad answer`);
+    const input=find(`input[name="dev-question-${i}"][value="${q.answer}"]`);
+    input.checked=true; input.dispatchEvent(new window.Event('change',{bubbles:true}));
+    assert.match(find(`#dev-feedback-${i}`).textContent,/答對了/);
+  });
+  form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  assert.match(find('#dev-score').textContent,new RegExp(`${data.quiz.length} / ${data.quiz.length}`));
+  find('#catalog-theme').click();
+  assert.equal(document.documentElement.dataset.theme,'dark');
+  dom.window.close();
+}
+console.log(`通過：${built.length} 個發展專題的來源、時間軸、情境比較、測驗及深色模式。`);
