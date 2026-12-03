@@ -36,6 +36,7 @@ for (const id of built) {
   assert.equal(companies.companies.length,3,`${id}: expected three companies`);
   assert.equal(document.querySelectorAll('#dev-companies .company-card').length,3);
   assert.ok(document.querySelector('a[href="#dev-companies"]'));
+  assert.ok(document.querySelector('a[href="deep.html?v=deep-20261203"]'), `${id}: missing deep learning link`);
   for (const c of companies.companies) {
     assert.ok(c.name && c.role && c.recent && c.sourceTitle && /^https:\/\//.test(c.sourceUrl),`${id}: incomplete company`);
     for (const key of ['date','accessed']) assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(c[key]) && !Number.isNaN(Date.parse(c[key])) && new Date(c[key]).toISOString().slice(0,10) === c[key],`${id}: invalid ${key}`);

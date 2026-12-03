@@ -9,6 +9,7 @@
 - `modules/sector-visuals.js`：行業實驗室的圖解；`sector-app.js` 負責互動。
 - `modules/development-render.js`：行業發展專題的畫面；`development-app.js` 負責互動。
 - `quiz-ui.js`：共用測驗介面，由各頁傳入題目及推薦資料。
+- `deep-data/<ID>.js`、`deep-app.js` 和 `deep.css`：各行業的深入教材資料與共用頁面；行業資料、資料來源和圖解分開維護。
 - 各行業資料夾的 `data.js`、`development.js` 和 `company-data/`：教材、發展和公司內容；半導體教材在根目錄，是既有例外。
 - `scripts/`：同步行業側欄及檢查資料、頁面與資源；`tests/`：互動測試。
 
