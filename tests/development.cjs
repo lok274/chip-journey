@@ -17,7 +17,7 @@ for (const id of built) {
     assert.ok(fs.existsSync(path.resolve(dir,ref)), `${id}: missing ${ref}`);
   }
   window.matchMedia = () => ({matches:false,addEventListener(){}});
-  for (const file of [dataFile,'catalog-theme.js','development-app.js']) window.eval(fs.readFileSync(file,'utf8'));
+  for (const file of [dataFile,'catalog-theme.js',`company-data/${id}.js`,'development-app.js']) window.eval(fs.readFileSync(file,'utf8'));
   const data = window.INDUSTRY_DEVELOPMENT;
   const find = selector => { const el=document.querySelector(selector); assert.ok(el, `${id}: missing ${selector}`); return el; };
   assert.equal(data.id,id);
@@ -25,8 +25,18 @@ for (const id of built) {
   assert.ok(data.milestones.every(m => Number.isInteger(m.source) && data.sources[m.source] && m.period && m.title && m.description),`${id}: invalid milestone source`);
   assert.ok(data.sources.every(s => s.url.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(s.accessed)),`${id}: invalid source`);
   for (const match of JSON.stringify(data).matchAll(/〔來源\s*(\d+(?:\s*[、,，]\s*\d+)*)〕/g)) for (const number of match[1].split(/[、,，]/)) assert.ok(Number(number) >= 1 && Number(number) <= data.sources.length,`${id}: invalid reference`);
-  for (const link of document.querySelectorAll('.dev-source-ref')) assert.ok(document.querySelector(link.getAttribute('href')), `${id}: broken source link`);
-  assert.ok(fs.readFileSync(path.join(dir,'index.html'),'utf8').includes('href="development.html"'));
+  for (const link of document.querySelectorAll('.dev-source-ref[href^="#"]')) assert.ok(document.querySelector(link.getAttribute('href')), `${id}: broken source link`);
+  assert.ok(fs.readFileSync(path.join(dir,'index.html'),'utf8').includes('href="development.html?v=companies-20261203"'));
+  const companies = window.INDUSTRY_COMPANIES;
+  assert.equal(companies.id,id);
+  assert.equal(companies.companies.length,3,`${id}: expected three companies`);
+  assert.equal(document.querySelectorAll('#dev-companies .company-card').length,3);
+  assert.ok(document.querySelector('a[href="#dev-companies"]'));
+  for (const c of companies.companies) {
+    assert.ok(c.name && c.role && c.recent && c.sourceTitle && /^https:\/\//.test(c.sourceUrl),`${id}: incomplete company`);
+    for (const key of ['date','accessed']) assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(c[key]) && !Number.isNaN(Date.parse(c[key])) && new Date(c[key]).toISOString().slice(0,10) === c[key],`${id}: invalid ${key}`);
+    assert.ok(c.date <= c.accessed,`${id}: future announcement`);
+  }
   find('[data-milestone="1"]').click();
   assert.equal(find('[data-milestone="1"]').getAttribute('aria-pressed'),'true');
   assert.match(find('#dev-milestone-detail').textContent,new RegExp(data.milestones[1].title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));

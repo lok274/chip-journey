@@ -19,6 +19,11 @@
 .dev-card h3,.dev-panel h3 { margin:0 0 8px; font-size:18px; }
 .dev-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .dev-grid.four { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.dev-grid.company-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+.company-card { min-width:0; overflow-wrap:anywhere; }
+.company-card strong { display:block; color:var(--studio-text); font-size:13px; }
+.company-card p { margin:5px 0 15px; }
+.company-card .company-accessed { margin:9px 0 0; font-size:12px; }
 .dev-timeline { display:flex; gap:8px; overflow-x:auto; padding:4px 3px 12px; }
 .dev-timeline button,.dev-choice { border:1px solid var(--studio-border); background:var(--studio-surface); color:var(--studio-text); border-radius:11px; padding:11px 14px; min-height:44px; font:inherit; font-weight:700; cursor:pointer; }
 .dev-timeline button { flex:none; }
