@@ -1,5 +1,6 @@
 // 金融業教育概覽；各種服務可以獨立運作，圖解不代表真實交易或個人建議。
 window.SECTOR_DATA = {
+  flowMode: 'topics',
   id: 'finance',
   name: '金融業',
   categories: ['全部', '金融服務與營運', '風險與合規', '研究與設計', '科技與數據'],

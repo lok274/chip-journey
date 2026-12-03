@@ -79,7 +79,7 @@
     oversight: '<rect x="133" y="64" width="134" height="105" rx="9" fill="#e6edf4" stroke="#789bb4" stroke-width="4"/><path d="M154 92h92m-92 24h92m-92 24h64" stroke="#88a6ba" stroke-width="5"/>'
   };
   function picture(step, done) {
-    const shape = (done ? symbols : beforeSymbols)[step.visual.kind] || symbols.material;
+    const shape = (done ? step.visual.afterSvg : step.visual.beforeSvg) || (done ? symbols : beforeSymbols)[step.visual.kind] || symbols.material;
     const accent = done ? '<circle cx="330" cy="170" r="18" fill="#2c9d85"/><path d="M320 170l7 7 12-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>' : '';
     const label = done ? step.visual.after : step.visual.before;
     return `<svg viewBox="0 0 400 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><text x="200" y="31" text-anchor="middle" fill="#547189" font-family="sans-serif" font-size="14">${esc(label)}</text><g data-scene>${shape}</g>${accent}</svg>`;
@@ -145,7 +145,7 @@
   $('hero-line2').textContent = data.heroLine2;
   $('hero-description').textContent = data.heroDescription;
   $('concepts').innerHTML = data.concepts.map((item, i) => `<article><span class="concept-index">${String(i + 1).padStart(2, '0')}</span><div class="concept-icon material-icon" aria-hidden="true">✦</div><h3>${esc(item.name)}</h3><p>${esc(item.description)}</p><span class="concept-tag">${esc(item.tag)}</span></article>`).join('');
-  $('flow').innerHTML = data.flow.map((item, i) => `${i ? '<b aria-hidden="true">→</b>' : ''}<span>${esc(item)}</span>`).join('');
+  $('flow').innerHTML = data.flow.map((item, i) => `${i ? `<b aria-hidden="true">${data.flowMode === 'topics' ? '·' : '→'}</b>` : ''}<span>${esc(item)}</span>`).join('');
   $('source-links').innerHTML = data.sources.map(source => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(source.title)}</span><b aria-hidden="true">↗</b></a>`).join('');
   $('step-nav').addEventListener('click', event => { const button = event.target.closest('[data-step]'); if (button) { current = Number(button.dataset.step); renderStep(); $('step-nav').querySelector(`[data-step="${current}"]`).focus(); } });
   $('action-button').addEventListener('click', () => { completed.add(current); renderStep(); $('action-result').textContent = '操作完成！' + data.steps[current].summary; });

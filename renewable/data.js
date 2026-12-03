@@ -1,5 +1,6 @@
 // 探索不同可再生能源與電力系統；各步是並列例子，不是同一條生產線。
 window.SECTOR_DATA = {
+  flowMode: 'topics',
   id: 'renewable',
   name: '可再生能源',
   heroLine1: '陽光、風和水，',
