@@ -19,6 +19,10 @@ for (const id of built) {
   window.matchMedia = () => ({matches:false,addEventListener(){}});
   for (const file of [dataFile,'modules/theme.js','catalog-theme.js',`company-data/${id}.js`,'modules/development-render.js','development-app.js']) window.eval(fs.readFileSync(file,'utf8'));
   const data = window.INDUSTRY_DEVELOPMENT;
+  for (const question of data.quiz) {
+    assert.ok(typeof question.question === 'string' && question.question.trim(), `${id}: empty development question`);
+    assert.ok(question.options.length >= 2 && question.options.every(option => typeof option === 'string' && option.trim()), `${id}: empty development option`);
+  }
   const find = selector => { const el=document.querySelector(selector); assert.ok(el, `${id}: missing ${selector}`); return el; };
   assert.equal(data.id,id);
   assert.ok(data.milestones.length >= 4 && data.ecosystem.participants.length >= 4 && data.challenges.length >= 2 && data.scenarios.length >= 2 && data.careers.length >= 3 && data.quiz.length >= 3 && data.sources.length >= 3,`${id}: incomplete content`);

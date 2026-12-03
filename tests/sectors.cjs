@@ -22,6 +22,12 @@ for (const id of ids) {
   const data = window.SECTOR_DATA;
   const count = data.steps.length;
   assert.ok(count > 0, `${id}: no steps`);
+  for (const question of [...data.steps.map(step => step.quiz), ...data.finalQuiz]) {
+    assert.ok(typeof question.question === 'string' && question.question.trim(), `${id}: empty quiz question`);
+    assert.ok(question.options.length >= 2 && question.options.every(option => typeof option === 'string' && option.trim()), `${id}: empty quiz option`);
+    assert.ok(Number.isInteger(question.answer) && question.answer >= 0 && question.answer < question.options.length, `${id}: invalid quiz answer`);
+    assert.ok(typeof question.explanation === 'string' && question.explanation.trim(), `${id}: empty quiz explanation`);
+  }
   assert.equal(window.CHIP_FINAL_QUIZ, undefined, `${id}: quiz data leaked into semiconductor global`);
   const find = selector => document.querySelector(selector);
   const click = selector => { const el = find(selector); assert.ok(el, `${id}: missing ${selector}`); el.click(); return el; };
@@ -100,7 +106,10 @@ const catalog = catalogDom.window.document;
 assert.equal(catalog.documentElement.dataset.theme, 'dark');
 catalog.querySelector('#catalog-theme').click();
 assert.equal(catalog.documentElement.dataset.theme, 'light');
-assert.equal(catalog.querySelectorAll('.catalog-card').length, 13);
+const topicLinks = new Set([...catalog.querySelectorAll('.catalog-topics a')].map(link => link.getAttribute('href')));
+for (const industry of require('../data/industries.json')) {
+  assert.ok(topicLinks.has(industry.path), `${industry.id}: missing from the exploration categories`);
+}
 assert.equal(catalog.querySelectorAll('.catalog-ready').length, ids.length + 1);
 for (const link of catalog.querySelectorAll('.catalog-ready')) {
   const target = link.getAttribute('href');

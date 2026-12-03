@@ -16,5 +16,16 @@
   { "id": "biopharma", "name": "生物製藥", "path": "biopharma/", "group": "生命與環境" },
   { "id": "medical-devices", "name": "醫療器材", "path": "medical-devices/", "group": "生命與環境" },
   { "id": "environment", "name": "環境科技", "path": "environment/", "group": "生命與環境" },
-  { "id": "agriculture-food", "name": "農業與食品", "path": "agriculture-food/", "group": "生命與環境", "sectorName": "農業與食品科技" }
+  { "id": "agriculture-food", "name": "農業與食品", "path": "agriculture-food/", "group": "生命與環境", "sectorName": "農業與食品科技" },
+  { "id": "construction", "name": "建築與建造", "path": "construction/", "group": "建築與物流" },
+  { "id": "logistics", "name": "運輸與物流", "path": "logistics/", "group": "建築與物流" },
+  { "id": "tourism", "name": "旅遊與酒店", "path": "tourism/", "group": "生活與文化" },
+  { "id": "retail", "name": "零售與電商", "path": "retail/", "group": "生活與文化" },
+  { "id": "media", "name": "媒體與娛樂", "path": "media/", "group": "生活與文化" },
+  { "id": "food-service", "name": "餐飲", "path": "food-service/", "group": "生活與文化" },
+  { "id": "fashion", "name": "時裝與紡織", "path": "fashion/", "group": "生活與文化" },
+  { "id": "education", "name": "教育與培訓", "path": "education/", "group": "公共與專業服務" },
+  { "id": "healthcare", "name": "醫療服務", "path": "healthcare/", "group": "公共與專業服務" },
+  { "id": "legal", "name": "法律服務", "path": "legal/", "group": "公共與專業服務" },
+  { "id": "accounting", "name": "會計與審計", "path": "accounting/", "group": "公共與專業服務" }
 ]
