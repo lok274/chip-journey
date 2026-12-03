@@ -5,7 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const ids = ['chip','software','cybersecurity','networks','finance','fintech','electronics','robotics','aerospace','materials','sensors','ev','solar','renewable','biopharma','medical-devices','environment','agriculture-food'];
 const built = ids.filter(id => fs.existsSync(id === 'chip' ? 'development.html' : `${id}/development.html`));
-assert.ok(built.length > 0, 'No industry development pages');
+assert.equal(built.length, ids.length, 'Some industry development pages are missing');
 for (const id of built) {
   const dir = id === 'chip' ? '.' : id;
   const dataFile = id === 'chip' ? 'chip-development.js' : `${id}/development.js`;
@@ -24,7 +24,8 @@ for (const id of built) {
   assert.ok(data.milestones.length >= 4 && data.ecosystem.participants.length >= 4 && data.challenges.length >= 2 && data.scenarios.length >= 2 && data.careers.length >= 3 && data.quiz.length >= 3 && data.sources.length >= 3,`${id}: incomplete content`);
   assert.ok(data.milestones.every(m => Number.isInteger(m.source) && data.sources[m.source] && m.period && m.title && m.description),`${id}: invalid milestone source`);
   assert.ok(data.sources.every(s => s.url.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(s.accessed)),`${id}: invalid source`);
-  for (const match of JSON.stringify(data).matchAll(/〔來源\s*(\d+)〕/g)) assert.ok(Number(match[1]) >= 1 && Number(match[1]) <= data.sources.length,`${id}: invalid reference`);
+  for (const match of JSON.stringify(data).matchAll(/〔來源\s*(\d+(?:\s*[、,，]\s*\d+)*)〕/g)) for (const number of match[1].split(/[、,，]/)) assert.ok(Number(number) >= 1 && Number(number) <= data.sources.length,`${id}: invalid reference`);
+  for (const link of document.querySelectorAll('.dev-source-ref')) assert.ok(document.querySelector(link.getAttribute('href')), `${id}: broken source link`);
   assert.ok(fs.readFileSync(path.join(dir,'index.html'),'utf8').includes('href="development.html"'));
   find('[data-milestone="1"]').click();
   assert.equal(find('[data-milestone="1"]').getAttribute('aria-pressed'),'true');
