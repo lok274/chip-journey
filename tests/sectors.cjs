@@ -35,6 +35,10 @@ for (const id of ids) {
   assert.equal(document.querySelectorAll('.industry-card').length, 6);
   assert.equal(document.querySelectorAll('#glossary-list details').length, data.glossary.length);
   assert.equal(find('#studio-hero-bar').max, count);
+  for (const category of (data.categories || ['全部', '研發設計', '工程製造', '軟件與數據']).slice(1)) {
+    assert.ok(data.industries.some(item => item.careers.some(career => career.categories.includes(category))), `${id}: no careers in ${category}`);
+  }
+  if (data.flowMode === 'topics') assert.ok([...document.querySelectorAll('#flow b')].every(el => el.textContent === '·'));
   for (let i = 0; i < count; i++) {
     click(`[data-step="${i}"]`);
     assert.equal(find('#step-title').textContent, data.steps[i].title);

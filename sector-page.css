@@ -1,3 +1,4 @@
+html[data-sector] { --sector-cta:#1d4ed8; --sector-secondary:#0d9488; }
 html[data-sector=solar] { --studio-blue:#059669; --studio-blue-text:#047857; --studio-blue-soft:#e7f7ef; --sector-cta:#047857; --sector-secondary:#d97706; }
 html[data-sector=ev] { --studio-blue:#4f46e5; --studio-blue-text:#4338ca; --studio-blue-soft:#eeecff; --sector-cta:#4338ca; --sector-secondary:#9333ea; }
 html[data-sector=biopharma] { --studio-blue:#a33672; --studio-blue-text:#9d245f; --studio-blue-soft:#fff0f6; --sector-cta:#9d245f; --sector-secondary:#7256ae; }
