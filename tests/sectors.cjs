@@ -5,6 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const catalogDoc = new JSDOM(fs.readFileSync('catalog.html', 'utf8')).window.document;
 const ids = [...catalogDoc.querySelectorAll('.catalog-ready')].map(link => link.getAttribute('href')).filter(href => href !== './').map(href => href.replace(/\/$/, ''));
+assert.deepEqual(new Set(ids), new Set(['solar', 'ev', 'biopharma', 'renewable', 'finance', 'software', 'cybersecurity', 'networks', 'fintech', 'electronics', 'robotics', 'aerospace', 'materials', 'sensors', 'medical-devices', 'environment', 'agriculture-food']));
 for (const id of ids) {
   const count = id === 'ev' ? 8 : 6;
   const dom = new JSDOM(fs.readFileSync(path.join(id, 'index.html'), 'utf8'), {
@@ -104,3 +105,4 @@ for (const link of catalog.querySelectorAll('.catalog-ready')) {
 }
 catalogDom.window.close();
 console.log(`通過：${ids.length} 個行業的步驟、圖解、進度、篩選、術語、測驗、導覽和跨行業連結。`);
+
