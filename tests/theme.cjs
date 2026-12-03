@@ -1,0 +1,31 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { JSDOM } = require('jsdom');
+
+const dom = new JSDOM('<button id="theme"></button>', { url:'https://example.org/', runScripts:'outside-only' });
+const { window } = dom;
+const button = window.document.getElementById('theme');
+let onSystemChange;
+window.matchMedia = () => ({ matches:true, addEventListener:(_, callback) => { onSystemChange = callback; } });
+window.eval(fs.readFileSync('modules/theme.js','utf8'));
+window.StudioTheme.mount(button, mode => { button.textContent = mode; });
+assert.equal(window.document.documentElement.dataset.theme,'dark');
+onSystemChange({ matches:false });
+assert.equal(window.document.documentElement.dataset.theme,'light');
+button.click();
+assert.equal(window.localStorage.getItem('chip-journey-theme'),'dark');
+onSystemChange({ matches:false });
+assert.equal(window.document.documentElement.dataset.theme,'dark');
+assert.equal(button.getAttribute('aria-pressed'),'true');
+dom.window.close();
+
+const blocked = new JSDOM('<button id="theme"></button>', { url:'https://example.org/', runScripts:'outside-only' });
+Object.defineProperty(blocked.window,'localStorage',{get(){throw new Error('blocked');}});
+blocked.window.matchMedia = () => ({matches:false,addEventListener(){}});
+blocked.window.eval(fs.readFileSync('modules/theme.js','utf8'));
+const blockedButton = blocked.window.document.getElementById('theme');
+blocked.window.StudioTheme.mount(blockedButton, mode => { blockedButton.textContent = mode; });
+blockedButton.click();
+assert.equal(blocked.window.document.documentElement.dataset.theme,'dark');
+blocked.window.close();
+console.log('通過：主題儲存、系統偏好及儲存受限時的行為。');

@@ -6,7 +6,7 @@ const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { url: 'https://exa
 const { window } = dom;
 const { document } = window;
 window.matchMedia = query => ({ matches: query.includes('max-width'), addEventListener() {} });
-for (const file of ['lessons.js', 'industry.js', 'industry-ui.js', 'quiz-ui.js', 'studio-shell.js', 'app.js']) window.eval(fs.readFileSync(file, 'utf8'));
+for (const file of ['lessons.js', 'industry.js', 'industry-ui.js', 'quiz-ui.js', 'modules/theme.js', 'studio-shell.js', 'app.js']) window.eval(fs.readFileSync(file, 'utf8'));
 const find = selector => document.querySelector(selector);
 const click = selector => { const item = find(selector); assert.ok(item, `Missing ${selector}`); item.click(); return item; };
 const labTab = find('.lab-tabs');

@@ -5,9 +5,8 @@ const { JSDOM } = require('jsdom');
 
 const catalogDoc = new JSDOM(fs.readFileSync('catalog.html', 'utf8')).window.document;
 const ids = [...catalogDoc.querySelectorAll('.catalog-ready')].map(link => link.getAttribute('href')).filter(href => href !== './').map(href => href.replace(/\/$/, ''));
-assert.deepEqual(new Set(ids), new Set(['solar', 'ev', 'biopharma', 'renewable', 'finance', 'software', 'cybersecurity', 'networks', 'fintech', 'electronics', 'robotics', 'aerospace', 'materials', 'sensors', 'medical-devices', 'environment', 'agriculture-food']));
+assert.deepEqual(new Set(ids), new Set(require('../data/industries.json').filter(industry => industry.id !== 'chip').map(industry => industry.id)));
 for (const id of ids) {
-  const count = id === 'ev' ? 8 : 6;
   const dom = new JSDOM(fs.readFileSync(path.join(id, 'index.html'), 'utf8'), {
     url: `https://example.org/chip-journey/${id}/`, runScripts: 'outside-only'
   });
@@ -19,8 +18,11 @@ for (const id of ids) {
   }
   assert.equal(document.querySelectorAll('.studio-modules a').length, ids.length + 2);
   window.matchMedia = () => ({ matches: false, addEventListener() {} });
-  for (const file of [`${id}/data.js`, 'quiz-ui.js', 'studio-shell.js', 'sector-app.js', 'industry-nav.js']) window.eval(fs.readFileSync(file, 'utf8'));
+  for (const file of [`${id}/data.js`, 'quiz-ui.js', 'modules/theme.js', 'studio-shell.js', 'modules/sector-visuals.js', 'sector-app.js', 'industry-nav.js']) window.eval(fs.readFileSync(file, 'utf8'));
   const data = window.SECTOR_DATA;
+  const count = data.steps.length;
+  assert.ok(count > 0, `${id}: no steps`);
+  assert.equal(window.CHIP_FINAL_QUIZ, undefined, `${id}: quiz data leaked into semiconductor global`);
   const find = selector => document.querySelector(selector);
   const click = selector => { const el = find(selector); assert.ok(el, `${id}: missing ${selector}`); el.click(); return el; };
   const group = find('.studio-group-toggle');
@@ -92,6 +94,7 @@ for (const id of ids) {
 }
 const catalogDom = new JSDOM(fs.readFileSync('catalog.html', 'utf8'), { url: 'https://example.org/chip-journey/catalog.html', runScripts: 'outside-only' });
 catalogDom.window.localStorage.setItem('chip-journey-theme', 'dark');
+catalogDom.window.eval(fs.readFileSync('modules/theme.js', 'utf8'));
 catalogDom.window.eval(fs.readFileSync('catalog-theme.js', 'utf8'));
 const catalog = catalogDom.window.document;
 assert.equal(catalog.documentElement.dataset.theme, 'dark');
@@ -105,4 +108,3 @@ for (const link of catalog.querySelectorAll('.catalog-ready')) {
 }
 catalogDom.window.close();
 console.log(`通過：${ids.length} 個行業的步驟、圖解、進度、篩選、術語、測驗、導覽和跨行業連結。`);
-

@@ -1,2 +1,21 @@
-# chip-journey
-繁體中文互動教材：探索晶片製造與半導體產業
+# 行業探索教材
+
+這是可直接部署到 GitHub Pages 的靜態網站。首頁是半導體教材，目錄提供其他行業的互動教材與發展專題；不需要網站伺服器程式或建置步驟。
+
+## 程式結構
+
+- `data/industries.json`：已上線行業的導覽清單；同步與檢查工具共用這份清單。
+- `modules/theme.js`：主題設定和切換；由 `studio-shell.js` 或 `catalog-theme.js` 接入各頁。
+- `modules/sector-visuals.js`：行業實驗室的圖解；`sector-app.js` 負責互動。
+- `modules/development-render.js`：行業發展專題的畫面；`development-app.js` 負責互動。
+- `quiz-ui.js`：共用測驗介面，由各頁傳入題目及推薦資料。
+- 各行業資料夾的 `data.js`、`development.js` 和 `company-data/`：教材、發展和公司內容；半導體教材在根目錄，是既有例外。
+- `scripts/`：同步行業側欄及檢查資料、頁面與資源；`tests/`：互動測試。
+
+模組以一般瀏覽器腳本載入，HTML 中的載入次序是必要的。這維持靜態網站的使用方式，並非 JavaScript ES modules；教材資料仍使用各頁的資料物件。
+
+## 檢查與維護
+
+安裝 Node.js 後，執行 `npm ci` 安裝測試依賴，再執行 `npm test`。測試包含互動、主題、行業資料和側欄一致性。修改行業清單後，可執行 `npm run nav:sync` 更新靜態側欄，再執行測試。完整新增步驟見 [新增行業的維護方法](docs/新增行業.md)。
+
+公司消息和來源是附查閱日期的靜態內容，需定期人工核實更新。`work/` 下的舊整合工具是一次性工作檔，不應重跑。

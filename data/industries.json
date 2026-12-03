@@ -1,0 +1,20 @@
+[
+  { "id": "software", "name": "軟件與 AI", "path": "software/", "group": "數碼與金融" },
+  { "id": "cybersecurity", "name": "網絡安全", "path": "cybersecurity/", "group": "數碼與金融" },
+  { "id": "networks", "name": "通訊網絡", "path": "networks/", "group": "數碼與金融" },
+  { "id": "finance", "name": "金融業", "path": "finance/", "group": "數碼與金融" },
+  { "id": "fintech", "name": "金融科技", "path": "fintech/", "group": "數碼與金融" },
+  { "id": "chip", "name": "半導體與晶片", "path": "./", "group": "工程與製造" },
+  { "id": "electronics", "name": "電子產品", "path": "electronics/", "group": "工程與製造" },
+  { "id": "robotics", "name": "機械人與自動化", "path": "robotics/", "group": "工程與製造" },
+  { "id": "aerospace", "name": "航空與衛星", "path": "aerospace/", "group": "工程與製造" },
+  { "id": "materials", "name": "新材料", "path": "materials/", "group": "工程與製造" },
+  { "id": "sensors", "name": "感測與儀器", "path": "sensors/", "group": "工程與製造" },
+  { "id": "solar", "name": "太陽能光伏", "path": "solar/", "group": "能源與交通" },
+  { "id": "renewable", "name": "可再生能源", "path": "renewable/", "group": "能源與交通" },
+  { "id": "ev", "name": "電動車與動力電池", "path": "ev/", "group": "能源與交通" },
+  { "id": "biopharma", "name": "生物製藥", "path": "biopharma/", "group": "生命與環境" },
+  { "id": "medical-devices", "name": "醫療器材", "path": "medical-devices/", "group": "生命與環境" },
+  { "id": "environment", "name": "環境科技", "path": "environment/", "group": "生命與環境" },
+  { "id": "agriculture-food", "name": "農業與食品", "path": "agriculture-food/", "group": "生命與環境", "sectorName": "農業與食品科技" }
+]

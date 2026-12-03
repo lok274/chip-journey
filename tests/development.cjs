@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
-const ids = ['chip','software','cybersecurity','networks','finance','fintech','electronics','robotics','aerospace','materials','sensors','ev','solar','renewable','biopharma','medical-devices','environment','agriculture-food'];
+const ids = require('../data/industries.json').map(industry => industry.id);
 const built = ids.filter(id => fs.existsSync(id === 'chip' ? 'development.html' : `${id}/development.html`));
 assert.equal(built.length, ids.length, 'Some industry development pages are missing');
 for (const id of built) {
@@ -17,7 +17,7 @@ for (const id of built) {
     assert.ok(fs.existsSync(path.resolve(dir,ref)), `${id}: missing ${ref}`);
   }
   window.matchMedia = () => ({matches:false,addEventListener(){}});
-  for (const file of [dataFile,'catalog-theme.js',`company-data/${id}.js`,'development-app.js']) window.eval(fs.readFileSync(file,'utf8'));
+  for (const file of [dataFile,'modules/theme.js','catalog-theme.js',`company-data/${id}.js`,'modules/development-render.js','development-app.js']) window.eval(fs.readFileSync(file,'utf8'));
   const data = window.INDUSTRY_DEVELOPMENT;
   const find = selector => { const el=document.querySelector(selector); assert.ok(el, `${id}: missing ${selector}`); return el; };
   assert.equal(data.id,id);

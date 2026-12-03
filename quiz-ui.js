@@ -1,5 +1,4 @@
-window.initQuizUI = function initQuizUI({ recommendation = { name: '太陽能光伏產業', href: 'solar/', description: '從矽材料、太陽能電池到發電系統，探索能源與半導體的聯繫。' } } = {}) {
-  const questions = window.CHIP_FINAL_QUIZ;
+window.initQuizUI = function initQuizUI({ questions, recommendation = { name: '太陽能光伏產業', href: 'solar/', description: '從矽材料、太陽能電池到發電系統，探索能源與半導體的聯繫。' } }) {
   const quiz = document.getElementById('final-quiz');
   const summary = document.getElementById('quiz-score');
   const answers = Array(questions.length).fill(null);
