@@ -1,0 +1,9 @@
+.perspective-grid,.perspective-map { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:14px; }
+.perspective-map { padding:0; margin:0; list-style:none; }
+.perspective-map li { min-width:0; border-top:4px solid var(--studio-blue); }
+.perspective-grid p,.perspective-map p { margin-bottom:0; }
+.perspective-context { margin-top:14px; }
+.perspective-prompt { color:var(--studio-text) !important; font-weight:700; }
+.perspective-result { margin-top:16px; padding:15px 18px; border-radius:12px; background:var(--studio-blue-soft); color:var(--studio-text); line-height:1.7; }
+.perspective-result p { margin:4px 0; }
+.perspective-result strong { color:var(--studio-text); }
