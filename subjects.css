@@ -11,6 +11,7 @@
 .subject-card h3 { margin:8px 0 20px; color:var(--studio-text); font-size:24px; }
 .subject-card h4 { margin:20px 0 6px; color:var(--studio-text); font-size:16px; }
 .subject-card p { margin:0; }
+.subject-points { margin:0 0 18px; padding-left:20px; color:var(--studio-muted); line-height:1.6; }
 .subject-example,.subject-exercise { margin-top:16px; padding:16px; border-radius:12px; background:var(--studio-blue-soft); }
 .subject-example h4,.subject-exercise h4 { margin-top:0; }
 .subject-exercise details { margin-top:12px; }

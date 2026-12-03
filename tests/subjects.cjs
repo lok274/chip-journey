@@ -11,12 +11,13 @@ const context = { window:{} };
 for (const file of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js']) {
   vm.runInNewContext(fs.readFileSync(file,'utf8'), context, {filename:file});
 }
+vm.runInNewContext(fs.readFileSync('data/subjects-extra.js','utf8'), context, {filename:'data/subjects-extra.js'});
 const subjects = context.window.IndustrySubjects;
 assert.deepEqual(Object.keys(subjects).sort(), manifest.map(item => item.id).sort());
 for (const industry of manifest) {
   const data = subjects[industry.id];
-  assert.equal(data.subjects.length,2,`${industry.id}: 每個行業需要兩科`);
-  assert.equal(new Set(data.subjects.map(item => item.subject)).size,2,`${industry.id}: 科目重複`);
+  assert.equal(data.subjects.length,3,`${industry.id}: 每個行業需要三科`);
+  assert.equal(new Set(data.subjects.map(item => item.subject)).size,3,`${industry.id}: 科目重複`);
   for (const item of data.subjects) {
     assert.ok(item.subject && item.subject.trim(),`${industry.id}: 缺少學科`);
     assert.deepEqual(Object.keys(item.levels).sort(), [...levels].sort(),`${industry.id}: 學習層級不完整`);
@@ -24,6 +25,7 @@ for (const industry of manifest) {
     for (const level of levels) {
       const lesson = item.levels[level];
       for (const field of fields) assert.ok(typeof lesson[field] === 'string' && lesson[field].trim().length >= (field === 'topic' ? 2 : 10),`${industry.id}/${item.subject}/${level}: 缺少 ${field}`);
+      assert.ok(Array.isArray(lesson.knowledgePoints) && lesson.knowledgePoints.length >= 3 && lesson.knowledgePoints.every(point => point.trim()),`${industry.id}/${item.subject}/${level}: 知識點不足`);
       assert.notEqual(lesson.example,lesson.question,`${industry.id}/${level}: 練習與例子重複`);
       assert.notEqual(lesson.answer,lesson.question,`${industry.id}/${level}: 練習缺少解答`);
     }
@@ -40,7 +42,7 @@ for (const el of parsedPage.querySelectorAll('script[src],link[rel="stylesheet"]
   const asset=(el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
   assert.ok(fs.existsSync(asset),`學科頁缺少資源：${asset}`);
 }
-for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js']) {
+for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js','data/subjects-extra.js']) {
   assert.ok(pageScripts.indexOf(asset) >= 0 && pageScripts.indexOf(asset) < pageScripts.indexOf('subjects-app.js'), `學科資料載入次序不正確：${asset}`);
 }
 parser.window.close();
@@ -60,7 +62,7 @@ async function view(industry, level, failFetch = false) {
     dom.window.fetch=async()=>({ok:true,json:async()=>manifest});
     for(const file of pageScripts) dom.window.eval(fs.readFileSync(file,'utf8'));
     await new Promise(resolve=>setImmediate(resolve));
-    assert.equal(dom.window.document.querySelectorAll('.subject-card').length,2,'學科頁腳本應按 HTML 順序載入');
+    assert.equal(dom.window.document.querySelectorAll('.subject-card').length,3,'學科頁腳本應按 HTML 順序載入');
     dom.window.close();
   }
   for (const industry of manifest) {
@@ -68,7 +70,7 @@ async function view(industry, level, failFetch = false) {
       const dom = await view(industry.id,level);
       const doc = dom.window.document;
       assert.match(doc.title,new RegExp(industry.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-      assert.equal(doc.querySelectorAll('.subject-card').length,2,`${industry.id}/${level}: 卡片未顯示`);
+      assert.equal(doc.querySelectorAll('.subject-card').length,3,`${industry.id}/${level}: 卡片未顯示`);
       assert.equal(doc.querySelector('.subject-levels [aria-current="page"]').textContent.length > 0,true);
       assert.ok(doc.querySelector('.subject-levels [aria-current="page"]').href.includes(`level=${level}`));
       const cards = [...doc.querySelectorAll('.subject-card')];
@@ -111,8 +113,8 @@ async function view(industry, level, failFetch = false) {
   {
     const dom=await view('chip','unknown');
     assert.ok(dom.window.document.querySelector('[aria-current="page"]').href.includes('level=basic'));
-    assert.equal(dom.window.document.querySelectorAll('.subject-card').length,2);
+    assert.equal(dom.window.document.querySelectorAll('.subject-card').length,3);
     dom.window.close();
   }
-  console.log(`通過：${manifest.length} 個行業的兩科、五個層級、例題及答案，以及 111 個教材入口。`);
+  console.log(`通過：${manifest.length} 個行業的三科、五個層級、知識點、例題及答案，以及 111 個教材入口。`);
 })().catch(error => { console.error(error); process.exitCode=1; });

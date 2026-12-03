@@ -54,6 +54,9 @@
         const card = element('article', null, 'subject-card');
         card.append(element('h2', item.subject));
         card.append(element('h3', item.lesson.topic));
+        const points = element('ul', null, 'subject-points');
+        for (const point of (item.lesson.knowledgePoints || [])) points.append(element('li', point));
+        card.append(points);
         card.append(element('h4', '先理解'));
         card.append(element('p', item.lesson.explanation));
         card.append(element('h4', '行業怎樣用'));
