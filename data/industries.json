@@ -27,5 +27,9 @@
   { "id": "finance", "name": "金融業", "path": "finance/", "group": "金融與專業服務" },
   { "id": "fintech", "name": "金融科技", "path": "fintech/", "group": "金融與專業服務" },
   { "id": "legal", "name": "法律服務", "path": "legal/", "group": "金融與專業服務" },
-  { "id": "accounting", "name": "會計與審計", "path": "accounting/", "group": "金融與專業服務" }
+  { "id": "accounting", "name": "會計與審計", "path": "accounting/", "group": "金融與專業服務" },
+  { "id": "insurance", "name": "保險業", "path": "insurance/", "group": "金融與專業服務" },
+  { "id": "property", "name": "房地產業", "path": "property/", "group": "交通、物流與建造" },
+  { "id": "electricity", "name": "電力供應", "path": "electricity/", "group": "能源、環境與農業" },
+  { "id": "water", "name": "水務服務", "path": "water/", "group": "能源、環境與農業" }
 ]
