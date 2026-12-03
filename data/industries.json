@@ -1,35 +1,225 @@
 [
-  { "id": "software", "name": "軟件與 AI", "path": "software/", "group": "數碼與通訊" },
-  { "id": "cybersecurity", "name": "網絡安全", "path": "cybersecurity/", "group": "數碼與通訊" },
-  { "id": "networks", "name": "通訊網絡", "path": "networks/", "group": "數碼與通訊" },
-  { "id": "chip", "name": "半導體與晶片", "path": "./", "group": "工程與製造" },
-  { "id": "electronics", "name": "電子產品", "path": "electronics/", "group": "工程與製造" },
-  { "id": "robotics", "name": "機械人與自動化", "path": "robotics/", "group": "工程與製造" },
-  { "id": "aerospace", "name": "航空與衛星", "path": "aerospace/", "group": "工程與製造" },
-  { "id": "materials", "name": "新材料", "path": "materials/", "group": "工程與製造" },
-  { "id": "sensors", "name": "感測與儀器", "path": "sensors/", "group": "工程與製造" },
-  { "id": "solar", "name": "太陽能光伏", "path": "solar/", "group": "能源、環境與農業" },
-  { "id": "renewable", "name": "可再生能源", "path": "renewable/", "group": "能源、環境與農業" },
-  { "id": "environment", "name": "環境科技", "path": "environment/", "group": "能源、環境與農業" },
-  { "id": "agriculture-food", "name": "農業與食品", "path": "agriculture-food/", "group": "能源、環境與農業", "sectorName": "農業與食品科技" },
-  { "id": "ev", "name": "電動車與動力電池", "path": "ev/", "group": "交通、物流與建造" },
-  { "id": "construction", "name": "建築與建造", "path": "construction/", "group": "交通、物流與建造" },
-  { "id": "logistics", "name": "運輸與物流", "path": "logistics/", "group": "交通、物流與建造" },
-  { "id": "biopharma", "name": "生物製藥", "path": "biopharma/", "group": "健康與公共服務" },
-  { "id": "medical-devices", "name": "醫療器材", "path": "medical-devices/", "group": "健康與公共服務" },
-  { "id": "education", "name": "教育與培訓", "path": "education/", "group": "健康與公共服務" },
-  { "id": "healthcare", "name": "醫療服務", "path": "healthcare/", "group": "健康與公共服務" },
-  { "id": "tourism", "name": "旅遊與酒店", "path": "tourism/", "group": "消費與文化" },
-  { "id": "retail", "name": "零售與電商", "path": "retail/", "group": "消費與文化" },
-  { "id": "media", "name": "媒體與娛樂", "path": "media/", "group": "消費與文化" },
-  { "id": "food-service", "name": "餐飲", "path": "food-service/", "group": "消費與文化" },
-  { "id": "fashion", "name": "時裝與紡織", "path": "fashion/", "group": "消費與文化" },
-  { "id": "finance", "name": "金融業", "path": "finance/", "group": "金融與專業服務" },
-  { "id": "fintech", "name": "金融科技", "path": "fintech/", "group": "金融與專業服務" },
-  { "id": "legal", "name": "法律服務", "path": "legal/", "group": "金融與專業服務" },
-  { "id": "accounting", "name": "會計與審計", "path": "accounting/", "group": "金融與專業服務" },
-  { "id": "insurance", "name": "保險業", "path": "insurance/", "group": "金融與專業服務" },
-  { "id": "property", "name": "房地產業", "path": "property/", "group": "交通、物流與建造" },
-  { "id": "electricity", "name": "電力供應", "path": "electricity/", "group": "能源、環境與農業" },
-  { "id": "water", "name": "水務服務", "path": "water/", "group": "能源、環境與農業" }
+  {
+    "id": "software",
+    "name": "軟件與 AI",
+    "path": "software/",
+    "group": "數碼與通訊"
+  },
+  {
+    "id": "cybersecurity",
+    "name": "網絡安全",
+    "path": "cybersecurity/",
+    "group": "數碼與通訊"
+  },
+  {
+    "id": "networks",
+    "name": "通訊網絡",
+    "path": "networks/",
+    "group": "數碼與通訊"
+  },
+  {
+    "id": "chip",
+    "name": "半導體與晶片",
+    "path": "./",
+    "group": "工程與製造"
+  },
+  {
+    "id": "electronics",
+    "name": "電子產品",
+    "path": "electronics/",
+    "group": "工程與製造"
+  },
+  {
+    "id": "robotics",
+    "name": "機械人與自動化",
+    "path": "robotics/",
+    "group": "工程與製造"
+  },
+  {
+    "id": "aerospace",
+    "name": "航空與衛星",
+    "path": "aerospace/",
+    "group": "工程與製造"
+  },
+  {
+    "id": "materials",
+    "name": "新材料",
+    "path": "materials/",
+    "group": "工程與製造"
+  },
+  {
+    "id": "sensors",
+    "name": "感測與儀器",
+    "path": "sensors/",
+    "group": "工程與製造"
+  },
+  {
+    "id": "solar",
+    "name": "太陽能光伏",
+    "path": "solar/",
+    "group": "能源、環境與農業"
+  },
+  {
+    "id": "renewable",
+    "name": "可再生能源",
+    "path": "renewable/",
+    "group": "能源、環境與農業"
+  },
+  {
+    "id": "environment",
+    "name": "環境科技",
+    "path": "environment/",
+    "group": "能源、環境與農業"
+  },
+  {
+    "id": "agriculture-food",
+    "name": "農業與食品",
+    "path": "agriculture-food/",
+    "group": "能源、環境與農業",
+    "sectorName": "農業與食品科技"
+  },
+  {
+    "id": "ev",
+    "name": "電動車與動力電池",
+    "path": "ev/",
+    "group": "交通、物流與建造"
+  },
+  {
+    "id": "construction",
+    "name": "建築與建造",
+    "path": "construction/",
+    "group": "交通、物流與建造"
+  },
+  {
+    "id": "logistics",
+    "name": "運輸與物流",
+    "path": "logistics/",
+    "group": "交通、物流與建造"
+  },
+  {
+    "id": "biopharma",
+    "name": "生物製藥",
+    "path": "biopharma/",
+    "group": "健康與公共服務"
+  },
+  {
+    "id": "medical-devices",
+    "name": "醫療器材",
+    "path": "medical-devices/",
+    "group": "健康與公共服務"
+  },
+  {
+    "id": "education",
+    "name": "教育與培訓",
+    "path": "education/",
+    "group": "健康與公共服務"
+  },
+  {
+    "id": "healthcare",
+    "name": "醫療服務",
+    "path": "healthcare/",
+    "group": "健康與公共服務"
+  },
+  {
+    "id": "tourism",
+    "name": "旅遊與酒店",
+    "path": "tourism/",
+    "group": "消費與文化"
+  },
+  {
+    "id": "retail",
+    "name": "零售與電商",
+    "path": "retail/",
+    "group": "消費與文化"
+  },
+  {
+    "id": "media",
+    "name": "媒體與娛樂",
+    "path": "media/",
+    "group": "消費與文化"
+  },
+  {
+    "id": "food-service",
+    "name": "餐飲",
+    "path": "food-service/",
+    "group": "消費與文化"
+  },
+  {
+    "id": "fashion",
+    "name": "時裝與紡織",
+    "path": "fashion/",
+    "group": "消費與文化"
+  },
+  {
+    "id": "finance",
+    "name": "金融業",
+    "path": "finance/",
+    "group": "金融與專業服務"
+  },
+  {
+    "id": "fintech",
+    "name": "金融科技",
+    "path": "fintech/",
+    "group": "金融與專業服務"
+  },
+  {
+    "id": "legal",
+    "name": "法律服務",
+    "path": "legal/",
+    "group": "金融與專業服務"
+  },
+  {
+    "id": "accounting",
+    "name": "會計與審計",
+    "path": "accounting/",
+    "group": "金融與專業服務"
+  },
+  {
+    "id": "insurance",
+    "name": "保險業",
+    "path": "insurance/",
+    "group": "金融與專業服務"
+  },
+  {
+    "id": "property",
+    "name": "房地產業",
+    "path": "property/",
+    "group": "交通、物流與建造"
+  },
+  {
+    "id": "electricity",
+    "name": "電力供應",
+    "path": "electricity/",
+    "group": "能源、環境與農業"
+  },
+  {
+    "id": "water",
+    "name": "水務服務",
+    "path": "water/",
+    "group": "能源、環境與農業"
+  },
+  {
+    "id": "chemicals",
+    "name": "化工與石化",
+    "path": "chemicals/",
+    "group": "工程與製造"
+  },
+  {
+    "id": "waste",
+    "name": "廢物管理與回收",
+    "path": "waste/",
+    "group": "能源、環境與農業"
+  },
+  {
+    "id": "sports",
+    "name": "體育與健身",
+    "path": "sports/",
+    "group": "消費與文化"
+  },
+  {
+    "id": "advertising",
+    "name": "廣告與市場推廣",
+    "path": "advertising/",
+    "group": "消費與文化"
+  }
 ]

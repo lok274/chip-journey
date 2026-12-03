@@ -1,35 +1,217 @@
 [
-  {"id":"digital", "name":"數碼與通訊", "categories":[
-    {"id":"software-data", "name":"軟件、AI 與數據", "description":"程式、人工智能、數據及數碼服務。", "industries":["software","cybersecurity","fintech"]},
-    {"id":"communications", "name":"通訊與網絡", "description":"無線及有線通訊、網絡設備和連接服務。", "industries":["networks"]}
-  ]},
-  {"id":"engineering", "name":"工程與製造", "categories":[
-    {"id":"semiconductor-electronics", "name":"半導體與電子", "description":"晶片、電子元件及電子產品的設計和製造。", "industries":["chip","electronics"]},
-    {"id":"automation", "name":"機械與自動化", "description":"機械人、工業設備、感應及生產系統。", "industries":["robotics"]},
-    {"id":"aerospace", "name":"航空航天", "description":"飛機、航天器、衛星與相關工程。", "industries":["aerospace"]},
-    {"id":"materials", "name":"材料與化工", "description":"材料研發、化學製程及先進製造。", "industries":["materials"]},
-    {"id":"instruments", "name":"光學與精密儀器", "description":"光學、感測、量度和精密檢測設備。", "industries":["sensors"]}
-  ]},
-  {"id":"energy-environment", "name":"能源、環境與農業", "categories":[
-    {"id":"energy", "name":"能源與電力", "description":"可再生能源、電力轉換和供電系統。", "industries":["renewable","solar","electricity"]},
-    {"id":"environment", "name":"環境與循環", "description":"水務、水處理、污染控制及資源回收技術。", "industries":["environment","water"]},
-    {"id":"agriculture", "name":"農業與食品科技", "description":"農業生產、食品加工及供應鏈技術。", "industries":["agriculture-food"]}
-  ]},
-  {"id":"transport-construction", "name":"交通、物流與建造", "categories":[
-    {"id":"transport", "name":"交通與電池", "description":"電動車、動力電池及交通運輸。", "industries":["ev","logistics"]},
-    {"id":"construction-logistics", "name":"建築、地產與物流", "description":"建造及管理空間，以及運送貨物和管理供應鏈。", "industries":["construction","property","logistics"]}
-  ]},
-  {"id":"health-public", "name":"健康與公共服務", "categories":[
-    {"id":"health-technology", "name":"生命與健康科技", "description":"藥物、生物技術、醫療設備和相關研究。", "industries":["biopharma","medical-devices"]},
-    {"id":"education-health", "name":"教育與醫療服務", "description":"學習、培訓、照護和醫療服務。", "industries":["education","healthcare"]}
-  ]},
-  {"id":"consumer-culture", "name":"消費與文化", "categories":[
-    {"id":"travel-dining", "name":"旅遊與餐飲", "description":"住宿、旅遊體驗及餐飲服務。", "industries":["tourism","food-service"]},
-    {"id":"retail-fashion", "name":"零售與時裝", "description":"產品設計、生產、銷售及消費。", "industries":["retail","fashion"]},
-    {"id":"media", "name":"媒體與娛樂", "description":"內容創作、製作、發行和觀眾體驗。", "industries":["media"]}
-  ]},
-  {"id":"finance-professional", "name":"金融與專業服務", "categories":[
-    {"id":"finance", "name":"金融與金融科技", "description":"銀行、支付、保險、金融市場及相關科技。", "industries":["finance","fintech","insurance"]},
-    {"id":"legal-accounting", "name":"法律與會計", "description":"法律服務、財務報告及審計。", "industries":["legal","accounting"]}
-  ]}
+  {
+    "id": "digital",
+    "name": "數碼與通訊",
+    "categories": [
+      {
+        "id": "software-data",
+        "name": "軟件、AI 與數據",
+        "description": "程式、人工智能、數據及數碼服務。",
+        "industries": [
+          "software",
+          "cybersecurity",
+          "fintech"
+        ]
+      },
+      {
+        "id": "communications",
+        "name": "通訊與網絡",
+        "description": "無線及有線通訊、網絡設備和連接服務。",
+        "industries": [
+          "networks"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "engineering",
+    "name": "工程與製造",
+    "categories": [
+      {
+        "id": "semiconductor-electronics",
+        "name": "半導體與電子",
+        "description": "晶片、電子元件及電子產品的設計和製造。",
+        "industries": [
+          "chip",
+          "electronics"
+        ]
+      },
+      {
+        "id": "automation",
+        "name": "機械與自動化",
+        "description": "機械人、工業設備、感應及生產系統。",
+        "industries": [
+          "robotics"
+        ]
+      },
+      {
+        "id": "aerospace",
+        "name": "航空航天",
+        "description": "飛機、航天器、衛星與相關工程。",
+        "industries": [
+          "aerospace"
+        ]
+      },
+      {
+        "id": "materials",
+        "name": "材料與化工",
+        "description": "材料研發、化學製程及先進製造。",
+        "industries": [
+          "materials",
+          "chemicals"
+        ]
+      },
+      {
+        "id": "instruments",
+        "name": "光學與精密儀器",
+        "description": "光學、感測、量度和精密檢測設備。",
+        "industries": [
+          "sensors"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "energy-environment",
+    "name": "能源、環境與農業",
+    "categories": [
+      {
+        "id": "energy",
+        "name": "能源與電力",
+        "description": "可再生能源、電力轉換和供電系統。",
+        "industries": [
+          "renewable",
+          "solar",
+          "electricity"
+        ]
+      },
+      {
+        "id": "environment",
+        "name": "環境與循環",
+        "description": "水務、水處理、污染控制及資源回收技術。",
+        "industries": [
+          "environment",
+          "water",
+          "waste"
+        ]
+      },
+      {
+        "id": "agriculture",
+        "name": "農業與食品科技",
+        "description": "農業生產、食品加工及供應鏈技術。",
+        "industries": [
+          "agriculture-food"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transport-construction",
+    "name": "交通、物流與建造",
+    "categories": [
+      {
+        "id": "transport",
+        "name": "交通與電池",
+        "description": "電動車、動力電池及交通運輸。",
+        "industries": [
+          "ev",
+          "logistics"
+        ]
+      },
+      {
+        "id": "construction-logistics",
+        "name": "建築、地產與物流",
+        "description": "建造及管理空間，以及運送貨物和管理供應鏈。",
+        "industries": [
+          "construction",
+          "property",
+          "logistics"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "health-public",
+    "name": "健康與公共服務",
+    "categories": [
+      {
+        "id": "health-technology",
+        "name": "生命與健康科技",
+        "description": "藥物、生物技術、醫療設備和相關研究。",
+        "industries": [
+          "biopharma",
+          "medical-devices"
+        ]
+      },
+      {
+        "id": "education-health",
+        "name": "教育與醫療服務",
+        "description": "學習、培訓、照護和醫療服務。",
+        "industries": [
+          "education",
+          "healthcare",
+          "sports"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "consumer-culture",
+    "name": "消費與文化",
+    "categories": [
+      {
+        "id": "travel-dining",
+        "name": "旅遊、餐飲與運動",
+        "description": "住宿、旅遊、餐飲和體育體驗。",
+        "industries": [
+          "tourism",
+          "food-service",
+          "sports"
+        ]
+      },
+      {
+        "id": "retail-fashion",
+        "name": "零售與時裝",
+        "description": "產品設計、生產、銷售及消費。",
+        "industries": [
+          "retail",
+          "fashion"
+        ]
+      },
+      {
+        "id": "media",
+        "name": "媒體、娛樂與推廣",
+        "description": "內容創作、傳媒、廣告和市場推廣。",
+        "industries": [
+          "media",
+          "advertising"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "finance-professional",
+    "name": "金融與專業服務",
+    "categories": [
+      {
+        "id": "finance",
+        "name": "金融與金融科技",
+        "description": "銀行、支付、保險、金融市場及相關科技。",
+        "industries": [
+          "finance",
+          "fintech",
+          "insurance"
+        ]
+      },
+      {
+        "id": "legal-accounting",
+        "name": "法律與會計",
+        "description": "法律服務、財務報告及審計。",
+        "industries": [
+          "legal",
+          "accounting"
+        ]
+      }
+    ]
+  }
 ]
