@@ -1,0 +1,15 @@
+.advanced-angle-section { border-top:1px solid var(--studio-border); padding-top:34px; }
+.advanced-angle-card .angle-content { padding-bottom:22px; }
+.advanced-angle-subheading { color:var(--studio-text); font-size:15px; margin:18px 0 6px; }
+.advanced-angle-metrics { color:var(--studio-muted); line-height:1.75; margin:6px 0 16px; padding-left:22px; }
+.advanced-angle-case { border-left-color:var(--studio-green, var(--studio-blue)); }
+.advanced-angle-subjects { overflow-wrap:anywhere; }
+.advanced-angle-subjects a { margin-right:4px; }
+.advanced-angle-exercise { margin-top:18px; padding:18px; border:1px solid var(--studio-border); border-radius:12px; background:var(--studio-blue-soft); }
+.advanced-angle-exercise h3 { margin:0 0 7px; font-size:17px; color:var(--studio-text); }
+.advanced-angle-exercise > p { margin-top:0; }
+.advanced-angle-choice { flex:1 1 220px; }
+.advanced-angle-result { margin-top:12px; padding:10px 13px; background:var(--studio-surface); border-radius:10px; }
+.advanced-angle-result p { margin:5px 0; }
+@media (max-width:650px) { .advanced-angle-exercise { padding:14px; } .advanced-angle-choice { flex-basis:100%; } }
+
