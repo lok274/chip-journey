@@ -32,8 +32,18 @@
 .learning-path-actions { margin-top:0; margin-left:auto; }
 .learning-path-head > div:last-child { display:flex; align-items:center; gap:8px; }
 .learning-path-head progress { width:90px; }
+.learning-path { display:flex; align-items:center; gap:10px; flex-wrap:nowrap; }
+.learning-path-head { display:contents; }
+.learning-path-head > div:first-child { display:flex; align-items:baseline; gap:8px; flex:none; }
+.learning-path-title { margin:0; font-size:13px; white-space:nowrap; }
+.learning-path-kicker { font-size:10px; white-space:nowrap; }
+.learning-path-head > div:last-child { flex:none; }
+.learning-path-levels { flex:1 1 auto; }
+.learning-path-levels a span, .learning-path-levels a small { display:none; }
+.learning-path-subjects { flex:none; white-space:nowrap; }
+.learning-path-actions { flex:none; }
 @media(max-width:650px) {
-  .learning-path { padding:11px 12px; }
+  .learning-path { padding:11px 12px; flex-wrap:wrap; }
   .learning-path-head { align-items:flex-start; }
   .learning-path-levels { order:3; flex-basis:100%; }
   .learning-path-levels li { min-width:138px; }
