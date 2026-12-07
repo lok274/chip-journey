@@ -125,19 +125,6 @@
     location.hash = 'lab';
     $('step-title').focus({ preventScroll: true });
   });
-  document.addEventListener('click', event => {
-    const term = event.target.closest('[data-term]');
-    if (!term) return;
-    const item = data.glossary.find(entry => entry.term === term.dataset.term);
-    const popover = $('term-popover');
-    if (!item || !popover) return;
-    popover.textContent = `${item.term}：${item.definition}`;
-    popover.hidden = false;
-    const rect = term.getBoundingClientRect();
-    popover.style.left = `${Math.min(Math.max(16, rect.left), window.innerWidth - 336)}px`;
-    popover.style.top = `${Math.min(window.innerHeight - 90, rect.bottom + 8)}px`;
-  });
-  $('term-popover')?.addEventListener('click', () => { $('term-popover').hidden = true; });
   document.addEventListener('keydown', event => {
     if (event.target?.matches?.('input, textarea, select, [contenteditable="true"]') || event.target?.closest?.('button, a, [role="tab"]') || document.activeElement?.matches?.('button, a, [role="tab"]')) return;
     if (event.key === 'ArrowLeft' && current > 0) { current--; renderStep(); }
@@ -159,5 +146,5 @@
   });
   $('sector-industry-count').textContent = data.industries.length;
   $('sector-quiz-count').textContent = data.finalQuiz.length;
-  renderStep(); renderFilter(); renderGlossary(); window.initQuizUI({ questions: data.finalQuiz, recommendation: data.next, onComplete: () => window.IndustryProgress?.markComplete(data.id, 'basic') });
+  renderStep(); renderFilter(); renderGlossary(); window.StudioGlossary?.(data.glossary); window.initQuizUI({ questions: data.finalQuiz, recommendation: data.next, onComplete: () => window.IndustryProgress?.markComplete(data.id, 'basic') });
 })();

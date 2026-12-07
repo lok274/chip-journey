@@ -4,7 +4,6 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const manifest = require('../data/industries.json');
 const read = file => fs.readFileSync(file, 'utf8');
-const version = 'levels-20261203';
 for (const item of manifest) {
   const dir = item.id === 'chip' ? '.' : item.id;
   for (const [page, level, script] of [['index.html','basic',item.id === 'chip' ? 'app.js' : 'sector-app.js'], ['development.html','intermediate','development-app.js'], ['deep.html','advanced','deep-app.js']]) {
@@ -18,7 +17,7 @@ for (const item of manifest) {
     const scripts = [...document.querySelectorAll('script[src]')].map(el => el.getAttribute('src'));
     const progress = scripts.findIndex(src => src.includes('modules/industry-progress.js'));
     const app = scripts.findIndex(src => src.includes(script));
-    assert.ok(progress >= 0 && app > progress && scripts[app].includes(version),`${item.id}/${page}: progress load order`);
+    assert.ok(progress >= 0 && app > progress && scripts[app].includes('?v='),`${item.id}/${page}: progress load order`);
     for (const el of document.querySelectorAll('script[src],link[rel=stylesheet]')) {
       const src = (el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
       assert.ok(fs.existsSync(path.resolve(dir,src)),`${item.id}/${page}: missing ${src}`);

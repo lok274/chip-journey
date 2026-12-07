@@ -40,7 +40,7 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
       <div class="quiz-progress">
         <div class="quiz-progress-top"><span>第 ${index + 1} / ${questions.length} 題</span><label class="quiz-progress-label" for="quiz-progress"></label></div>
         <progress id="quiz-progress" max="${questions.length}" value="0"></progress>
-        <div class="quiz-progress-dots" role="tablist" aria-label="測驗題目進度">${questions.map((_, i) => `<button type="button" class="quiz-progress-dot" data-quiz-jump="${i}" aria-label="跳到第 ${i + 1} 題" aria-current="${i === index ? 'step' : 'false'}"></button>`).join('')}</div>
+        <div class="quiz-progress-dots" role="group" aria-label="測驗題目進度">${questions.map((_, i) => `<button type="button" class="quiz-progress-dot" data-quiz-jump="${i}" aria-label="跳到第 ${i + 1} 題" aria-current="${i === index ? 'step' : 'false'}"></button>`).join('')}</div>
       </div>
       <fieldset class="quiz-card">
         <legend class="quiz-card-question" tabindex="-1">${question.question}</legend>
@@ -59,7 +59,6 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
 
   function showResult() {
     const score = answers.filter((answer, i) => answer === questions[i].answer).length;
-    if (typeof onComplete === 'function') onComplete({ score, total:questions.length });
     quiz.hidden = true;
     summary.innerHTML = `
       <div class="quiz-result" tabindex="-1">
@@ -70,6 +69,8 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
         <div class="quiz-recommendation"><span>探索下一個行業</span><h5>${recommendation.name}</h5><p>${recommendation.description}</p><a href="${recommendation.href}">探索${recommendation.name}</a></div>
       </div>`;
     summary.querySelector('.quiz-result').focus();
+    if (typeof onComplete === 'function') onComplete({ score, total:questions.length, wrongIndexes:answers.flatMap((answer, i) => answer === questions[i].answer ? [] : [i]) });
+    window.dispatchEvent(new CustomEvent('quiz-complete', { detail: { score, total:questions.length } }));
   }
 
   quiz.addEventListener('change', event => {
@@ -91,7 +92,13 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
   summary.addEventListener('click', event => {
     const action = event.target.closest('[data-quiz-action]')?.dataset.quizAction;
     if (action === 'review') { index = questions.length - 1; showQuestion(true); }
-    if (action === 'restart') { answers.fill(null); index = 0; showQuestion(true); }
+    if (action === 'restart') { answers.fill(null); index = 0; showQuestion(true); window.dispatchEvent(new CustomEvent('quiz-reset')); }
   });
   showQuestion();
+  return {
+    review(questionIndex) {
+      index = Math.max(0, Math.min(questions.length - 1, questionIndex));
+      showQuestion(true);
+    }
+  };
 };

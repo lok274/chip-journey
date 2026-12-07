@@ -11,6 +11,17 @@
   const tocLinks = [...document.querySelectorAll('.studio-nav a[href^="#"]')];
   const mobile = window.matchMedia?.('(max-width: 900px)');
   let open = false;
+  const sidebarBody = sidebar.querySelector('.studio-sidebar-body');
+  const labels = sidebarBody.querySelectorAll(':scope > .studio-nav-label');
+  const modules = sidebarBody.querySelector(':scope > .studio-modules');
+  const toc = sidebarBody.querySelector(':scope > .studio-nav');
+  if (labels.length === 2 && modules && toc) {
+    const switcher = document.createElement('details');
+    switcher.className = 'studio-industry-switcher';
+    switcher.innerHTML = '<summary>切換行業</summary>';
+    switcher.append(labels[0], modules);
+    sidebarBody.prepend(labels[1], toc, switcher);
+  }
   window.StudioTheme.mount(themeButton, theme => {
     themeButton.innerHTML = theme === 'dark' ? '<b aria-hidden="true">☀</b> <span class="studio-theme-label">淺色模式</span>' : '<b aria-hidden="true">☾</b> <span class="studio-theme-label">深色模式</span>';
   });
@@ -72,10 +83,60 @@
     if (!Number.isFinite(completed) || !Number.isFinite(total) || total < 1) return;
     const value = Math.max(0, Math.min(completed, total));
     progress.textContent = `已完成 ${value} / ${total} 步驟`;
+    progress.insertAdjacentHTML('beforeend', `<span class="studio-progress-dots" aria-hidden="true">${Array.from({ length:total }, (_, i) => `<i class="${i < value ? 'is-done' : ''}"></i>`).join('')}</span>`);
     heroProgress.textContent = `${value} / ${total}`;
     heroBar.max = total;
     heroBar.value = value;
+    tocLinks.find(link => link.getAttribute('href') === '#lab')?.classList.toggle('is-complete', value === total);
   });
 
   syncMenu();
 })();
+
+window.StudioGlossary = function mountStudioGlossary(items) {
+  const popover = document.getElementById('term-popover');
+  if (!popover || !Array.isArray(items)) return;
+  popover.setAttribute('role', 'tooltip');
+  let active = null;
+  function hide() {
+    if (active) active.removeAttribute('aria-describedby');
+    active = null;
+    popover.hidden = true;
+  }
+  function show(term) {
+    const item = items.find(entry => entry.term === term.dataset.term);
+    if (!item) return;
+    if (active && active !== term) active.removeAttribute('aria-describedby');
+    active = term;
+    term.setAttribute('aria-describedby', 'term-popover');
+    popover.textContent = `${item.term}：${item.definition}`;
+    popover.hidden = false;
+    const rect = term.getBoundingClientRect();
+    const left = Math.min(Math.max(16, rect.left), window.innerWidth - popover.offsetWidth - 16);
+    const below = rect.bottom + 8;
+    popover.style.left = `${Math.max(16, left)}px`;
+    popover.style.top = `${below + popover.offsetHeight <= window.innerHeight - 16 ? below : Math.max(16, rect.top - popover.offsetHeight - 8)}px`;
+  }
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'touch') {
+      const term = event.target.closest?.('[data-term]');
+      if (term && term !== active) show(term);
+    }
+  });
+  document.addEventListener('pointerout', event => {
+    const term = event.target.closest?.('[data-term]');
+    if (term === active && !term.contains(event.relatedTarget) && document.activeElement !== term) hide();
+  });
+  document.addEventListener('focusin', event => {
+    const term = event.target.closest?.('[data-term]');
+    if (term) show(term);
+  });
+  document.addEventListener('focusout', event => { if (event.target === active) hide(); });
+  document.addEventListener('click', event => {
+    const term = event.target.closest?.('[data-term]');
+    if (term) show(term);
+    else hide();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+  window.addEventListener('scroll', hide, { passive:true });
+};
