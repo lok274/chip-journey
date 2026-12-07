@@ -46,7 +46,10 @@
     const slider = view.querySelector('input[type=range]');
     function spread() {
       const amount = Number(slider.value);
-      view.querySelectorAll('.exploded-layer').forEach((layer, i) => layer.style.setProperty('--offset', `${(i - 1.5) * amount * 0.65}px`));
+      const canvas = view.querySelector('.exploded-canvas');
+      const layerHeight = view.querySelector('.exploded-layer').getBoundingClientRect().height;
+      const maxOffset = Math.max(0, (canvas.clientHeight - layerHeight) / 2 - 4);
+      view.querySelectorAll('.exploded-layer').forEach((layer, i) => layer.style.setProperty('--offset', `${(i - 1.5) / 1.5 * maxOffset * amount / 100}px`));
       slider.setAttribute('aria-valuetext', `拆解 ${amount}%`);
     }
     slider.addEventListener('input', spread);
@@ -74,7 +77,7 @@
         { name:'晶粒', scale:'寬約 10 mm（示意）', note:'晶圓切開後，一小塊叫晶粒。', points:['晶粒仍須封裝','實際尺寸有很多種'], art:'<rect x="118" y="31" width="184" height="174" rx="12" fill="var(--stage-accent)"/><path d="M147 58h126v120H147zM174 58v120M210 58v120M246 58v120M147 88h126M147 120h126M147 152h126" fill="none" stroke="var(--stage-bg)" stroke-width="6"/>' },
         { name:'電晶體結構', scale:'奈米級示意', note:'製程節點名稱不等於元件尺寸。', points:['圖形並非按比例','多層結構反覆製作'], art:'<rect x="102" y="160" width="216" height="30" rx="5" fill="var(--stage-wafer)"/><rect x="130" y="120" width="160" height="40" fill="var(--stage-accent)"/><rect x="165" y="67" width="90" height="53" fill="var(--studio-warning)"/><path d="M120 67h30m120 0h30" stroke="var(--stage-stroke)" stroke-width="12"/>' }
       ];
-      panel.innerHTML = `<div class="zoom-canvas"><span class="zoom-scale"></span><div class="zoom-art" role="img"></div><div class="zoom-hotspots"></div><p class="zoom-caption" role="status"></p></div><label for="zoom-range">從材料走到微小結構</label><input id="zoom-range" type="range" min="0" max="3" step="1" value="0"><div class="zoom-ticks">${stages.map(item => `<span>${item.name}</span>`).join('')}</div><p class="zoom-accuracy">大小僅作教學示意；「奈米級」不代表電晶體實際長度。</p>`;
+      panel.innerHTML = `<div class="zoom-canvas"><span class="zoom-scale"></span><div class="zoom-art" role="img"></div><div class="zoom-hotspots"></div><p class="zoom-caption" role="status"></p></div><label for="zoom-range">從材料走到微小結構</label><input id="zoom-range" type="range" min="0" max="3" step="1" value="0"><div class="zoom-ticks">${stages.map(item => `<span>${item.name}</span>`).join('')}</div><p class="zoom-accuracy">大小僅作教學示意；製程節點名稱不等於電晶體實際尺寸。<a href="https://www.intel.com/content/www/us/en/support/articles/000097598/processors.html" target="_blank" rel="noopener noreferrer">了解節點命名 <span aria-hidden="true">↗</span></a></p>`;
       const range = panel.querySelector('input');
       function showStage() {
         const stage = stages[Number(range.value)];
