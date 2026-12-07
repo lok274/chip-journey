@@ -62,6 +62,33 @@ function boot(id) {
   film.value = '55'; film.dispatchEvent(new window.Event('input', { bubbles:true }));
   await Promise.resolve(); await Promise.resolve();
   assert.match($('#progress-text').textContent, /2 \/ 10/);
+  $('#action-button').click();
+  await Promise.resolve(); await Promise.resolve();
+  assert.equal($('#micro-lab').dataset.mode, 'alignment');
+  const align = $('#micro-lab input[type=range]');
+  align.value = '0'; align.dispatchEvent(new window.Event('input', { bubbles:true }));
+  assert.match($('#progress-text').textContent, /2 \/ 10/, '對準前須先塗光阻及曝光');
+  $('#micro-lab [data-micro-action="coat"]').click();
+  $('#micro-lab [data-micro-action="expose"]').click();
+  await Promise.resolve(); await Promise.resolve();
+  assert.match($('#progress-text').textContent, /3 \/ 10/);
+  const modes = ['etch','implant','layers','scan','dice','package','yield'];
+  for (let i = 3; i < 10; i++) {
+    $('#action-button').click();
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal($('#micro-lab').dataset.mode, modes[i - 3]);
+    if (i === 9) {
+      const toggle = $('#micro-lab input[type=checkbox]');
+      toggle.checked = true;
+      toggle.dispatchEvent(new window.Event('change', { bubbles:true }));
+    }
+    const range = $('#micro-lab input[type=range]');
+    range.value = i === 5 ? '7' : '100';
+    range.dispatchEvent(new window.Event('input', { bubbles:true }));
+    await Promise.resolve(); await Promise.resolve();
+    assert.match($('#progress-text').textContent, new RegExp(`${i + 1} \\/ 10`));
+  }
+  assert.equal(window.ChipMicroLab.getYield(), 58);
   chip.window.close();
 
   for (const { id } of industries.filter(item => item.id !== 'chip')) {
