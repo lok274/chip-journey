@@ -192,7 +192,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
   outline: 3px solid var(--studio-focus);
   outline-offset: 3px;
 }
-.quiz-card-question { color: var(--studio-text); }
+.quiz-card-question, .final-quiz .quiz-card-question { color: var(--studio-text); }
 .lab-shell, .step-sidebar, .lab-main, .lab-top, .lab-top > div,
 .visual-stage, .process-content, .process-copy, .process-detail,
 .process-detail > *, .lab-footer { min-width: 0; max-width: 100%; }

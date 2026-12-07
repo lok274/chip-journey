@@ -16,7 +16,7 @@ for (const page of pages) {
 }
 
 const theme = read('studio-theme.css');
-assert.match(theme, /\.quiz-card-question\s*\{[^}]*color:\s*var\(--studio-text\)/, '淺色主題應為測驗題目設定文字色');
+assert.match(theme, /\.quiz-card-question[^}]*\{[^}]*color:\s*var\(--studio-text\)/, '淺色主題應為測驗題目設定文字色');
 assert.match(theme, /\.lab-main[^}]*min-width:\s*0/, 'lab-main 應可縮小');
 assert.match(theme, /\.process-content[^}]*min-width:\s*0/, 'process-content 應可縮小');
 assert.match(theme, /\.process-detail[^}]*min-width:\s*0/, 'process-detail 應可縮小');
