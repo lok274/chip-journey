@@ -17,6 +17,8 @@ for (const page of pages) {
 
 const theme = read('studio-theme.css');
 assert.match(read('studio-play.js'), /hero\.before\(path\)/, '精簡學習路線應在 Hero 前');
+assert.match(read('studio-play.css'), /\.hero-art > \.exploded-view \{ width: 100%; max-width: 100%/, '首屏拆解圖應填滿畫布');
+assert.match(read('studio-play.css'), /\.visual-caption \{ position: relative; left: 0; right: 0; width: 100%/, '畫布標註不得向右偏出');
 assert.match(theme, /\.quiz-card-question[^}]*\{[^}]*color:\s*var\(--studio-text\)/, '淺色主題應為測驗題目設定文字色');
 assert.match(theme, /\.lab-main[^}]*min-width:\s*0/, 'lab-main 應可縮小');
 assert.match(theme, /\.process-content[^}]*min-width:\s*0/, 'process-content 應可縮小');

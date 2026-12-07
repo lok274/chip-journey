@@ -11,7 +11,8 @@ const versions = {
   'sector-app.js': 'design-final-20261207',
   'app.js': 'play-20261207',
   'modules/chip-micro-lab.js': 'play-20261207',
-  'learning-path.js': 'play-20261207'
+  'learning-path.js': 'play-20261207',
+  'studio-play.css': 'play-20261207b'
 };
 for (const file of files) {
   let html = fs.readFileSync(file, 'utf8');
