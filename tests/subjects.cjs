@@ -92,7 +92,7 @@ async function view(industry, level, failFetch = false) {
     const base = industry.id === 'chip' ? '' : `${industry.id}/`;
     for (const [file,level] of [['index.html','basic'],['development.html','intermediate'],['deep.html','advanced']]) {
       const html=fs.readFileSync(path.join(base,file),'utf8');
-      assert.ok(html.includes('learning-path.js?v=subjects-20261203'));
+      assert.ok(html.includes('learning-path.js?v='));
       assert.ok(html.includes('learning-path.css?v=subjects-20261203'));
       const dom=new JSDOM(html,{url:`https://example.org/chip-journey/${base}${file}`,runScripts:'outside-only'});
       dom.window.IndustryProgress={get:()=>({}),isPersistent:()=>true,clear:()=>true};

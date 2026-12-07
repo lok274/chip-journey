@@ -9,6 +9,7 @@
 - `modules/industry-progress.js`、`learning-path.js`：記錄並顯示三層學習路線的完成狀態。
 - `modules/theme.js`：主題設定和切換；由 `studio-shell.js` 或 `catalog-theme.js` 接入各頁。
 - `modules/sector-visuals.js`：行業實驗室的圖解；`sector-app.js` 負責互動。
+- `studio-play.js`、`studio-play.css`：37 個入門頁共用的圖像化介面，包括可拆解主視覺、概念探索、可拖動的前後比較、產業鏈節點、術語卡和看圖挑戰；不改動各行業原有資料。半導體專屬的十步操作在 `modules/chip-micro-lab.js`。
 - `modules/development-render.js`：行業發展專題的畫面；`development-app.js` 負責互動。
 - `data/perspectives-first.js`、`data/perspectives-second.js`：各行業商業模式、運作關係和決策情境；`modules/industry-perspectives.js` 與 `perspectives.css` 負責呈現及互動。
 - `data/angles-*.js`：各行業七個觀察角度；`modules/industry-angles.js` 和 `industry-angles.css` 負責呈現，來源連結為相關背景資料。
@@ -27,9 +28,8 @@
 
 安裝 Node.js 後，執行 `npm ci` 安裝測試依賴，再執行 `npm test`。測試包含互動、主題、行業資料、七個基礎角度、37 × 8 個進階角度、37 個人物旅程及側欄一致性。修改行業清單後，可執行 `npm run nav:sync` 更新靜態側欄，再執行測試。完整新增步驟見 [新增行業的維護方法](docs/新增行業.md)。
 
-修改教學分類後執行 `npm run taxonomy:sync` 更新目錄；一個行業的側欄主要分類須與目錄中的其中一個大類一致。學習者答完該層測驗並查看成績後，完成狀態才記在瀏覽器本機；不保存答案或分數，不會跨裝置同步。可在學習路線清除本機所有行業的進度。
+修改教學分類後執行 `npm run taxonomy:sync` 更新目錄；一個行業的側欄主要分類須與目錄中的其中一個大類一致。學習者答完該層測驗並查看成績後，完成狀態才記在瀏覽器本機；不保存答案或分數，不會跨裝置同步。可在頁尾清除本機所有行業的進度。
 
 學科練習採自行展開答案，與三層行業測驗的完成狀態分開，不記錄學科答案或成績。學科頁需透過 HTTP 載入行業清單；本機預覽應使用 HTTP 伺服器，GitHub Pages 則可直接使用。
 
 公司消息和來源是附查閱日期的靜態內容，需定期人工核實更新。`work/` 下的舊整合工具是一次性工作檔，不應重跑。
-

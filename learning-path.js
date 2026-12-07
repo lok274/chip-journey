@@ -15,6 +15,14 @@
     <a class="learning-path-subjects" href="${id === 'chip' ? '' : '../'}subjects.html?industry=${encodeURIComponent(id)}&amp;level=${encodeURIComponent(current)}">探索相關學科知識 →</a>
     <div class="learning-path-actions"><button type="button" id="learning-path-clear" hidden>清除本機所有行業進度</button><p id="learning-path-message" role="status"></p></div>
   </nav>`;
+  const clearButton = root.querySelector('#learning-path-clear');
+  const footer = document.querySelector('footer');
+  if (footer) {
+    const tools = document.createElement('div');
+    tools.className = 'footer-progress-tools';
+    tools.append(clearButton);
+    footer.append(tools);
+  }
 
   function update() {
     const state = progress.get(id);
@@ -26,14 +34,13 @@
     }
     root.querySelector('#learning-path-progress').value = count;
     root.querySelector('#learning-path-label').textContent = `已完成 ${count} / 3 層`;
-    const clearButton = root.querySelector('#learning-path-clear');
     const hasAny = typeof progress.hasAny === 'function'
       ? progress.hasAny()
       : count > 0;
     clearButton.hidden = !hasAny;
     root.querySelector('#learning-path-message').textContent = progress.isPersistent() ? '' : '瀏覽器儲存不可用；本頁進度在離開後不能保存。';
   }
-  root.querySelector('#learning-path-clear').addEventListener('click', () => {
+  clearButton.addEventListener('click', () => {
     if (!window.confirm('清除這個瀏覽器內所有行業的學習進度？此操作無法復原。')) return;
     const saved = progress.clear();
     root.querySelector('#learning-path-message').textContent = saved ? '已清除這個瀏覽器的所有行業進度。' : '未能保存清除操作；重新開啟後可能仍顯示原有進度。';

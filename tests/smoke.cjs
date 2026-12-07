@@ -10,7 +10,7 @@ for (const file of ['lessons.js', 'industry.js', 'industry-ui.js', 'quiz-ui.js',
 const find = selector => document.querySelector(selector);
 const click = selector => { const item = find(selector); assert.ok(item, `Missing ${selector}`); item.click(); return item; };
 const labTab = find('.lab-tabs');
-assert.equal(find('#micro-lab').hidden, true);
+assert.equal(find('#micro-lab').dataset.mode, 'cut');
 assert.equal(find('.studio-sidebar-body > .studio-nav').getAttribute('aria-label'), '本頁學習章節');
 assert.equal(find('[role=tab][aria-selected=true]').textContent, '原理');
 click('#tab-question');
@@ -45,7 +45,7 @@ for (let i = 2; i < 10; i++) {
     slider.dispatchEvent(new window.Event('input', { bubbles:true }));
     assert.match(find('#micro-lab output').textContent, /偏移 0 格/);
   }
-  if (i === 6) {
+  if (i === 9) {
     const toggle = find('#micro-lab input[type=checkbox]');
     toggle.checked = true;
     toggle.dispatchEvent(new window.Event('change', { bubbles:true }));

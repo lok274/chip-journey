@@ -10,12 +10,13 @@ const pages = ['index.html', ...manifest.filter(item => item.id !== 'chip').map(
 assert.equal(pages.length, 37, '應有 37 個互動入口頁');
 for (const page of pages) {
   const html = read(page);
-  assert.ok(html.indexOf('<section class="hero" id="top">') < html.indexOf('id="learning-path"'), `${page}: Hero 應先於學習路線`);
+  assert.ok(html.includes('<section class="hero" id="top">') && html.includes('id="learning-path"'), `${page}: 應保留 Hero 與學習路線`);
   assert.match(html, /id="studio-search"[\s\S]*?aria-hidden="true">⌕/, `${page}: 搜尋圖示應標示為裝飾`);
   assert.match(html, /class="quiz-symbol" aria-hidden="true"/, `${page}: 測驗圖示應標示為裝飾`);
 }
 
 const theme = read('studio-theme.css');
+assert.match(read('studio-play.js'), /hero\.before\(path\)/, '精簡學習路線應在 Hero 前');
 assert.match(theme, /\.quiz-card-question[^}]*\{[^}]*color:\s*var\(--studio-text\)/, '淺色主題應為測驗題目設定文字色');
 assert.match(theme, /\.lab-main[^}]*min-width:\s*0/, 'lab-main 應可縮小');
 assert.match(theme, /\.process-content[^}]*min-width:\s*0/, 'process-content 應可縮小');

@@ -54,7 +54,7 @@
     $('step-quiz').innerHTML = quizMarkup(step.quiz, 'step', current);
     $('process-visual').innerHTML = visual(current, done);
     $('step-metrics').innerHTML = [['步驟目標', step.subtitle], ['對應產業', step.industry.split('；')[0]], ['目前狀態', done ? '已完成' : '待操作']].map(([label, value]) => `<div class="step-metric"><small>${label}</small><strong>${escapeHtml(value)}</strong></div>`).join('');
-    window.ChipMicroLab?.render(current);
+    window.ChipMicroLab?.render(current, done);
     $('process-visual').setAttribute('aria-label', `${step.title}：${done ? '操作完成。' + step.summary : '操作前的示意圖。'}`);
     $('visual-caption').textContent = done ? '操作完成，觀察上方變化' : '按下操作按鈕，看看會發生甚麼';
     $('action-button').textContent = done ? '✓ 已完成操作' : step.action;
@@ -77,7 +77,7 @@
     const card = document.createElement('section');
     card.id = 'chip-outcome';
     card.className = 'chip-outcome';
-    card.innerHTML = `<span class="quiz-result-label">完整學習成果</span><h4>10 個工序完成 · 測驗答對 ${score} / ${total} 題</h4><p>${wrongIndexes.length ? '以下題目可再看一次，找出還不清楚的概念。' : '六題全對！可以繼續探索晶片產業鏈中的工作與公司。'}</p>${wrongIndexes.length ? `<div class="outcome-review">${wrongIndexes.map(i => `<button type="button" data-review-question="${i}">重溫第 ${i + 1} 題</button>`).join('')}</div>` : ''}<a href="development.html?v=companies-20261203">探索半導體產業發展 <span aria-hidden="true">→</span></a>`;
+    card.innerHTML = `<span class="quiz-result-label">我的晶片成品檔案</span><h4>10 個工序完成 · 測驗答對 ${score} / ${total} 題</h4><div class="chip-spec-grid"><div><small>正確率</small><strong>${Math.round(score / total * 100)}%</strong></div><div><small>教學情境良率</small><strong>${window.ChipMicroLab?.getYield() ?? 92}%</strong></div></div><p>良率只是假設 50 顆晶粒的算術練習，不是實際製造結果。${wrongIndexes.length ? '以下題目可再看一次。' : '六題全對！'}</p>${wrongIndexes.length ? `<div class="outcome-review">${wrongIndexes.map(i => `<button type="button" data-review-question="${i}">重溫第 ${i + 1} 題</button>`).join('')}</div>` : ''}<a href="development.html?v=companies-20261203">前往中階：分析半導體產業 <span aria-hidden="true">→</span></a>`;
     $('quiz-score').append(card);
   }
 

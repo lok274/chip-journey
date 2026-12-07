@@ -18,7 +18,10 @@
   if (labels.length === 2 && modules && toc) {
     const switcher = document.createElement('details');
     switcher.className = 'studio-industry-switcher';
-    switcher.innerHTML = '<summary>切換行業</summary>';
+    const currentName = modules.querySelector('[aria-current="page"] strong')?.textContent || '切換行業';
+    const summary = document.createElement('summary');
+    summary.textContent = `${currentName} ▾`;
+    switcher.append(summary);
     switcher.append(labels[0], modules);
     sidebarBody.prepend(labels[1], toc, switcher);
   }
