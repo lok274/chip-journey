@@ -19,3 +19,24 @@
 .learning-path-actions button { border:0; padding:7px 0; background:transparent; color:var(--studio-blue-text); text-decoration:underline; font:inherit; font-size:13px; cursor:pointer; }
 .learning-path-actions p { margin:0; color:var(--studio-muted); font-size:13px; }
 @media(max-width:650px) { .learning-path { padding:16px; } .learning-path-levels { grid-template-columns:1fr; } .learning-path-levels a { min-height:0; } }
+
+/* Loaded after the shared theme: keep the learning route a compact segmented bar. */
+.learning-path { margin:18px 0 0; padding:12px 16px; }
+.learning-path-levels { display:flex; flex:1 1 auto; gap:6px; margin:0; min-width:0; overflow-x:auto; }
+.learning-path-levels li { flex:1 1 0; min-width:145px; }
+.learning-path-levels a, .learning-path-levels a[aria-current="page"] { min-height:0; padding:8px 10px; border-width:1px; border-radius:9px; }
+.learning-path-levels a strong { font-size:13px; }
+.learning-path-levels a span, .learning-path-levels a small { font-size:11px; }
+.learning-path-note { display:none; }
+.learning-path-subjects { margin-top:8px; padding:0; border:0; font-size:12px; }
+.learning-path-actions { margin-top:0; margin-left:auto; }
+.learning-path-head > div:last-child { display:flex; align-items:center; gap:8px; }
+.learning-path-head progress { width:90px; }
+@media(max-width:650px) {
+  .learning-path { padding:11px 12px; }
+  .learning-path-head { align-items:flex-start; }
+  .learning-path-levels { order:3; flex-basis:100%; }
+  .learning-path-levels li { min-width:138px; }
+  .learning-path-subjects { order:4; }
+  .learning-path-actions { order:5; }
+}

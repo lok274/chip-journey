@@ -10,6 +10,7 @@ const replacements = [
   [/upgrades\.css\?v=ui-audit-20261207/g, 'upgrades.css?v=design-20261207'],
   [/quiz-ui\.css\?v=ui-audit-20261207/g, 'quiz-ui.css?v=design-20261207'],
   [/studio-theme\.css\?v=ui-audit-20261207/g, 'studio-theme.css?v=design-20261207'],
+  [/learning-path\.css\?v=subjects-20261203/g, 'learning-path.css?v=subjects-20261203-design-20261207'],
   [/modules\/industry-progress\.js\?v=levels-20261203/g, 'modules/industry-progress.js?v=levels-20261203-design-20261207'],
   [/app\.js\?v=levels-20261203-ui-audit-20261207/g, 'app.js?v=levels-20261203-design-20261207'],
   [/sector-app\.js\?v=levels-20261203-ui-audit-20261207/g, 'sector-app.js?v=levels-20261203-design-20261207'],
