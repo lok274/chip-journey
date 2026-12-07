@@ -15,7 +15,7 @@ function navigation(current, prefix) {
   groups.forEach((group, index) => {
     output += `<button class="studio-group-toggle" type="button" aria-controls="studio-group-${index}" aria-expanded="true" hidden>${escape(group)}</button><div id="studio-group-${index}" class="studio-group-links">`;
     for (const item of manifest.filter(entry => entry.group === group)) {
-      const href = item.id === 'chip' ? (prefix || './') : `${prefix}${item.path}`;
+      const href = `${prefix}${item.entry || item.path}`;
       const active = item.id === current;
       output += `<a class="${active ? 'studio-current-module' : 'studio-other-module'}" href="${escape(href)}"${active ? ' aria-current="page"' : ''}><span aria-hidden="true">◈</span><strong>${escape(item.name)}</strong></a>`;
     }
@@ -24,7 +24,7 @@ function navigation(current, prefix) {
   return output + `<a class="studio-other-module" href="${prefix}catalog.html"${current === 'catalog' ? ' aria-current="page"' : ''}><span aria-hidden="true">▦</span><strong>行業學習目錄</strong></a></nav>`;
 }
 
-const files = [{ file:'catalog.html', id:'catalog', prefix:'' }, ...manifest.map(item => ({ file:path.join(item.path,'index.html'), id:item.id, prefix:item.id === 'chip' ? '' : '../' }))];
+const files = [{ file:'catalog.html', id:'catalog', prefix:'' }, ...manifest.map(item => ({ file:item.entry || path.join(item.path,'index.html'), id:item.id, prefix:item.id === 'chip' ? '' : '../' }))];
 const pattern = /<nav class="studio-modules" aria-label="選擇行業">[\s\S]*?<\/nav>/g;
 const updates = [];
 for (const entry of files) {

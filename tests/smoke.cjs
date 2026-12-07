@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 
-const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), { url: 'https://example.org/chip-journey/', runScripts: 'outside-only' });
+const dom = new JSDOM(fs.readFileSync('chip.html', 'utf8'), { url: 'https://example.org/chip-journey/chip.html', runScripts: 'outside-only' });
 const { window } = dom;
 const { document } = window;
 window.matchMedia = query => ({ matches: query.includes('max-width'), addEventListener() {} });

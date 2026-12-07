@@ -4,7 +4,7 @@ const path = require('node:path');
 const { JSDOM } = require('jsdom');
 
 const catalogDoc = new JSDOM(fs.readFileSync('catalog.html', 'utf8')).window.document;
-const ids = [...catalogDoc.querySelectorAll('.catalog-ready')].map(link => link.getAttribute('href')).filter(href => href !== './').map(href => href.replace(/\/$/, ''));
+const ids = [...catalogDoc.querySelectorAll('.catalog-ready')].map(link => link.getAttribute('href')).filter(href => href !== 'chip.html').map(href => href.replace(/\/$/, ''));
 assert.deepEqual(new Set(ids), new Set(require('../data/industries.json').filter(industry => industry.id !== 'chip').map(industry => industry.id)));
 for (const id of ids) {
   const dom = new JSDOM(fs.readFileSync(path.join(id, 'index.html'), 'utf8'), {
@@ -108,12 +108,12 @@ catalog.querySelector('#catalog-theme').click();
 assert.equal(catalog.documentElement.dataset.theme, 'light');
 const topicLinks = new Set([...catalog.querySelectorAll('.catalog-topics a')].map(link => link.getAttribute('href')));
 for (const industry of require('../data/industries.json')) {
-  assert.ok(topicLinks.has(industry.path), `${industry.id}: missing from the exploration categories`);
+  assert.ok(topicLinks.has(industry.entry || industry.path), `${industry.id}: missing from the exploration categories`);
 }
 assert.equal(catalog.querySelectorAll('.catalog-ready').length, ids.length + 1);
 for (const link of catalog.querySelectorAll('.catalog-ready')) {
   const target = link.getAttribute('href');
-  assert.ok(fs.existsSync(path.resolve(target, 'index.html')), `Missing catalog target ${target}`);
+  assert.ok(fs.existsSync(target.endsWith('.html') ? target : path.resolve(target, 'index.html')), `Missing catalog target ${target}`);
 }
 catalogDom.window.close();
 console.log(`通過：${ids.length} 個行業的步驟、圖解、進度、篩選、術語、測驗、導覽和跨行業連結。`);

@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const files = [path.join(root, 'index.html'), ...fs.readdirSync(root, { withFileTypes: true })
+const files = [path.join(root, 'chip.html'), ...fs.readdirSync(root, { withFileTypes: true })
   .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, 'index.html')))
   .map(entry => path.join(root, entry.name, 'index.html'))];
 const versions = {
@@ -21,7 +21,7 @@ for (const file of files) {
     const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     html = html.replace(new RegExp(`${escaped}\\?v=[^"']+`, 'g'), `${asset}?v=${version}`);
   }
-  const prefix = file === path.join(root, 'index.html') ? '' : '../';
+  const prefix = file === path.join(root, 'chip.html') ? '' : '../';
   if (!html.includes('studio-play.css')) html = html.replace('</head>', `<link rel="stylesheet" href="${prefix}studio-play.css?v=play-20261207"><script defer src="${prefix}studio-play.js?v=play-20261207"></script></head>`);
   fs.writeFileSync(file, html);
 }

@@ -6,8 +6,8 @@ const industries = require('../data/industries.json');
 
 function boot(id) {
   const base = id === 'chip' ? '.' : id;
-  const html = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
-  const dom = new JSDOM(html, { url:`https://example.org/chip-journey/${id === 'chip' ? '' : `${id}/`}`, runScripts:'outside-only' });
+  const html = fs.readFileSync(path.join(base, id === 'chip' ? 'chip.html' : 'index.html'), 'utf8');
+  const dom = new JSDOM(html, { url:`https://example.org/chip-journey/${id === 'chip' ? 'chip.html' : `${id}/`}`, runScripts:'outside-only' });
   const { window } = dom;
   window.matchMedia = () => ({ matches:false, addEventListener() {} });
   window.HTMLElement.prototype.scrollIntoView = function () {};
@@ -20,7 +20,7 @@ function boot(id) {
 
 (async () => {
   for (const item of industries) {
-    const html = fs.readFileSync(item.id === 'chip' ? 'index.html' : `${item.id}/index.html`, 'utf8');
+    const html = fs.readFileSync(item.id === 'chip' ? 'chip.html' : `${item.id}/index.html`, 'utf8');
     assert.match(html, /studio-play\.css\?v=play-20261207/, `${item.id}: visual stylesheet missing`);
     assert.match(html, /studio-play\.js\?v=play-20261207/, `${item.id}: visual module missing`);
   }

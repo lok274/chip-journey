@@ -85,12 +85,12 @@ async function view(industry, level, failFetch = false) {
       });
       const suffix = level === 'basic' ? '' : level === 'intermediate' ? 'development.html?v=companies-20261203' : 'deep.html?v=deep-20261203';
       const returns = [...doc.querySelectorAll('.subject-return')];
-      assert.equal(returns[0].href,new URL(industry.path + suffix,dom.window.location.href).href,`${industry.id}/${level}: 返回行業連結錯誤`);
+      assert.equal(returns[0].href,new URL(level === 'basic' ? (industry.entry || industry.path) : industry.path + suffix,dom.window.location.href).href,`${industry.id}/${level}: 返回行業連結錯誤`);
       assert.equal(returns[1].href,new URL(industry.path + 'development.html#industry-angles',dom.window.location.href).href,`${industry.id}/${level}: 真實案例連結錯誤`);
       dom.window.close();
     }
     const base = industry.id === 'chip' ? '' : `${industry.id}/`;
-    for (const [file,level] of [['index.html','basic'],['development.html','intermediate'],['deep.html','advanced']]) {
+    for (const [file,level] of [[industry.entry || 'index.html','basic'],['development.html','intermediate'],['deep.html','advanced']]) {
       const html=fs.readFileSync(path.join(base,file),'utf8');
       assert.ok(html.includes('learning-path.js?v='));
       assert.ok(html.includes('learning-path.css?v=subjects-20261203'));

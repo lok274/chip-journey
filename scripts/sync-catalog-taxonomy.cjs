@@ -31,7 +31,7 @@ for (const industry of manifest) {
 }
 
 const sections = taxonomy.map(group => {
-  const cards = group.categories.map(category => `<article class="catalog-card"><h4>${escape(category.name)}</h4><p>${escape(category.description)}</p><div class="catalog-topics">${category.industries.map(id => { const item = byId.get(id); return `<a href="${escape(item.path)}">${escape(item.name)}</a>`; }).join('')}</div></article>`).join('\n            ');
+  const cards = group.categories.map(category => `<article class="catalog-card"><h4>${escape(category.name)}</h4><p>${escape(category.description)}</p><div class="catalog-topics">${category.industries.map(id => { const item = byId.get(id); return `<a href="${escape(item.entry || item.path)}">${escape(item.name)}</a>`; }).join('')}</div></article>`).join('\n            ');
   return `          <section class="catalog-major" aria-labelledby="major-${escape(group.id)}"><h3 id="major-${escape(group.id)}">${escape(group.name)}</h3><div class="catalog-grid">\n            ${cards}\n          </div></section>`;
 }).join('\n');
 const content = `<!-- taxonomy:start -->

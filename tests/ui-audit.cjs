@@ -5,7 +5,7 @@ const manifest = require('../data/industries.json');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const pages = ['index.html', ...manifest.filter(item => item.id !== 'chip').map(item => path.join(item.id, 'index.html'))];
+const pages = ['chip.html', ...manifest.filter(item => item.id !== 'chip').map(item => path.join(item.id, 'index.html'))];
 
 assert.equal(pages.length, 37, '應有 37 個互動入口頁');
 for (const page of pages) {
@@ -41,5 +41,5 @@ assert.doesNotMatch(read('upgrades.css'), /outline:\s*3px solid #ffbb4f/, '搜�
 assert.doesNotMatch(read('quiz-ui.css'), /outline:\s*3px solid #ffbb4f/, '測驗選項不應使用低對比橙色焦點框');
 assert.doesNotMatch(read('app.js'), /操作完成！.*summary/, '半導體完成回饋不應重複步驟摘要');
 assert.doesNotMatch(read('sector-app.js'), /操作完成！.*summary/, '行業完成回饋不應重複步驟摘要');
-assert.match(read('index.html'), /開始製作晶片\s*<span aria-hidden="true">↓<\/span>/, '頁內主 CTA 應使用向下箭頭');
+assert.match(read('chip.html'), /開始製作晶片\s*<span aria-hidden="true">↓<\/span>/, '頁內主 CTA 應使用向下箭頭');
 console.log('通過：37 個入口頁的首屏層級、手機寬度、對比度、焦點樣式、深色畫布與裝飾性符號檢查。');

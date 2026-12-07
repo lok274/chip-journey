@@ -5,7 +5,7 @@
   const id = root.dataset.industry;
   const current = root.dataset.level;
   const levels = [
-    { id:'basic', label:'初階：認識基礎', description:'辨認概念、角色與常用術語', href:'./' },
+    { id:'basic', label:'初階：認識基礎', description:'辨認概念、角色與常用術語', href:id === 'chip' ? 'chip.html' : './' },
     { id:'intermediate', label:'中階：分析行業', description:'比較分工、案例與選擇', href:'development.html?v=companies-20261203' },
     { id:'advanced', label:'高階：綜合應用', description:'運用原理，分析風險與取捨', href:'deep.html?v=deep-20261203' }
   ];

@@ -30,7 +30,7 @@ for (const id of built) {
   assert.ok(data.sources.every(s => s.url.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(s.accessed)),`${id}: invalid source`);
   for (const match of JSON.stringify(data).matchAll(/〔來源\s*(\d+(?:\s*[、,，]\s*\d+)*)〕/g)) for (const number of match[1].split(/[、,，]/)) assert.ok(Number(number) >= 1 && Number(number) <= data.sources.length,`${id}: invalid reference`);
   for (const link of document.querySelectorAll('.dev-source-ref[href^="#"]')) assert.ok(document.querySelector(link.getAttribute('href')), `${id}: broken source link`);
-  assert.ok(fs.readFileSync(path.join(dir,'index.html'),'utf8').includes('href="development.html?v=companies-20261203"'));
+  assert.ok(fs.readFileSync(path.join(dir,id === 'chip' ? 'chip.html' : 'index.html'),'utf8').includes('href="development.html?v=companies-20261203"'));
   const companies = window.INDUSTRY_COMPANIES;
   assert.equal(companies.id,id);
   assert.equal(companies.companies.length,3,`${id}: expected three companies`);

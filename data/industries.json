@@ -21,6 +21,7 @@
     "id": "chip",
     "name": "半導體與晶片",
     "path": "./",
+    "entry": "chip.html",
     "group": "工程與製造"
   },
   {

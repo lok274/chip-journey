@@ -43,7 +43,7 @@ for (const item of manifest) {
     const ref = (el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
     assert.ok(fs.existsSync(path.resolve(root, directory, ref)), `${item.id}: missing asset ${ref}`);
   }
-  assert.ok(read(path.join(directory, 'index.html')).includes('href="deep.html?v=deep-20261203"'), `${item.id}: no entry link`);
+  assert.ok(read(path.join(directory, item.id === 'chip' ? 'chip.html' : 'index.html')).includes('href="deep.html?v=deep-20261203"'), `${item.id}: no entry link`);
   window.matchMedia = () => ({matches:false,addEventListener(){}});
   for (const file of [source, 'modules/theme.js', 'catalog-theme.js', 'deep-app.js']) window.eval(read(file));
   assert.equal(document.querySelectorAll('.deep-section').length, 4);

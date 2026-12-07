@@ -24,7 +24,7 @@
 
   async function render() {
     try {
-      const response = await fetch('data/industries.json?v=subjects-20261203');
+      const response = await fetch('data/industries.json?v=home-20261207');
       if (!response.ok) throw new Error('manifest unavailable');
       const industries = await response.json();
       const industry = industries.find(item => item.id === industryId);
@@ -76,7 +76,7 @@
         cards.append(card);
       }
       content.append(cards);
-      content.append(link('← 返回此行業教材', industry.path + selected.suffix, 'subject-return'));
+      content.append(link('← 返回此行業教材', selected.id === 'basic' ? (industry.entry || industry.path) : industry.path + selected.suffix, 'subject-return'));
       const cases = element('p');
       cases.append(link('查看此行業七個觀察角度的真實案例 →', industry.path + 'development.html#industry-angles', 'subject-return'));
       content.append(cases);

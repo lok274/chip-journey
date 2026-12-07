@@ -1,6 +1,6 @@
 # 行業探索教材
 
-這是可直接部署到 GitHub Pages 的靜態網站。首頁是半導體教材，目錄提供其他行業的互動教材與發展專題；不需要網站伺服器程式或建置步驟。
+這是可直接部署到 GitHub Pages 的靜態網站。根網址會前往 `catalog.html` 行業目錄；半導體教材位於 `chip.html`，其他行業教材則由目錄進入。不需要網站伺服器程式或建置步驟。
 
 ## 程式結構
 
@@ -19,7 +19,7 @@
 - `subjects.html`、`subjects-app.js`、`subjects.css` 和 `data/subjects-*.js`：從中學基礎至大學概念及專業實務入門的行業學科教材；每個行業三門學科，各層包含核心知識點、例子及練習。
 - `quiz-ui.js`：共用測驗介面，由各頁傳入題目及推薦資料。
 - `deep-data/<ID>.js`、`deep-app.js` 和 `deep.css`：各行業的深入教材資料與共用頁面；行業資料、資料來源和圖解分開維護。
-- 各行業資料夾的 `data.js`、`development.js` 和 `company-data/`：教材、發展和公司內容；半導體教材在根目錄，是既有例外。
+- 各行業資料夾的 `data.js`、`development.js` 和 `company-data/`：教材、發展和公司內容；半導體教材在根目錄的 `chip.html`，是既有例外。
 - `scripts/`：同步行業側欄及檢查資料、頁面與資源；`tests/`：互動測試。
 
 模組以一般瀏覽器腳本載入，HTML 中的載入次序是必要的。這維持靜態網站的使用方式，並非 JavaScript ES modules；教材資料仍使用各頁的資料物件。

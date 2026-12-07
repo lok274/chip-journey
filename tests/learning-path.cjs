@@ -6,7 +6,7 @@ const manifest = require('../data/industries.json');
 const read = file => fs.readFileSync(file, 'utf8');
 for (const item of manifest) {
   const dir = item.id === 'chip' ? '.' : item.id;
-  for (const [page, level, script] of [['index.html','basic',item.id === 'chip' ? 'app.js' : 'sector-app.js'], ['development.html','intermediate','development-app.js'], ['deep.html','advanced','deep-app.js']]) {
+  for (const [page, level, script] of [[item.id === 'chip' ? 'chip.html' : 'index.html','basic',item.id === 'chip' ? 'app.js' : 'sector-app.js'], ['development.html','intermediate','development-app.js'], ['deep.html','advanced','deep-app.js']]) {
     const html = read(path.join(dir,page));
     const dom = new JSDOM(html, { url:`https://example.org/chip-journey/${item.id === 'chip' ? '' : `${item.id}/`}${page}`, runScripts:'outside-only' });
     const { window } = dom;
@@ -25,6 +25,7 @@ for (const item of manifest) {
     window.eval(read('modules/industry-progress.js'));
     window.eval(read('learning-path.js'));
     assert.equal(root.querySelectorAll('.learning-path-levels a').length,3);
+    assert.equal(root.querySelector('.learning-path-levels a').getAttribute('href'), item.id === 'chip' ? 'chip.html' : './');
     assert.equal(root.querySelectorAll('[aria-current="page"]').length,1);
     assert.equal(root.querySelector('#learning-path-progress').value,0);
     window.IndustryProgress.markComplete(item.id,level);

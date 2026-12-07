@@ -29,8 +29,8 @@ groups.forEach((group, groupIndex) => {
       const industry = industryById.get(id);
       assert.ok(industry, `未知行業：${id}`);
       assert.equal(links[i].textContent, industry.name);
-      assert.equal(links[i].getAttribute('href'), industry.path);
-      assert.ok(fs.existsSync(path.resolve(industry.path, 'index.html')), `缺少教材：${id}`);
+      assert.equal(links[i].getAttribute('href'), industry.entry || industry.path);
+      assert.ok(fs.existsSync(industry.entry || path.resolve(industry.path, 'index.html')), `缺少教材：${id}`);
       found.add(id);
     });
   });

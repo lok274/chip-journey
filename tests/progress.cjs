@@ -78,7 +78,7 @@ const submit = (window, selector) => window.document.querySelector(selector).dis
 
 for (const id of ['chip', 'solar']) {
   const directory = id === 'chip' ? '' : `${id}/`;
-  const dom = make(read(`${directory}index.html`), directory);
+  const dom = make(read(id === 'chip' ? 'chip.html' : `${directory}index.html`), id === 'chip' ? 'chip.html' : directory);
   const { window } = dom;
   window.matchMedia = () => ({matches:false,addEventListener(){}});
   const files = id === 'chip'

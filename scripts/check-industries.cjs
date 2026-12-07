@@ -23,7 +23,7 @@ for (const item of manifest) {
   assert.ok(!paths.has(item.path), `行業路徑重複: ${item.path}`);
   ids.add(item.id);
   paths.add(item.path);
-  names.set(hrefPath(item.path), item);
+  names.set(hrefPath(item.entry || item.path), item);
 }
 assert.ok(ids.has('chip'), '清單缺少半導體教材');
 
@@ -74,6 +74,16 @@ function checkNavigation(document, file, url, current) {
 }
 
 const catalog = html('catalog.html', new URL('catalog.html', site).href);
+const homepage = html('index.html', site.href);
+assert.match(homepage.window.document.title, /行業學習目錄/, '首頁應前往行業目錄');
+const redirect = homepage.window.document.querySelector('script')?.textContent || '';
+for (const [hash, expected] of [['', 'catalog.html'], ['#lab', 'chip.html#lab']]) {
+  let target;
+  vm.runInNewContext(redirect, { location:{ hash, replace(value) { target = value; } } }, { filename:'index.html', timeout:1000 });
+  assert.equal(target, expected, `首頁 ${hash || '根網址'} 轉址錯誤`);
+}
+assert.equal(homepage.window.document.querySelector('noscript meta[http-equiv="refresh"]')?.getAttribute('content'), '0; url=catalog.html', '停用 JavaScript 時仍應顯示目錄');
+homepage.window.close();
 const catalogLinks = catalog.window.document.querySelectorAll('.catalog-ready');
 assert.equal(catalogLinks.length, manifest.length, '行業目錄卡片數量與清單不一致');
 const foundCatalog = new Set();
@@ -88,9 +98,9 @@ checkNavigation(catalog.window.document, 'catalog.html', new URL('catalog.html',
 catalog.window.close();
 
 for (const item of manifest) {
-  const indexFile = path.posix.join(item.path, 'index.html');
+  const indexFile = item.entry || path.posix.join(item.path, 'index.html');
   const developmentFile = path.posix.join(item.path, 'development.html');
-  const indexURL = new URL(`${item.path}index.html`, site);
+  const indexURL = new URL(indexFile, site);
   const developmentURL = new URL(`${item.path}development.html`, site);
   const index = html(indexFile, indexURL);
   checkNavigation(index.window.document, indexFile, indexURL, item.id);
@@ -105,7 +115,7 @@ for (const item of manifest) {
   assert.ok(scripts.includes(hrefPath(developmentDataFile)), `${developmentFile}: 未載入專題資料`);
   assert.ok(scripts.includes(hrefPath(companyFile)), `${developmentFile}: 未載入公司資料`);
   const returnLink = dev.window.document.querySelector('.dev-return');
-  assert.equal(returnLink && hrefPath(returnLink.getAttribute('href'), developmentURL), hrefPath(item.path), `${developmentFile}: 返回教材連結錯誤`);
+  assert.equal(returnLink && hrefPath(returnLink.getAttribute('href'), developmentURL), hrefPath(item.entry || item.path), `${developmentFile}: 返回教材連結錯誤`);
   dev.window.close();
 
   const development = loadData(developmentDataFile, 'INDUSTRY_DEVELOPMENT');
