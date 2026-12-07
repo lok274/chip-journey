@@ -371,6 +371,7 @@ html[data-theme=dark] .visual-caption { color: #b5d0e1; }
 .outcome-review button { padding: 7px 9px; border: 1px solid var(--studio-blue-border); border-radius: 6px; background: var(--studio-surface); color: var(--studio-blue-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 @media (min-width: 901px) { .final-quiz { position: sticky; top: 88px; align-self: start; } }
 @media (max-width: 650px) {
+  .studio-progress { display: none; }
   .learning-path { padding: 11px 12px; }
   .learning-path-head { align-items: flex-start; }
   .learning-path-levels { order: 3; flex-basis: 100%; }

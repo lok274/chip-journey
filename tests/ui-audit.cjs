@@ -25,6 +25,7 @@ assert.match(theme, /\.lab-tabs\s*\{[^}]*overflow:\s*hidden/, '分頁不應把�
 assert.match(theme, /html\[data-theme=dark\] \.visual-stage/, '深色模式應有深色實驗室畫布');
 assert.match(theme, /\.industry-grid, \.knowledge-grid\s*\{[^}]*align-items:\s*start/, '卡片 Grid 不應強制等高');
 assert.match(theme, /\.studio-sidebar-body::-webkit-scrollbar\s*\{[^}]*width:\s*7px/, '側欄應使用細捲軸');
+assert.ok(theme.lastIndexOf('.studio-progress { display: none; }') > theme.lastIndexOf('.studio-progress { display: inline-flex; }'), '手機頁首不可被進度點撐闊');
 assert.match(theme, /--studio-focus:\s*#2563eb/, '淺色焦點色應使用品牌藍');
 assert.match(theme, /\.final-quiz\s*\{\s*position:\s*sticky|\.final-quiz \{ position: sticky/, '桌面測驗卡應可固定閱讀');
 assert.match(read('industry-ui.js'), /coverage-grid[\s\S]*Array\.from\(\{ length: 10 \}/, '半導體產業卡應有 10 格工序覆蓋條');
