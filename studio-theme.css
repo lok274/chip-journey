@@ -280,7 +280,7 @@ html[data-theme=dark] .visual-caption { color: #b5d0e1; }
   .studio-breadcrumb > span { display: none; }
   .studio-controls { gap: 6px; }
   .studio-progress { display: none; }
-  .studio-search span, .studio-theme-toggle span { display: none; }
+  .studio-search span:not([aria-hidden]), .studio-theme-toggle span { display: none; }
   .studio-search, .studio-theme-toggle { width: 40px; font-size: 18px; padding: 7px; }
   .hero-inner { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 22px; }
   .hero h1 { font-size: 34px; }

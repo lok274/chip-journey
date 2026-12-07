@@ -5,7 +5,7 @@ const files = [path.join(root, 'index.html'), ...fs.readdirSync(root, { withFile
   .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, 'index.html')))
   .map(entry => path.join(root, entry.name, 'index.html'))];
 const versions = {
-  'studio-theme.css': 'design-final2-20261207',
+  'studio-theme.css': 'design-final3-20261207',
   'quiz-ui.js': 'design-final-20261207',
   'studio-shell.js': 'design-final-20261207',
   'sector-app.js': 'design-final-20261207',
