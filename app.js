@@ -4,6 +4,7 @@
   const stepAnswers = new Map();
   let current = 0;
   const $ = (id) => document.getElementById(id);
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
   const svgText = (x, y, text, color = '#4d6c86', size = 14) => `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}" font-family="sans-serif">${text}</text>`;
   const wafer = (grid = false) => `<ellipse cx="200" cy="115" rx="122" ry="64" fill="#a7d9ea" stroke="#538db5" stroke-width="3"/><ellipse cx="200" cy="110" rx="122" ry="64" fill="#d5edf5" stroke="#538db5" stroke-width="3"/>${grid ? '<g stroke="#6aabc6" stroke-width="1.5" opacity=".9"><path d="M106 74h188M86 94h228M80 114h240M90 134h220M115 154h170"/><path d="M140 56v109M165 49v122M190 47v126M215 47v126M240 50v120M265 57v106"/></g>' : ''}`;
   const stack = (index, done) => {
@@ -45,20 +46,58 @@
     $('step-label').textContent = `STEP ${String(current + 1).padStart(2, '0')} / ${String(lessons.length).padStart(2, '0')}`;
     $('step-title').textContent = step.title;
     $('step-subtitle').textContent = step.subtitle;
-    $('step-summary').textContent = step.summary;
-    $('step-details').innerHTML = `<ul>${step.detail.map(item => `<li>${item}</li>`).join('')}</ul>`;
+    $('step-summary').innerHTML = glossaryMarkup(step.summary);
+    $('step-details').innerHTML = `<ul>${step.detail.map(item => `<li>${glossaryMarkup(item)}</li>`).join('')}</ul>`;
     $('step-industry').textContent = step.industry;
     $('step-quiz').innerHTML = quizMarkup(step.quiz, 'step', current);
     $('process-visual').innerHTML = visual(current, done);
+    $('step-metrics').innerHTML = [['步驟目標', step.subtitle], ['對應產業', step.industry.split('；')[0]], ['目前狀態', done ? '已完成' : '待操作']].map(([label, value]) => `<div class="step-metric"><small>${label}</small><strong>${escapeHtml(value)}</strong></div>`).join('');
+    renderMicroLab(current, done);
     $('process-visual').setAttribute('aria-label', `${step.title}：${done ? '操作完成。' + step.summary : '操作前的示意圖。'}`);
     $('visual-caption').textContent = done ? '操作完成，觀察上方變化' : '按下操作按鈕，看看會發生甚麼';
     $('action-button').textContent = done ? '✓ 已完成操作' : step.action;
     $('action-button').disabled = done;
     $('action-result').textContent = done ? completionFeedback(current, lessons.length) : '';
+    const quickNext = $('quick-next');
+    quickNext.hidden = !done;
+    quickNext.textContent = current === lessons.length - 1 ? '探索產業地圖 →' : `下一步：${String(current + 2).padStart(2, '0')} ${lessons[current + 1].title} →`;
     $('previous-step').disabled = current === 0;
     $('next-step').innerHTML = current === lessons.length - 1 ? '探索產業地圖 <span aria-hidden="true">→</span>' : '下一個工序 <span aria-hidden="true">→</span>';
     $('progress-text').textContent = `已操作 ${completed.size} / ${lessons.length} 步`;
     window.dispatchEvent(new window.CustomEvent('chip-progress', { detail: { completed: completed.size, total: lessons.length } }));
+  }
+
+  function glossaryMarkup(text) {
+    const items = [...window.CHIP_GLOSSARY].sort((a, b) => b.term.length - a.term.length);
+    const pattern = new RegExp(items.map(item => escapeHtml(item.term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+    return escapeHtml(text).replace(pattern, match => `<button type="button" class="term-help" data-term="${escapeHtml(match)}">${escapeHtml(match)}</button>`);
+  }
+
+  function renderMicroLab(index, done) {
+    const root = $('micro-lab');
+    if (!root) return;
+    const configs = {
+      2: { mode:'focus', label:'曝光對準精度', min:0, max:100, value:done ? 88 : 42, output:value => `${value}% 清晰度`, note:'把圖案對準已有結構，感受微小誤差的影響。' },
+      3: { mode:'focus', label:'蝕刻對位精度', min:0, max:100, value:done ? 92 : 55, output:value => `${value}% 對位`, note:'對位越準，留下的薄膜圖案越接近設計。' },
+      5: { mode:'layers', label:'模擬堆疊層數', min:1, max:10, value:done ? 8 : 3, output:value => `${value} 層`, note:'真實產品的層數因設計和製程而不同。' },
+      7: { mode:'split', label:'切割與封裝對照', min:0, max:100, value:done ? 75 : 25, output:value => `內部 ${value}%`, note:'拖動看晶粒從晶圓到獨立元件的轉換。' },
+      8: { mode:'split', label:'封裝保護比例', min:0, max:100, value:done ? 80 : 35, output:value => `保護 ${value}%`, note:'封裝同時處理保護、散熱和對外連接。' }
+    };
+    const config = configs[index];
+    if (!config) { root.hidden = true; root.innerHTML = ''; return; }
+    root.hidden = false;
+    root.dataset.mode = config.mode;
+    root.innerHTML = `<label>${config.label}<output data-micro-output>${config.output(config.value)}</output><input type="range" min="${config.min}" max="${config.max}" value="${config.value}" data-micro-range aria-label="${config.label}"></label><span class="micro-note">${config.note}</span>`;
+    updateMicroVisual(config.mode, config.value);
+  }
+
+  function updateMicroVisual(mode, value) {
+    const visual = $('process-visual');
+    if (!visual) return;
+    visual.dataset.microMode = mode;
+    visual.style.setProperty('--micro-level', value);
+    const output = $('micro-lab')?.querySelector('[data-micro-output]');
+    if (output) output.textContent = mode === 'layers' ? `${value} 層` : `${value}%`;
   }
 
   function completionFeedback(index, total) {
@@ -92,6 +131,19 @@
     window.initQuizUI({ questions: window.CHIP_FINAL_QUIZ, onComplete: () => window.IndustryProgress?.markComplete('chip', 'basic') });
     renderGlossary();
     $('glossary-search').addEventListener('input', event => renderGlossary(event.target.value));
+    const flow = document.querySelector('.journey-line');
+    flow?.addEventListener('click', event => {
+      const node = event.target.closest('[data-flow-step]');
+      if (!node) return;
+      current = Number(node.dataset.flowStep);
+      renderStep();
+      location.hash = 'lab';
+    });
+    flow?.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.target.click();
+    });
     const tablist = document.querySelector('.lab-tabs');
     tablist.addEventListener('click', event => {
       const tab = event.target.closest('[role="tab"]');
@@ -116,8 +168,28 @@
     if (button) { current = Number(button.dataset.step); renderStep(); $('step-nav').querySelector(`[data-step="${current}"]`).focus(); }
   });
   $('action-button').addEventListener('click', () => { completed.add(current); renderStep(); $('action-result').textContent = completionFeedback(current, lessons.length); });
+  $('quick-next')?.addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else location.hash = 'industry'; });
   $('previous-step').addEventListener('click', () => { if (current > 0) { current--; renderStep(); } });
   $('next-step').addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else { location.hash = 'industry'; } });
+  $('micro-lab')?.addEventListener('input', event => { if (event.target.matches('[data-micro-range]')) updateMicroVisual(event.currentTarget.dataset.mode, Number(event.target.value)); });
+  document.addEventListener('click', event => {
+    const term = event.target.closest('[data-term]');
+    if (!term) return;
+    const item = window.CHIP_GLOSSARY.find(entry => entry.term === term.dataset.term);
+    const popover = $('term-popover');
+    if (!item || !popover) return;
+    popover.textContent = `${item.term}：${item.definition}`;
+    popover.hidden = false;
+    const rect = term.getBoundingClientRect();
+    popover.style.left = `${Math.min(Math.max(16, rect.left), window.innerWidth - 336)}px`;
+    popover.style.top = `${Math.min(window.innerHeight - 90, rect.bottom + 8)}px`;
+  });
+  $('term-popover')?.addEventListener('click', () => { $('term-popover').hidden = true; });
+  document.addEventListener('keydown', event => {
+    if (event.target?.matches?.('input, textarea, select, [contenteditable="true"]') || event.target?.closest?.('button, a, [role="tab"]') || document.activeElement?.matches?.('button, a, [role="tab"]')) return;
+    if (event.key === 'ArrowLeft' && current > 0) { current--; renderStep(); }
+    if (event.key === 'ArrowRight' && current < lessons.length - 1) { current++; renderStep(); }
+  });
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-quiz="step"]');
     if (!button) return;

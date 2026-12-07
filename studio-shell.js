@@ -8,6 +8,7 @@
   const progress = document.getElementById('studio-progress');
   const heroProgress = document.getElementById('studio-hero-progress');
   const heroBar = document.getElementById('studio-hero-bar');
+  const tocLinks = [...document.querySelectorAll('.studio-nav a[href^="#"]')];
   const mobile = window.matchMedia?.('(max-width: 900px)');
   let open = false;
   window.StudioTheme.mount(themeButton, theme => {
@@ -55,6 +56,17 @@
     input.scrollIntoView?.({ block: 'center' });
     input.focus({ preventScroll: true });
   });
+  if ('IntersectionObserver' in window && tocLinks.length) {
+    const sections = tocLinks.map(link => document.getElementById(link.getAttribute('href').slice(1))).filter(Boolean);
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      tocLinks.forEach(link => link.removeAttribute('aria-current'));
+      const active = tocLinks.find(link => link.getAttribute('href') === `#${visible.target.id}`);
+      active?.setAttribute('aria-current', 'location');
+    }, { rootMargin: '-84px 0px -55% 0px', threshold: [0, .2, .5] });
+    sections.forEach(section => observer.observe(section));
+  }
   window.addEventListener('chip-progress', event => {
     const { completed, total } = event.detail || {};
     if (!Number.isFinite(completed) || !Number.isFinite(total) || total < 1) return;

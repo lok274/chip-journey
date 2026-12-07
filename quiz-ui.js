@@ -14,6 +14,13 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
     const progressLabel = quiz.querySelector('.quiz-progress-label');
     progress.value = answered;
     progressLabel.textContent = `已回答 ${answered} / ${questions.length} 題`;
+    quiz.querySelectorAll('[data-quiz-jump]').forEach(dot => {
+      const dotIndex = Number(dot.dataset.quizJump);
+      const value = answers[dotIndex];
+      dot.classList.toggle('is-correct', value !== null && value === questions[dotIndex].answer);
+      dot.classList.toggle('is-incorrect', value !== null && value !== questions[dotIndex].answer);
+      dot.setAttribute('aria-current', dotIndex === index ? 'step' : 'false');
+    });
     next.disabled = answer === null;
     if (answer === null) {
       feedback.textContent = '';
@@ -33,6 +40,7 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
       <div class="quiz-progress">
         <div class="quiz-progress-top"><span>第 ${index + 1} / ${questions.length} 題</span><label class="quiz-progress-label" for="quiz-progress"></label></div>
         <progress id="quiz-progress" max="${questions.length}" value="0"></progress>
+        <div class="quiz-progress-dots" role="tablist" aria-label="測驗題目進度">${questions.map((_, i) => `<button type="button" class="quiz-progress-dot" data-quiz-jump="${i}" aria-label="跳到第 ${i + 1} 題" aria-current="${i === index ? 'step' : 'false'}"></button>`).join('')}</div>
       </div>
       <fieldset class="quiz-card">
         <legend class="quiz-card-question" tabindex="-1">${question.question}</legend>
@@ -57,7 +65,7 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
       <div class="quiz-result" tabindex="-1">
         <span class="quiz-result-label">測驗完成</span>
         <h4>你答對了 <strong>${score} / ${questions.length}</strong> 題</h4>
-        <p>每次練習都是加深理解的機會。你可以回看題目，或重新挑戰。</p>
+        <p class="learning-outcome">這張成果卡會保留在目前畫面：你答對 ${score} 題，答錯題目可按「回看題目」重溫相關術語與工序。</p>
         <div class="quiz-card-actions"><button class="quiz-back" type="button" data-quiz-action="review">回看題目</button><button class="quiz-next" type="button" data-quiz-action="restart">重新挑戰</button></div>
         <div class="quiz-recommendation"><span>探索下一個行業</span><h5>${recommendation.name}</h5><p>${recommendation.description}</p><a href="${recommendation.href}">探索${recommendation.name}</a></div>
       </div>`;
@@ -72,6 +80,8 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
   });
   quiz.addEventListener('click', event => {
     const action = event.target.closest('[data-quiz-action]')?.dataset.quizAction;
+    const jump = event.target.closest('[data-quiz-jump]')?.dataset.quizJump;
+    if (jump !== undefined) { index = Number(jump); showQuestion(true); return; }
     if (action === 'back' && index > 0) { index--; showQuestion(true); }
     if (action === 'next' && answers[index] !== null) {
       if (index < questions.length - 1) { index++; showQuestion(true); }

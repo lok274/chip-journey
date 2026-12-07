@@ -26,6 +26,11 @@ assert.match(theme, /html\[data-theme=dark\] \.visual-stage/, '深色模式應�
 assert.match(theme, /\.industry-grid, \.knowledge-grid\s*\{[^}]*align-items:\s*start/, '卡片 Grid 不應強制等高');
 assert.match(theme, /\.studio-sidebar-body::-webkit-scrollbar\s*\{[^}]*width:\s*7px/, '側欄應使用細捲軸');
 assert.match(theme, /--studio-focus:\s*#2563eb/, '淺色焦點色應使用品牌藍');
+assert.match(theme, /\.final-quiz\s*\{\s*position:\s*sticky|\.final-quiz \{ position: sticky/, '桌面測驗卡應可固定閱讀');
+assert.match(read('industry-ui.js'), /coverage-grid[\s\S]*Array\.from\(\{ length: 10 \}/, '半導體產業卡應有 10 格工序覆蓋條');
+assert.match(read('quiz-ui.js'), /quiz-progress-dots/, '測驗應顯示題號狀態點');
+assert.match(read('app.js'), /renderMicroLab|quick-next|term-popover/, '半導體實驗室應有微互動、下一步及術語提示');
+assert.match(read('sector-app.js'), /coverage-grid|term-popover/, '跨行業頁應沿用覆蓋條及術語提示');
 
 assert.doesNotMatch(read('upgrades.css'), /outline:\s*3px solid #ffbb4f/, '搜尋欄不應使用低對比橙色焦點框');
 assert.doesNotMatch(read('quiz-ui.css'), /outline:\s*3px solid #ffbb4f/, '測驗選項不應使用低對比橙色焦點框');

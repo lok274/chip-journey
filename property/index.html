@@ -7,17 +7,17 @@
   <meta name="theme-color" content="#f8fafc">
   <title>房地產業｜Industry Studio</title>
   <link rel="stylesheet" href="../styles.css?v=industries-20261203">
-  <link rel="stylesheet" href="../upgrades.css?v=industries-20261203">
+  <link rel="stylesheet" href="../upgrades.css?v=design-20261207">
   <link rel="stylesheet" href="../industry-ui.css?v=industries-20261203">
-  <link rel="stylesheet" href="../quiz-ui.css?v=industries-20261203">
-  <link rel="stylesheet" href="../studio-theme.css?v=industries-20261203">
+  <link rel="stylesheet" href="../quiz-ui.css?v=design-20261207">
+  <link rel="stylesheet" href="../studio-theme.css?v=design-20261207">
   <link rel="stylesheet" href="../sector-page.css?v=industries-final-20261203">
-  <link rel="stylesheet" href="../learning-path.css?v=subjects-20261203"><script defer src="../modules/industry-progress.js?v=levels-20261203"></script><script defer src="./data.js?v=levels-20261203"></script>
-  <script defer src="../quiz-ui.js?v=levels-20261203"></script>
-  <script defer src="../modules/theme.js?v=modular-20261203"></script><script defer src="../studio-shell.js?v=modular-20261203"></script>
-  <script defer src="../modules/sector-visuals.js?v=modular-20261203"></script><script defer src="../sector-app.js?v=levels-20261203"></script>
+  <link rel="stylesheet" href="../learning-path.css?v=subjects-20261203"><script defer src="../modules/industry-progress.js?v=ui-audit-20261207"></script><script defer src="./data.js?v=levels-20261203"></script>
+  <script defer src="../quiz-ui.js?v=levels-20261203-design-20261207"></script>
+  <script defer src="../modules/theme.js?v=modular-20261203"></script><script defer src="../studio-shell.js?v=modular-20261203-design-20261207"></script>
+  <script defer src="../modules/sector-visuals.js?v=modular-20261203"></script><script defer src="../sector-app.js?v=levels-20261203-design-20261207"></script>
   <script defer src="../industry-nav.js?v=industries-20261203"></script>
-<script defer src="../learning-path.js?v=subjects-20261203"></script></head>
+<script defer src="../learning-path.js?v=subjects-20261203-design-20261207"></script></head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
   <div class="studio-layout">
@@ -54,8 +54,8 @@
         <section class="lab section" id="lab"><div class="lab-heading"><div><span class="kicker light">THE INDUSTRY LAB <i></i> 互動產業實驗室</span><h2>一起探索，<br><em>行業如何運作。</em></h2><p>選擇步驟，按下操作按鈕，觀察示意圖的變化，再試答小問題。</p></div><div class="lab-note"><span aria-hidden="true">✳</span><p><strong>先說明一下</strong><br>以下是方便學習的簡化示意，並非按真實尺寸繪製；實際工序和配置會因技術和產品而異。</p></div></div>
           <div class="lab-shell"><aside class="step-sidebar"><div class="sidebar-heading">探索步驟 <span id="step-count"></span></div><div id="step-nav" class="step-nav" aria-label="選擇探索步驟"></div></aside><div class="lab-main">
             <div class="lab-top"><div><span class="panel-eyebrow" id="step-label"></span><h3 id="step-title" tabindex="-1"></h3><p id="step-subtitle"></p></div><span class="demo-tag">互動示意</span></div>
-            <div class="visual-stage"><div class="visual-grid"></div><div id="process-visual" class="process-visual" role="img"></div><div class="visual-caption"><span id="visual-caption">準備開始</span><span>非按比例繪製</span></div></div>
-            <div class="process-content"><div class="process-copy"><h4>這一步發生甚麼事？</h4><p id="step-summary"></p><button id="action-button" class="button action" type="button"></button><p id="action-result" class="action-result" aria-live="polite"></p></div><div class="process-detail">
+            <div id="step-metrics" class="step-metrics" aria-label="步驟關鍵指標"></div><div class="visual-stage"><div class="visual-grid"></div><div id="process-visual" class="process-visual" role="img"></div><div class="visual-caption"><span id="visual-caption">準備開始</span><span>非按比例繪製</span></div></div>
+            <div class="process-content"><div class="process-copy"><h4>這一步發生甚麼事？</h4><p id="step-summary"></p><button id="action-button" class="button action" type="button"></button><div id="micro-lab" class="micro-lab" hidden></div><button id="quick-next" class="quick-next" type="button" hidden></button><p id="action-result" class="action-result" aria-live="polite"></p></div><div class="process-detail">
               <div class="lab-tabs" role="tablist" aria-label="步驟學習內容"><button type="button" role="tab" id="tab-principle" aria-controls="panel-principle" aria-selected="true" tabindex="0">原理</button><button type="button" role="tab" id="tab-industry" aria-controls="panel-industry" aria-selected="false" tabindex="-1">產業關聯</button><button type="button" role="tab" id="tab-question" aria-controls="panel-question" aria-selected="false" tabindex="-1">隨堂小問</button></div>
               <div id="panel-principle" class="lab-panel" role="tabpanel" aria-labelledby="tab-principle" tabindex="0"><div id="step-details"></div></div><div id="panel-industry" class="lab-panel" role="tabpanel" aria-labelledby="tab-industry" tabindex="0" hidden><p id="step-industry"></p></div><div id="panel-question" class="lab-panel" role="tabpanel" aria-labelledby="tab-question" tabindex="0" hidden><div id="step-quiz"></div></div>
             </div></div>
@@ -69,5 +69,5 @@
       <footer><a class="brand footer-brand" href="../"><span class="brand-icon">✳</span><span>INDUSTRY STUDIO<small>互動產業探索工作台</small></span></a><p>從理解開始，探索不同產業。</p><a href="#top">回到頂部</a></footer>
     </div>
   </div>
-</body>
+<div id="term-popover" class="term-popover" role="status" hidden></div></body>
 </html>

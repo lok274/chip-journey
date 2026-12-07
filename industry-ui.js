@@ -24,7 +24,7 @@
     let selected = '全部';
 
     filter.innerHTML = `<div class="career-filter-heading">探索相關職業</div><div class="career-filter-buttons" role="group" aria-label="職業分類篩選">${categories.map(category => `<button type="button" data-career-filter="${category}" aria-pressed="${category === selected}">${category}</button>`).join('')}</div><p class="career-filter-status" role="status" aria-live="polite"></p>`;
-    grid.innerHTML = window.CHIP_INDUSTRY.map((item, index) => `<article class="industry-card" id="${ids[index]}" data-industry-index="${index}"><span class="industry-number">${String(index + 1).padStart(2, '0')} / ${english[index]}</span><h3>${item.title}</h3><p>${item.description}</p><div class="career">相關職業：<span class="career-list">${item.careers.join('、')}</span></div><div class="related-steps"><span>相關工序</span><div class="related-step-buttons">${relatedSteps[index].map(step => `<button type="button" data-related-step="${step}" aria-label="前往工序 ${String(step + 1).padStart(2, '0')}：${window.CHIP_LESSONS[step].title}">${String(step + 1).padStart(2, '0')} ${window.CHIP_LESSONS[step].title}</button>`).join('')}</div></div></article>`).join('');
+    grid.innerHTML = window.CHIP_INDUSTRY.map((item, index) => `<article class="industry-card" id="${ids[index]}" data-industry-index="${index}"><span class="industry-number">${String(index + 1).padStart(2, '0')} / ${english[index]}</span><h3>${item.title}</h3><p>${item.description}</p><div class="career">相關職業：<span class="career-list">${item.careers.join('、')}</span></div><div class="related-steps"><span class="coverage-label">涵蓋工序（01–10）</span><div class="coverage-grid" role="group" aria-label="${item.title} 涵蓋工序">${Array.from({ length: 10 }, (_, step) => `<button class="coverage-cell${relatedSteps[index].includes(step) ? ' is-covered' : ''}" type="button" data-related-step="${step}" aria-label="前往工序 ${String(step + 1).padStart(2, '0')}：${window.CHIP_LESSONS[step].title}" title="${window.CHIP_LESSONS[step].title}">${String(step + 1).padStart(2, '0')}</button>`).join('')}</div></div></article>`).join('');
 
     function applyFilter(category) {
       selected = category;
@@ -37,7 +37,9 @@
         if (!card.hidden) count++;
         card.querySelector('.career-list').textContent = careers.join('、');
       });
-      filter.querySelector('.career-filter-status').textContent = count ? `顯示 ${count} 個產業環節${selected === '全部' ? '' : `，職業分類：${selected}`}。` : `沒有符合「${selected}」的職業，請選擇其他分類。`;
+      const visibleSteps = [...grid.querySelectorAll('[data-industry-index]:not([hidden]) .coverage-cell.is-covered')].map(button => Number(button.dataset.relatedStep));
+      const range = visibleSteps.length ? `，涵蓋實驗室第 ${String(Math.min(...visibleSteps) + 1).padStart(2, '0')}–${String(Math.max(...visibleSteps) + 1).padStart(2, '0')} 步` : '';
+      filter.querySelector('.career-filter-status').textContent = count ? `顯示 ${count} 個產業環節${selected === '全部' ? '' : `，職業分類：${selected}`}${range}。` : `沒有符合「${selected}」的職業，請選擇其他分類。`;
     }
 
     filter.addEventListener('click', event => {
