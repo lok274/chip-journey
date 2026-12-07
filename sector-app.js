@@ -38,11 +38,17 @@
     $('visual-caption').textContent = done ? step.visual.after : '按操作按鈕，觀察示意變化';
     $('action-button').textContent = done ? '✓ 已完成操作' : step.action;
     $('action-button').disabled = done;
-    $('action-result').textContent = done ? '已完成這一步的示意操作。' : '';
+    $('action-result').textContent = done ? completionFeedback(current, data.steps.length) : '';
     $('previous-step').disabled = current === 0;
     $('next-step').textContent = current === data.steps.length - 1 ? '探索產業地圖' : '下一個步驟';
     $('progress-text').textContent = `已操作 ${completed.size} / ${data.steps.length} 步`;
     window.dispatchEvent(new window.CustomEvent('chip-progress', { detail: { completed: completed.size, total: data.steps.length } }));
+  }
+
+  function completionFeedback(index, total) {
+    return index === total - 1
+      ? '完成：已完成全部步驟，可到產業地圖延伸探索。'
+      : '完成：示意圖已更新，按「下一個步驟」繼續。';
   }
   function renderFilter() {
     $('career-filters').innerHTML = `<div class="career-filter-heading">探索相關職業</div><div class="career-filter-buttons" role="group" aria-label="職業分類篩選">${categories.map(value => `<button type="button" data-career-filter="${value}" aria-pressed="${value === category}">${value}</button>`).join('')}</div><p class="career-filter-status" role="status"></p>`;
@@ -53,7 +59,7 @@
   function renderGlossary(query = '') {
     const term = query.trim().toLocaleLowerCase();
     const matches = data.glossary.filter(item => `${item.term} ${item.definition}`.toLocaleLowerCase().includes(term));
-    $('glossary-list').innerHTML = matches.map(item => `<details><summary>${esc(item.term)}<span>＋</span></summary><p>${esc(item.definition)}</p></details>`).join('');
+    $('glossary-list').innerHTML = matches.map(item => `<details><summary>${esc(item.term)}<span aria-hidden="true">＋</span></summary><p>${esc(item.definition)}</p></details>`).join('');
     $('glossary-status').textContent = matches.length ? `找到 ${matches.length} 個術語` : '找不到符合的術語，請試試其他關鍵字。';
   }
   function selectTab(tab, focus = false) {
@@ -73,7 +79,7 @@
   $('flow').innerHTML = data.flow.map((item, i) => `${i ? `<b aria-hidden="true">${data.flowMode === 'topics' ? '·' : '→'}</b>` : ''}<span>${esc(item)}</span>`).join('');
   $('source-links').innerHTML = data.sources.map(source => `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(source.title)}</span><b aria-hidden="true">↗</b></a>`).join('');
   $('step-nav').addEventListener('click', event => { const button = event.target.closest('[data-step]'); if (button) { current = Number(button.dataset.step); renderStep(); $('step-nav').querySelector(`[data-step="${current}"]`).focus(); } });
-  $('action-button').addEventListener('click', () => { completed.add(current); renderStep(); $('action-result').textContent = '操作完成！' + data.steps[current].summary; });
+  $('action-button').addEventListener('click', () => { completed.add(current); renderStep(); $('action-result').textContent = completionFeedback(current, data.steps.length); });
   $('previous-step').addEventListener('click', () => { if (current > 0) { current--; renderStep(); } });
   $('next-step').addEventListener('click', () => { if (current < data.steps.length - 1) { current++; renderStep(); } else location.hash = 'industry'; });
   $('step-quiz').addEventListener('click', event => {

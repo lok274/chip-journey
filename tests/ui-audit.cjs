@@ -1,0 +1,35 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const manifest = require('../data/industries.json');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const pages = ['index.html', ...manifest.filter(item => item.id !== 'chip').map(item => path.join(item.id, 'index.html'))];
+
+assert.equal(pages.length, 37, '應有 37 個互動入口頁');
+for (const page of pages) {
+  const html = read(page);
+  assert.ok(html.indexOf('<section class="hero" id="top">') < html.indexOf('id="learning-path"'), `${page}: Hero 應先於學習路線`);
+  assert.match(html, /id="studio-search"[\s\S]*?aria-hidden="true">⌕/, `${page}: 搜尋圖示應標示為裝飾`);
+  assert.match(html, /class="quiz-symbol" aria-hidden="true"/, `${page}: 測驗圖示應標示為裝飾`);
+}
+
+const theme = read('studio-theme.css');
+assert.match(theme, /\.quiz-card-question\s*\{[^}]*color:\s*var\(--studio-text\)/, '淺色主題應為測驗題目設定文字色');
+assert.match(theme, /\.lab-main[^}]*min-width:\s*0/, 'lab-main 應可縮小');
+assert.match(theme, /\.process-content[^}]*min-width:\s*0/, 'process-content 應可縮小');
+assert.match(theme, /\.process-detail[^}]*min-width:\s*0/, 'process-detail 應可縮小');
+assert.match(theme, /\.step-nav\s*\{[^}]*overflow-x:\s*auto/, '只有步驟列負責水平捲動');
+assert.match(theme, /\.lab-tabs\s*\{[^}]*overflow:\s*hidden/, '分頁不應把父容器撐出畫面');
+assert.match(theme, /html\[data-theme=dark\] \.visual-stage/, '深色模式應有深色實驗室畫布');
+assert.match(theme, /\.industry-grid, \.knowledge-grid\s*\{[^}]*align-items:\s*start/, '卡片 Grid 不應強制等高');
+assert.match(theme, /\.studio-sidebar-body::-webkit-scrollbar\s*\{[^}]*width:\s*7px/, '側欄應使用細捲軸');
+assert.match(theme, /--studio-focus:\s*#2563eb/, '淺色焦點色應使用品牌藍');
+
+assert.doesNotMatch(read('upgrades.css'), /outline:\s*3px solid #ffbb4f/, '搜尋欄不應使用低對比橙色焦點框');
+assert.doesNotMatch(read('quiz-ui.css'), /outline:\s*3px solid #ffbb4f/, '測驗選項不應使用低對比橙色焦點框');
+assert.doesNotMatch(read('app.js'), /操作完成！.*summary/, '半導體完成回饋不應重複步驟摘要');
+assert.doesNotMatch(read('sector-app.js'), /操作完成！.*summary/, '行業完成回饋不應重複步驟摘要');
+assert.match(read('index.html'), /開始製作晶片\s*<span aria-hidden="true">↓<\/span>/, '頁內主 CTA 應使用向下箭頭');
+console.log('通過：37 個入口頁的首屏層級、手機寬度、對比度、焦點樣式、深色畫布與裝飾性符號檢查。');

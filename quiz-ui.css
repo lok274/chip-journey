@@ -12,7 +12,7 @@
 .quiz-card-option:hover { border-color: #8fddd4; }
 .quiz-card-option:has(input:checked) { border-color: #80e4d7; background: #1f665f; }
 .quiz-card-option input { flex: 0 0 auto; inline-size: 1.15rem; block-size: 1.15rem; margin: 0; }
-.quiz-card-option input:focus-visible { outline: 3px solid #ffbb4f; outline-offset: 3px; }
+.quiz-card-option input:focus-visible { outline: 3px solid var(--studio-focus, #2563eb); outline-offset: 3px; }
 .quiz-card-feedback { min-height: 1.5em; margin: 1rem 0 0; color: #a7e9de; font-size: .875rem; line-height: 1.7; }
 .quiz-card-feedback.incorrect { color: #ffd49b; }
 .quiz-card-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: 1.1rem; }

@@ -27,6 +27,11 @@
     }
     root.querySelector('#learning-path-progress').value = count;
     root.querySelector('#learning-path-label').textContent = `已完成 ${count} / 3 層`;
+    const clearButton = root.querySelector('#learning-path-clear');
+    const hasAny = typeof progress.hasAny === 'function'
+      ? progress.hasAny()
+      : count > 0;
+    clearButton.hidden = !hasAny;
     root.querySelector('#learning-path-message').textContent = progress.isPersistent() ? '' : '瀏覽器儲存不可用；本頁進度在離開後不能保存。';
   }
   root.querySelector('#learning-path-clear').addEventListener('click', () => {

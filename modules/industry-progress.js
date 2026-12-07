@@ -36,6 +36,9 @@
       const record = validId(id) && state[id];
       return Object.fromEntries(levels.map(level => [level, record?.[level] === true]));
     },
+    hasAny() {
+      return Object.values(state).some(record => levels.some(level => record?.[level] === true));
+    },
     markComplete(id, level) {
       if (!validId(id) || !levels.includes(level)) return persistent;
       refresh();

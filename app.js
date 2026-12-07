@@ -54,16 +54,22 @@
     $('visual-caption').textContent = done ? '操作完成，觀察上方變化' : '按下操作按鈕，看看會發生甚麼';
     $('action-button').textContent = done ? '✓ 已完成操作' : step.action;
     $('action-button').disabled = done;
-    $('action-result').textContent = done ? '已完成這個工序的示意操作。' : '';
+    $('action-result').textContent = done ? completionFeedback(current, lessons.length) : '';
     $('previous-step').disabled = current === 0;
     $('next-step').innerHTML = current === lessons.length - 1 ? '探索產業地圖 <span aria-hidden="true">→</span>' : '下一個工序 <span aria-hidden="true">→</span>';
     $('progress-text').textContent = `已操作 ${completed.size} / ${lessons.length} 步`;
     window.dispatchEvent(new window.CustomEvent('chip-progress', { detail: { completed: completed.size, total: lessons.length } }));
   }
+
+  function completionFeedback(index, total) {
+    return index === total - 1
+      ? '完成：已完成全部工序，可到產業地圖延伸探索。'
+      : '完成：示意圖已更新，按「下一個工序」繼續。';
+  }
   function renderGlossary(query = '') {
     const term = query.trim().toLocaleLowerCase();
     const matches = window.CHIP_GLOSSARY.filter(item => `${item.term} ${item.definition}`.toLocaleLowerCase().includes(term));
-    $('glossary-list').innerHTML = matches.map(item => `<details><summary>${item.term}<span>＋</span></summary><p>${item.definition}</p></details>`).join('');
+    $('glossary-list').innerHTML = matches.map(item => `<details><summary>${item.term}<span aria-hidden="true">＋</span></summary><p>${item.definition}</p></details>`).join('');
     $('glossary-status').textContent = matches.length ? `找到 ${matches.length} 個術語` : '找不到符合的術語，請試試其他關鍵字。';
   }
   function activateTab(tab, focus = false) {
@@ -109,7 +115,7 @@
     const button = event.target.closest('[data-step]');
     if (button) { current = Number(button.dataset.step); renderStep(); $('step-nav').querySelector(`[data-step="${current}"]`).focus(); }
   });
-  $('action-button').addEventListener('click', () => { completed.add(current); renderStep(); $('action-result').textContent = '操作完成！' + lessons[current].summary; });
+  $('action-button').addEventListener('click', () => { completed.add(current); renderStep(); $('action-result').textContent = completionFeedback(current, lessons.length); });
   $('previous-step').addEventListener('click', () => { if (current > 0) { current--; renderStep(); } });
   $('next-step').addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else { location.hash = 'industry'; } });
   document.addEventListener('click', event => {
