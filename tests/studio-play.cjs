@@ -95,6 +95,7 @@ function boot(id) {
     const dom = boot(id);
     const w = dom.window, d = w.document;
     const find = selector => d.querySelector(selector);
+    assert.match(find('#lab .lab-heading').textContent, /看起點／看結果/, `${id}: instructions match the controls`);
     assert.equal(d.querySelectorAll('.exploded-layer').length, 4, `${id}: hero layers`);
     assert.equal(d.querySelectorAll('.concept-options button').length, 3, `${id}: concept explorer`);
     assert.equal(d.querySelectorAll('#industry-flow .flow-node').length, 6, `${id}: industry flow`);
