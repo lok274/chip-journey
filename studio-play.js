@@ -7,6 +7,7 @@
   const $ = selector => document.querySelector(selector);
   const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
   const shortNames = chip ? ['切晶圓','長薄膜','做光刻','刻圖案','植離子','疊多層','量檢查','切晶粒','做封裝','測成品'] : steps.map(step => step.title.replace(/[：:].*$/, '').slice(0, 5));
+  const sectorViews = new Map();
 
   function enhanceHero() {
     const hero = $('#top');
@@ -158,19 +159,23 @@
       const done = $('#step-nav [aria-current="step"]')?.getAttribute('aria-label')?.includes('已完成') || false;
       action.dataset.studioDone = String(done);
       action.disabled = false;
+      action.hidden = !chip;
       action.textContent = done ? (current === steps.length - 1 ? '探索產業地圖 →' : `下一關：${String(current + 2).padStart(2, '0')} ${shortNames[current + 1]} →`) : '自動示範';
       $('#quick-next').hidden = true;
       $('#action-result').textContent = '';
       $('#visual-caption').textContent = done ? '完成這一關' : '拖動控制項，觀察變化';
       const visual = $('#process-visual');
       if (visual) visual.hidden = !micro.hidden;
-      if (!chip) renderSectorCompare(current, done);
+      if (!chip) renderSectorExplore(current, done);
     }
-    function renderSectorCompare(index, done) {
+    function renderSectorExplore(index, done) {
       const step = steps[index];
+      const view = sectorViews.get(index) || (done ? 'after' : 'before');
+      const label = view === 'after' ? step.visual.after : step.visual.before;
       micro.hidden = false;
-      micro.dataset.mode = 'compare';
-      micro.innerHTML = `<strong>${esc(step.title)} · 圖像比較</strong><div class="sector-compare" role="img" aria-label="${esc(step.visual.before)}與${esc(step.visual.after)}的示意比較"><div class="sector-compare-before">${window.SectorVisuals.picture(step, false)}</div><div class="sector-compare-after" style="clip-path:inset(0 ${done ? 0 : 100}% 0 0)">${window.SectorVisuals.picture(step, true)}</div><div class="sector-compare-line" style="left:${done ? 100 : 0}%"></div></div><label>拖動比較兩個畫面<input type="range" min="0" max="100" value="${done ? 100 : 0}" aria-valuetext="${esc(done ? step.visual.after : step.visual.before)}"></label><output aria-live="polite">${esc(done ? step.visual.after : step.visual.before)}</output><p class="micro-note">左右只是切換視角，不代表時間、成本或成效比例。</p>`;
+      micro.dataset.mode = 'explore';
+      micro.innerHTML = `<strong>${esc(step.title)} · 觀察變化</strong><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before" aria-pressed="${view === 'before'}">看起點</button><button type="button" data-sector-view="after" aria-pressed="${view === 'after'}">看結果</button></div><div class="sector-view-art" role="img" aria-label="${esc(label)}示意圖">${window.SectorVisuals.picture(step, view === 'after')}</div><p class="sector-view-label" aria-live="polite"><b>${view === 'after' ? '結果' : '起點'}</b> ${esc(label)}</p><p class="micro-note">點選兩個狀態觀察差異；圖像是簡化示意，不代表實際尺寸或成效比例。</p>`;
+      $('#visual-caption').textContent = view === 'after' ? '結果示意' : '起點示意';
       $('#process-visual').hidden = true;
     }
     micro.addEventListener('input', event => {
@@ -181,19 +186,23 @@
         const mode = micro.dataset.mode;
         const complete = mode === 'alignment' ? value === 0 && micro.dataset.exposed === 'true' : mode === 'film' ? value >= 40 && value <= 70 : mode === 'layers' ? value >= 7 : value >= 90;
         if (complete && action.dataset.studioDone !== 'true') action.click();
-      } else {
-        const value = Number(slider.value);
-        micro.querySelector('.sector-compare-after').style.clipPath = `inset(0 ${100 - value}% 0 0)`;
-        micro.querySelector('.sector-compare-line').style.left = `${value}%`;
-        const step = steps[Number($('#step-nav [aria-current="step"]')?.dataset.step || 0)];
-        const label = value < 50 ? step.visual.before : step.visual.after;
-        micro.querySelector('output').textContent = label;
-        slider.setAttribute('aria-valuetext', label);
-        if (value >= 98 && action.dataset.studioDone !== 'true') action.click();
       }
     });
     micro.addEventListener('click', event => {
       if (chip && event.target.closest('[data-micro-action="expose"]') && micro.dataset.exposed === 'true' && action.dataset.studioDone !== 'true') action.click();
+      if (chip) return;
+      const button = event.target.closest('[data-sector-view]');
+      if (!button) return;
+      const index = Number($('#step-nav [aria-current="step"]')?.dataset.step || 0);
+      const view = button.dataset.sectorView;
+      const step = steps[index];
+      sectorViews.set(index, view);
+      micro.querySelectorAll('[data-sector-view]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      micro.querySelector('.sector-view-art').innerHTML = window.SectorVisuals.picture(step, view === 'after');
+      micro.querySelector('.sector-view-art').setAttribute('aria-label', `${view === 'after' ? step.visual.after : step.visual.before}示意圖`);
+      micro.querySelector('.sector-view-label').innerHTML = `<b>${view === 'after' ? '結果' : '起點'}</b> ${esc(view === 'after' ? step.visual.after : step.visual.before)}`;
+      $('#visual-caption').textContent = view === 'after' ? '結果示意' : '起點示意';
+      if (view === 'after' && action.dataset.studioDone !== 'true') action.click();
     });
     const nav = $('#step-nav');
     new MutationObserver(() => queueMicrotask(refreshLab)).observe(nav, { childList:true });

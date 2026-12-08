@@ -9,7 +9,7 @@
 - `modules/industry-progress.js`、`learning-path.js`：記錄並顯示三層學習路線的完成狀態。
 - `modules/theme.js`：主題設定和切換；由 `studio-shell.js` 或 `catalog-theme.js` 接入各頁。
 - `modules/sector-visuals.js`：行業實驗室的圖解；`sector-app.js` 負責互動。
-- `studio-play.js`、`studio-play.css`：37 個入門頁共用的圖像化介面，包括可拆解主視覺、概念探索、可拖動的前後比較、產業鏈節點、術語卡和看圖挑戰；不改動各行業原有資料。半導體專屬的十步操作在 `modules/chip-micro-lab.js`。
+- `studio-play.js`、`studio-play.css`：37 個入門頁共用的圖像化介面，包括可拆解主視覺、概念探索、產業鏈節點、術語卡和看圖挑戰；其他行業用「看起點／看結果」切換單張圖解，半導體十步操作在 `modules/chip-micro-lab.js`。
 - `modules/development-render.js`：行業發展專題的畫面；`development-app.js` 負責互動。
 - `data/perspectives-first.js`、`data/perspectives-second.js`：各行業商業模式、運作關係和決策情境；`modules/industry-perspectives.js` 與 `perspectives.css` 負責呈現及互動。
 - `data/angles-*.js`：各行業七個觀察角度；`modules/industry-angles.js` 和 `industry-angles.css` 負責呈現，來源連結為相關背景資料。

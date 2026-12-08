@@ -1,5 +1,4 @@
 (() => {
-  const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const symbols = {
     material: '<circle cx="200" cy="104" r="49" fill="#d8e9fb" stroke="#4d87b6" stroke-width="4"/><path d="M177 109l14-25 17 25 15-23" fill="none" stroke="#4d87b6" stroke-width="5"/>',
     wafer: '<ellipse cx="200" cy="110" rx="120" ry="60" fill="#d9edf8" stroke="#5891b7" stroke-width="4"/><path d="M120 84h160M88 107h224M110 132h180" stroke="#7aaac9" stroke-width="2"/>',
@@ -71,8 +70,7 @@
   function picture(step, done) {
     const shape = (done ? step.visual.afterSvg : step.visual.beforeSvg) || (done ? symbols : beforeSymbols)[step.visual.kind] || symbols.material;
     const accent = done ? '<circle cx="330" cy="170" r="18" fill="#2c9d85"/><path d="M320 170l7 7 12-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>' : '';
-    const label = done ? step.visual.after : step.visual.before;
-    return `<svg viewBox="0 0 400 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><text x="200" y="31" text-anchor="middle" fill="#547189" font-family="sans-serif" font-size="14">${esc(label)}</text><g data-scene>${shape}</g>${accent}</svg>`;
+    return `<svg viewBox="0 0 400 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g data-scene>${shape}</g>${accent}</svg>`;
   }
   window.SectorVisuals = Object.freeze({ picture });
 })();

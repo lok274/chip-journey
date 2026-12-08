@@ -98,7 +98,7 @@ section[id] { scroll-margin-top: 84px; }
 .studio-visualized .visual-stage .micro-lab[hidden] { display: none; }
 .studio-visualized .micro-lab > strong { color: var(--studio-text); font-size: 14px; }
 .studio-visualized .micro-preview { min-height: 225px; padding: 12px; }
-.studio-visualized .micro-preview, .studio-visualized .sector-compare { max-width: 100%; }
+.studio-visualized .micro-preview, .studio-visualized .sector-view-art { max-width: 100%; }
 .studio-visualized .micro-preview svg { max-width: 360px; }
 .studio-visualized .micro-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .studio-visualized .micro-actions button { min-height: 42px; padding: 7px 10px; border: 1px solid var(--studio-blue-border); border-radius: 7px; background: var(--studio-surface); color: var(--studio-blue-text); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
@@ -113,6 +113,7 @@ section[id] { scroll-margin-top: 84px; }
 .studio-visualized .lab-context summary { padding: 9px 11px; color: var(--studio-text); font-size: 12px; font-weight: 800; cursor: pointer; }
 .studio-visualized .lab-context #step-summary { margin: 0; padding: 0 11px 11px; }
 .studio-visualized #action-button { min-height: 42px; margin: 0; font-size: 12px; }
+.studio-visualized #action-button[hidden] { display: none; }
 .studio-visualized #quick-next, .studio-visualized #action-result { display: none; }
 .studio-visualized .process-detail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .studio-visualized .lab-tabs[hidden] { display: none; }
@@ -121,11 +122,14 @@ section[id] { scroll-margin-top: 84px; }
 .studio-visualized .lab-disclosure[open] { grid-column: 1 / -1; }
 .studio-visualized .lab-disclosure .lab-panel { padding: 10px; border: 0; }
 .studio-visualized .lab-disclosure .lab-panel[hidden] { display: none; }
-.sector-compare { position: relative; min-height: 225px; overflow: hidden; border: 1px solid var(--stage-border); border-radius: 10px; background: var(--stage-bg); }
-.sector-compare-before, .sector-compare-after { position: absolute; inset: 0; display: grid; place-items: center; }
-.sector-compare svg { width: min(380px, 100%); max-height: 100%; }
-.sector-compare-line { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--studio-warning); box-shadow: 0 0 0 3px var(--studio-blue-soft); pointer-events: none; }
-.sector-compare .sector-compare-before svg text, .sector-compare .sector-compare-after svg text { fill: var(--studio-text-secondary); }
+.sector-view-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.sector-view-controls button { min-height: 44px; min-width: 96px; padding: 8px 14px; border: 1px solid var(--studio-blue-border); border-radius: 9px; background: var(--studio-surface); color: var(--studio-blue-text); font: inherit; font-weight: 800; cursor: pointer; }
+.sector-view-controls button[aria-pressed=true] { border-color: var(--studio-blue); background: var(--studio-blue-soft); color: var(--studio-text); }
+.sector-view-controls button:focus-visible { outline: 3px solid var(--studio-focus); outline-offset: 2px; }
+.sector-view-art { display: grid; place-items: center; min-height: 225px; border: 1px solid var(--stage-border); border-radius: 10px; background: var(--stage-bg); }
+.sector-view-art svg { display: block; width: min(380px, 100%); height: auto; }
+.sector-view-label { margin: 0; color: var(--studio-text); font-weight: 700; overflow-wrap: break-word; }
+.sector-view-label b { display: inline-block; margin-right: 8px; color: var(--studio-blue-text); }
 
 .studio-visualized #industry-grid { display: block; margin-top: 12px; }
 .studio-visualized #industry-grid .industry-card:not(.is-active), .studio-visualized #industry-grid .industry-card[hidden] { display: none; }
@@ -220,7 +224,7 @@ section[id] { scroll-margin-top: 84px; }
   .concept-options small { font-size: 9px; }
   .studio-visualized .step-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .studio-visualized .visual-stage { min-height: 330px; padding: 10px; }
-  .studio-visualized .micro-preview, .sector-compare { min-height: 176px; }
+  .studio-visualized .micro-preview, .sector-view-art { min-height: 176px; }
   .studio-visualized .process-detail { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .studio-visualized .lab-disclosure summary { padding: 9px 5px; text-align: center; font-size: 11px; }
   .industry-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
