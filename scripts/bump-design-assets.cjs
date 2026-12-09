@@ -6,14 +6,14 @@ const files = [path.join(root, 'chip.html'), ...fs.readdirSync(root, { withFileT
   .map(entry => path.join(root, entry.name, 'index.html'))];
 const versions = {
   'studio-theme.css': 'design-final3-20261207',
-  'quiz-ui.js': 'design-final-20261207',
+  'quiz-ui.js': 'review-20261209',
   'studio-shell.js': 'play-20261207',
   'modules/sector-visuals.js': 'explore-20261208',
   'sector-app.js': 'design-final-20261207',
   'app.js': 'play-20261207',
   'modules/chip-micro-lab.js': 'play-20261207',
-  'studio-play.css': 'explore-20261208',
-  'studio-play.js': 'explore-20261208'
+  'studio-play.css': 'review-20261209',
+  'studio-play.js': 'review-20261209'
 };
 for (const file of files) {
   let html = fs.readFileSync(file, 'utf8');
@@ -22,7 +22,16 @@ for (const file of files) {
     html = html.replace(new RegExp(`${escaped}\\?v=[^"']+`, 'g'), `${asset}?v=${version}`);
   }
   const prefix = file === path.join(root, 'chip.html') ? '' : '../';
-  if (!html.includes('studio-play.css')) html = html.replace('</head>', `<link rel="stylesheet" href="${prefix}studio-play.css?v=explore-20261208"><script defer src="${prefix}studio-play.js?v=explore-20261208"></script></head>`);
+  if (!html.includes('studio-play.css')) html = html.replace('</head>', `<link rel="stylesheet" href="${prefix}studio-play.css?v=review-20261209"><script defer src="${prefix}studio-play.js?v=review-20261209"></script></head>`);
   fs.writeFileSync(file, html);
 }
-console.log(`已更新 ${files.length} 個入口頁面的設計版資源版本號。`);
+const developmentFiles = [path.join(root, 'development.html'), ...fs.readdirSync(root, { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, 'development.html')))
+  .map(entry => path.join(root, entry.name, 'development.html'))];
+for (const file of developmentFiles) {
+  const html = fs.readFileSync(file, 'utf8')
+    .replace(/advanced-angle-data\.js\?v=[^"']+/g, 'advanced-angle-data.js?v=review-20261209')
+    .replace(/industry-advanced-angles\.js\?v=[^"']+/g, 'industry-advanced-angles.js?v=review-20261209');
+  fs.writeFileSync(file, html);
+}
+console.log(`已更新 ${files.length} 個入口頁及 ${developmentFiles.length} 個發展頁的資源版本號。`);

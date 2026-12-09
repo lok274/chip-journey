@@ -83,6 +83,15 @@ for (const id of ids) {
   search.dispatchEvent(new window.Event('input', { bubbles: true }));
   assert.equal(document.querySelectorAll('#glossary-list details').length, data.glossary.length);
   assert.equal(find('[data-quiz-action=next]').disabled, true);
+  click(`[data-quiz-jump="${data.finalQuiz.length - 1}"]`);
+  const lastAnswer = data.finalQuiz.at(-1).answer;
+  const lastInput = find(`input[name="final-quiz-answer"][value="${lastAnswer}"]`);
+  lastInput.checked = true;
+  lastInput.dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.equal(find('[data-quiz-action=next]').textContent, '繼續未答題目');
+  click('[data-quiz-action=next]');
+  assert.equal(find('#quiz-score').textContent, '', `${id}: unanswered questions must not complete the quiz`);
+  assert.match(find('.quiz-progress-top').textContent, /第 1 \/ /, `${id}: return to first unanswered question`);
   data.finalQuiz.forEach(question => {
     const input = find(`input[name="final-quiz-answer"][value="${question.answer}"]`);
     assert.ok(input);

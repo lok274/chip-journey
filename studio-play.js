@@ -37,31 +37,35 @@
       ? [['封裝外殼','保護晶粒並連接外部電路'], ['連接結構','連接方式依封裝設計而異'], ['多層電路','金屬導線連接不同電子元件'], ['矽基底','電晶體等元件在基底上形成']]
       : steps.slice(0, 4).map(step => [step.title, step.subtitle]);
     const view = document.createElement('div');
-    view.className = `exploded-view${chip ? '' : ' is-sector'}`;
-    view.innerHTML = `<div class="exploded-head"><strong>${chip ? '拆解一顆晶片' : `拆解${esc(sector.name)}`}</strong><span>點圖層看解說</span></div><div class="exploded-canvas" role="group" aria-label="四層可拆解示意圖">${labels.map(([name], i) => `<button type="button" class="exploded-layer" data-layer="${i}" aria-label="${esc(name)}" aria-pressed="${i === 0}"><span aria-hidden="true">${['▰','◇','▦','▱'][i]}</span>${esc(name)}</button>`).join('')}</div><p class="exploded-focus" role="status">${esc(labels[0][1])}</p><label class="exploded-range-label" for="exploded-range">合體 <span>◀────▶</span> 分解</label><input id="exploded-range" type="range" min="0" max="100" value="55" aria-valuetext="拆解 55%"><div class="exploded-progress"><span>已完成工序</span></div>`;
+    view.className = chip ? 'exploded-view' : 'exploded-view sector-overview';
+    view.innerHTML = chip
+      ? `<div class="exploded-head"><strong>拆解一顆晶片</strong><span>點圖層看解說</span></div><div class="exploded-canvas" role="group" aria-label="四層可拆解示意圖">${labels.map(([name], i) => `<button type="button" class="exploded-layer" data-layer="${i}" aria-label="${esc(name)}" aria-pressed="${i === 0}"><span aria-hidden="true">${['▰','◇','▦','▱'][i]}</span>${esc(name)}</button>`).join('')}</div><p class="exploded-focus" role="status">${esc(labels[0][1])}</p><label class="exploded-range-label" for="exploded-range">合體 <span>◀────▶</span> 分解</label><input id="exploded-range" type="range" min="0" max="100" value="100" aria-valuetext="拆解 100%"><div class="exploded-progress"><span>已完成工序</span></div>`
+      : `<div class="exploded-head"><strong>${esc(sector.name)} · 入門步驟</strong><span>選一項看解說</span></div><div class="sector-overview-options" role="group" aria-label="${esc(sector.name)}入門步驟">${labels.map(([name], i) => `<button type="button" class="sector-overview-option" data-sector-topic="${i}" aria-pressed="${i === 0}"><span aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(name)}</button>`).join('')}</div><p class="exploded-focus" role="status">${esc(labels[0][1])}</p><div class="exploded-progress"><span>已完成步驟</span></div>`;
     const slot = view.querySelector('.exploded-progress');
     slot.append(progress, bar);
     old.hidden = true;
     view.append(old);
     art.replaceChildren(view);
-    const slider = view.querySelector('input[type=range]');
-    function spread() {
-      const amount = Number(slider.value);
-      const canvas = view.querySelector('.exploded-canvas');
-      const layerHeight = view.querySelector('.exploded-layer').getBoundingClientRect().height;
-      const maxOffset = Math.max(0, (canvas.clientHeight - layerHeight) / 2 - 4);
-      view.querySelectorAll('.exploded-layer').forEach((layer, i) => layer.style.setProperty('--offset', `${(i - 1.5) / 1.5 * maxOffset * amount / 100}px`));
-      slider.setAttribute('aria-valuetext', `拆解 ${amount}%`);
+    if (chip) {
+      const slider = view.querySelector('input[type=range]');
+      function spread() {
+        const amount = Number(slider.value);
+        const canvas = view.querySelector('.exploded-canvas');
+        const layerHeight = view.querySelector('.exploded-layer').getBoundingClientRect().height;
+        const maxOffset = Math.max(0, (canvas.clientHeight - layerHeight) / 2 - 4);
+        view.querySelectorAll('.exploded-layer').forEach((layer, i) => layer.style.setProperty('--offset', `${(i - 1.5) / 1.5 * maxOffset * amount / 100}px`));
+        slider.setAttribute('aria-valuetext', `拆解 ${amount}%`);
+      }
+      slider.addEventListener('input', spread);
+      spread();
     }
-    slider.addEventListener('input', spread);
     view.addEventListener('click', event => {
-      const layer = event.target.closest('[data-layer]');
+      const layer = event.target.closest(chip ? '[data-layer]' : '[data-sector-topic]');
       if (!layer) return;
-      const index = Number(layer.dataset.layer);
-      view.querySelectorAll('[data-layer]').forEach(button => button.setAttribute('aria-pressed', String(button === layer)));
+      const index = Number(chip ? layer.dataset.layer : layer.dataset.sectorTopic);
+      view.querySelectorAll(chip ? '[data-layer]' : '[data-sector-topic]').forEach(button => button.setAttribute('aria-pressed', String(button === layer)));
       view.querySelector('.exploded-focus').textContent = `${labels[index][0]}：${labels[index][1]}`;
     });
-    spread();
   }
 
   function enhanceConcepts() {
@@ -174,9 +178,11 @@
       const label = view === 'after' ? step.visual.after : step.visual.before;
       micro.hidden = false;
       micro.dataset.mode = 'explore';
-      micro.innerHTML = `<strong>${esc(step.title)} · 觀察變化</strong><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before" aria-pressed="${view === 'before'}">看起點</button><button type="button" data-sector-view="after" aria-pressed="${view === 'after'}">看結果</button></div><div class="sector-view-art" role="img" aria-label="${esc(label)}示意圖">${window.SectorVisuals.picture(step, view === 'after')}</div><p class="sector-view-label" aria-live="polite"><b>${view === 'after' ? '結果' : '起點'}</b> ${esc(label)}</p><p class="micro-note">點選兩個狀態觀察差異；圖像是簡化示意，不代表實際尺寸或成效比例。</p>`;
       $('#visual-caption').textContent = view === 'after' ? '結果示意' : '起點示意';
       $('#process-visual').hidden = true;
+      if (micro.dataset.step === String(index)) return;
+      micro.dataset.step = String(index);
+      micro.innerHTML = `<strong>${esc(step.title)} · 觀察變化</strong><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before" aria-pressed="${view === 'before'}">看起點</button><button type="button" data-sector-view="after" aria-pressed="${view === 'after'}">看結果</button></div><div class="sector-view-art" role="img" aria-label="${esc(label)}示意圖">${window.SectorVisuals.picture(step, view === 'after')}</div><p class="sector-view-label" aria-live="polite"><b>${view === 'after' ? '結果' : '起點'}</b> ${esc(label)}</p><p class="micro-note">點選兩個狀態觀察差異；圖像是簡化示意，不代表實際尺寸或成效比例。</p>`;
     }
     micro.addEventListener('input', event => {
       const slider = event.target;

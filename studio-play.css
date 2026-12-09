@@ -59,6 +59,10 @@ section[id] { scroll-margin-top: 84px; }
 .exploded-progress { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
 .exploded-progress strong { margin-left: auto; color: var(--studio-blue-text); }
 .exploded-progress progress { width: 72px !important; height: 7px !important; }
+.sector-overview-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.sector-overview-option { min-width: 0; min-height: 48px; padding: 8px 10px; border: 1px solid var(--studio-border-strong); border-radius: 10px; background: var(--studio-surface); color: var(--studio-text); font: inherit; font-size: 12px; font-weight: 700; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.sector-overview-option[aria-pressed=true] { border: 2px solid var(--studio-blue); background: var(--studio-blue-soft); }
+.sector-overview-option span { margin-right: 8px; color: var(--studio-blue-text); font-variant-numeric: tabular-nums; }
 .studio-overview-card[hidden] { display: none; }
 
 .studio-visualized .intro .section-head > p, .studio-visualized .industry .section-head > p, .studio-visualized .knowledge-head > p { max-width: 27em; }
@@ -208,10 +212,10 @@ section[id] { scroll-margin-top: 84px; }
   .studio-progress-dots { margin: 0; }
   .studio-visualized .hero-inner { gap: 12px; padding: 18px; }
   .studio-visualized .hero h1 { margin: 10px 0; font-size: 34px; }
-  .studio-visualized .hero-art { max-height: 240px; }
-  .exploded-view { max-height: 240px; padding: 9px; }
-  .exploded-canvas { height: 100px; margin: 4px 0; }
-  .exploded-layer { min-height: 30px; padding: 2px 6px; font-size: 10px; }
+  .studio-visualized .hero-art { max-height: none; }
+  .exploded-view { max-height: none; padding: 9px; }
+  .exploded-canvas { height: 196px; margin: 4px 0; }
+  .exploded-layer { min-height: 44px; padding: 5px 6px; font-size: 10px; }
   .exploded-layer span { font-size: 12px; }
   .exploded-focus { margin: 2px 0; font-size: 10px; }
   .exploded-range-label, .exploded-progress { font-size: 10px; }

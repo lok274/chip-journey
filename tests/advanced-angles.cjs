@@ -27,6 +27,12 @@ for (const {id} of industries) {
   }
   const data = window.IndustryAdvancedAngles[id];
   assert.ok(data, `${id}: missing advanced angle data`);
+  if (id === 'chip') {
+    assert.match(data.standardsIp.caseStudy.sourceUrl, /^https:\/\/www\.semi\.org\//);
+    assert.match(data.dataEthics.caseStudy.sourceUrl, /^https:\/\/www\.semiconductors\.org\//);
+    assert.equal(data.standardsIp.caseStudy.contextOnly, false);
+    assert.equal(data.dataEthics.caseStudy.contextOnly, false);
+  }
   assert.deepEqual(Object.keys(data), keys, `${id}: expected exactly eight advanced angles`);
   const cards = [...document.querySelectorAll('#advanced-angles details')];
   assert.equal(cards.length, 8, `${id}: expected eight advanced cards`);
@@ -48,6 +54,7 @@ for (const {id} of industries) {
     assert.equal(card.querySelectorAll('.advanced-angle-metrics li').length, item.metrics.length, `${id}: ${key} metrics not rendered`);
     assert.equal(card.querySelectorAll('.advanced-angle-subjects a').length, 3, `${id}: ${key} subject links not rendered`);
     assert.ok(card.querySelector('.angle-case a[href^="https://"]'), `${id}: ${key} source link not rendered`);
+    assert.match(card.querySelector('.angle-case-label').textContent, item.caseStudy.contextOnly ? /真實背景事件/ : /本角度案例/);
     assert.equal(card.querySelectorAll('.advanced-angle-choice').length, 2, `${id}: ${key} choice buttons not rendered`);
   });
   const first = cards[0];
@@ -62,4 +69,3 @@ for (const {id} of industries) {
   dom.window.close();
 }
 console.log(`通過：${industries.length} 個行業各有八個進階角度、案例來源、學科連結及取捨互動。`);
-

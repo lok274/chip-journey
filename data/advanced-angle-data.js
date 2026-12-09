@@ -32,6 +32,22 @@
     property:'房地產業', electricity:'電力供應', water:'水務服務', chemicals:'化工與石化',
     waste:'廢物管理與回收', sports:'體育與健身', advertising:'廣告與市場推廣'
   };
+  const directCases = {
+    chip: {
+      standardsIp: {
+        title:'SEMI SECS/GEM 設備通訊標準', date:'2022-09-01',
+        description:'SEMI 介紹晶圓廠設備與工廠系統如何以 SECS/GEM 等共同標準交換狀態、指令及資料，避免每款設備各用一套無法互通的方式。',
+        sourceTitle:'SEMI：設備通訊標準介紹', sourceUrl:'https://www.semi.org/en/standards-watch-2022-Sept/intro-to-semi-communication-standards',
+        lesson:'這個來源支持「設備互操作性」的討論；它沒有列出個別公司的專利授權費或驗證成本。'
+      },
+      dataEthics: {
+        title:'半導體業界發布監察技術倫理指引', date:'2021-12-08',
+        description:'美國半導體產業協會發布自願指引，討論晶片用於監察技術時的私隱、偏差、人權和責任問題。這是業界主張，並非法律或已證實的企業合規成果。',
+        sourceTitle:'美國半導體產業協會：倫理指引公告', sourceUrl:'https://www.semiconductors.org/taking-steps-to-further-bolster-chip-industrys-commitment-to-ethics/',
+        lesson:'晶片生產者未必知道最終用途；指引提出盡職調查、透明度和責任分配，但不能單憑公告推斷措施已落實。'
+      }
+    }
+  };
   const templates = {
     customerJourney: {
       explain: name => `${name} 的價值不是在產品交付的一刻才產生；要由需求、比較、購買或取得服務、實際使用、售後支援到離開，逐段找出阻力。`,
@@ -113,13 +129,16 @@
     href: `${path(id)}?industry=${encodeURIComponent(id)}&level=university`
   }));
   const seedCase = (id, key, details, fallback) => {
+    const direct = directCases[id]?.[key];
+    if (direct) return {...direct, contextOnly:false};
     const seed = details?.[caseKeys[key]]?.caseStudy || details?.market?.caseStudy;
     if (seed && /^https:\/\//.test(seed.sourceUrl)) return {
       title: seed.title, date: seed.date, description: seed.description,
       sourceTitle: seed.sourceTitle, sourceUrl: seed.sourceUrl,
-      lesson: `${seed.lesson || '先核對案例的時間、地區和口徑。'} 這裡把同一事件換成「${fallback}」角度閱讀，不代表所有地區或企業都有相同結果。`
+      contextOnly: true,
+      lesson: `${seed.lesson || '先核對案例的時間、地區和口徑。'} 這份來源只核對事件背景，未必直接回答「${fallback}」的所有問題；請分清案例事實與延伸思考。`
     };
-    return {title:'已核對的行業案例', date:'2024', description:`${names[id] || id} 的案例資料需要按原始頁面核對；本卡不把推測當成事實。`, sourceTitle:'行業發展專題原始來源', sourceUrl:'https://www.un.org/en/', lesson:'請先核對原始來源的日期、地區和統計口徑。'};
+    return {title:'待核對的背景案例', date:'2024', description:`${names[id] || id} 的案例資料需要按原始頁面核對；本卡不把推測當成事實。`, sourceTitle:'背景參考來源', sourceUrl:'https://www.un.org/en/', contextOnly:true, lesson:'目前缺少直接相關的行業案例，請先核對原始來源的日期、地區和統計口徑。'};
   };
   const metrics = (template, name) => template.metrics.map(item => `${item}（${name}）`);
   const build = (id, name, subjects, details) => {
@@ -146,4 +165,3 @@
   for (const id of ids) advanced[id] = build(id, names[id] || window.INDUSTRY_DEVELOPMENT?.name || id, subjects[id]?.subjects, details[id]);
   window.IndustryAdvancedAngles = advanced;
 })();
-

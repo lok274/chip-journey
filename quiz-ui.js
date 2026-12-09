@@ -22,6 +22,7 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
       dot.setAttribute('aria-current', dotIndex === index ? 'step' : 'false');
     });
     next.disabled = answer === null;
+    if (index === questions.length - 1) next.textContent = answered === questions.length ? '查看成績' : '繼續未答題目';
     if (answer === null) {
       feedback.textContent = '';
       feedback.classList.remove('incorrect');
@@ -86,7 +87,8 @@ window.initQuizUI = function initQuizUI({ questions, onComplete, recommendation 
     if (action === 'back' && index > 0) { index--; showQuestion(true); }
     if (action === 'next' && answers[index] !== null) {
       if (index < questions.length - 1) { index++; showQuestion(true); }
-      else showResult();
+      else if (answers.every(answer => answer !== null)) showResult();
+      else { index = answers.indexOf(null); showQuestion(true); }
     }
   });
   summary.addEventListener('click', event => {
