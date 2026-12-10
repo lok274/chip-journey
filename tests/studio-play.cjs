@@ -13,7 +13,7 @@ function boot(id) {
   window.HTMLElement.prototype.scrollIntoView = function () {};
   const scripts = id === 'chip'
     ? ['modules/industry-progress.js','lessons.js','industry.js','industry-ui.js','quiz-ui.js','modules/theme.js','studio-shell.js','modules/chip-micro-lab.js','app.js','industry-nav.js','learning-path.js','studio-play.js']
-    : ['modules/industry-progress.js',`${id}/data.js`,'quiz-ui.js','modules/theme.js','studio-shell.js','modules/sector-visuals.js','sector-app.js','industry-nav.js','learning-path.js','studio-play.js'];
+    : ['modules/industry-progress.js',`${id}/data.js`,'quiz-ui.js','modules/theme.js','studio-shell.js','modules/sector-visuals.js','sector-app.js','industry-nav.js','learning-path.js','modules/sector-interactions.js','studio-play.js'];
   for (const script of scripts) window.eval(fs.readFileSync(script, 'utf8'));
   return dom;
 }
@@ -21,9 +21,10 @@ function boot(id) {
 (async () => {
   for (const item of industries) {
     const html = fs.readFileSync(item.id === 'chip' ? 'chip.html' : `${item.id}/index.html`, 'utf8');
-    const version = item.id === 'chip' ? 'process-20261210' : 'review-20261209';
+    const version = item.id === 'chip' ? 'process-20261210' : 'scenarios-20261210';
     assert.ok(html.includes(`studio-play.css?v=${version}`), `${item.id}: visual stylesheet missing`);
     assert.ok(html.includes(`studio-play.js?v=${version}`), `${item.id}: visual module missing`);
+    if (item.id !== 'chip') assert.ok(html.includes('modules/sector-interactions.js?v=scenarios-20261210'), `${item.id}: scenario module missing`);
   }
   const chip = boot('chip');
   const { window } = chip;
@@ -110,7 +111,7 @@ function boot(id) {
     const dom = boot(id);
     const w = dom.window, d = w.document;
     const find = selector => d.querySelector(selector);
-    assert.match(find('#lab .lab-heading').textContent, /看起點／看結果/, `${id}: instructions match the controls`);
+    assert.match(find('#lab .lab-heading').textContent, /特色實驗/, `${id}: instructions match the controls`);
     assert.equal(d.querySelectorAll('.exploded-layer').length, 0, `${id}: unrelated steps are not object layers`);
     assert.equal(d.querySelectorAll('.sector-overview-option').length, 4, `${id}: four introductory steps`);
     assert.equal(find('#exploded-range'), null, `${id}: no object disassembly slider`);
@@ -136,6 +137,27 @@ function boot(id) {
     assert.match(find('.sector-view-label').textContent, /起點/, `${id}: starting label visible`);
     assert.match(find('#progress-text').textContent, /1 \/ /, `${id}: revisiting does not erase completion`);
     assert.equal(!!find('.order-challenge'), w.SECTOR_DATA.flowMode !== 'topics', `${id}: order only for sequences`);
+    const scene = w.SectorInteractions.scenes[id];
+    assert.ok(scene, `${id}: own scenario`);
+    find(`#step-nav [data-step="${scene.at}"]`).click();
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(find('#micro-lab').dataset.mode, scene.mode, `${id}: matching interaction`);
+    assert.match(find('#micro-lab .sector-sim-question').textContent, /./, `${id}: prompt`);
+    if (scene.mode === 'assembly') find('#micro-lab').querySelectorAll('[data-sim-part]').forEach(button => button.click());
+    else if (scene.mode === 'sequence') { find('[data-sim-move="1:1"]').click(); find('[data-sim-check]').click(); }
+    else if (scene.mode === 'tune') { const range = find('.sector-sim-range-label input'); range.value = '2'; range.dispatchEvent(new w.Event('input', {bubbles:true})); find('[data-sim-apply]').click(); }
+    else find('[data-sim-choice="1"]').click();
+    await Promise.resolve(); await Promise.resolve();
+    assert.match(find('#micro-lab .sector-sim-result').textContent, /。/, `${id}: explained result`);
+    assert.match(find('#progress-text').textContent, /2 \/ /, `${id}: scenario records completion`);
+    const outcome = find('#micro-lab .sector-sim-result').textContent;
+    find('#step-nav [data-step="0"]').click();
+    await Promise.resolve(); await Promise.resolve();
+    find(`#step-nav [data-step="${scene.at}"]`).click();
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(find('#micro-lab .sector-sim-result').textContent, outcome, `${id}: revisit keeps scenario result`);
+    find('[data-sim-reset]').click();
+    assert.match(find('#progress-text').textContent, /2 \/ /, `${id}: retry keeps saved progress`);
     dom.window.close();
   }
   console.log('通過：37 個一致視覺入口、晶片與跨行業直接操作、圖像概念、產業鏈、術語及挑戰。');

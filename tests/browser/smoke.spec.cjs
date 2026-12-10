@@ -38,6 +38,74 @@ test('鍵盤操作結果後仍留在按鈕上', async ({page}) => {
   await expect(page.locator('#progress-text')).toContainText('1 /');
 });
 
+test('36 個行業的特色情境可操作、可解釋且手機不裁切', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const {id} of industries.filter(item => item.id !== 'chip')) {
+    await test.step(id, async () => {
+      await page.goto(pageUrl(id));
+      const scene = await page.evaluate(() => window.SectorInteractions.scenes[window.SECTOR_DATA.id]);
+      await page.locator(`[data-step="${scene.at}"]`).click();
+      const lab = page.locator('#micro-lab');
+      await expect(lab).toHaveAttribute('data-mode', scene.mode);
+      if (scene.mode === 'assembly') {
+        for (const button of await lab.locator('[data-sim-part]').all()) await button.click();
+      } else if (scene.mode === 'sequence') {
+        await lab.locator('[data-sim-move="1:1"]').click();
+        await lab.locator('[data-sim-check]').click();
+      } else if (scene.mode === 'tune') {
+        await lab.locator('input[type=range]').focus();
+        await lab.locator('input[type=range]').press('End');
+        await lab.locator('[data-sim-apply]').click();
+      } else {
+        const choice = lab.locator('[data-sim-choice="1"]');
+        await choice.focus();
+        await choice.press('Enter');
+        await expect(choice).toBeFocused();
+      }
+      await expect(page.locator('#progress-text')).toContainText('1 /');
+      await expect(lab.locator('.sector-sim-result')).not.toContainText('選擇或調整後');
+      const layout = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        gap: document.querySelector('.visual-caption').getBoundingClientRect().top - document.querySelector('#micro-lab .micro-note').getBoundingClientRect().bottom,
+        animation: getComputedStyle(document.querySelector('.sector-sim-marker')).animationName
+      }));
+      expect(layout.overflow, `${id}: horizontal overflow`).toBe(false);
+      expect(layout.gap, `${id}: caption overlap`).toBeGreaterThanOrEqual(8);
+      expect(layout.animation, `${id}: reduced motion`).toBe('none');
+    });
+  }
+});
+
+test('特色實驗由操作觸發動畫，完成後保留解說', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto(pageUrl('solar'));
+  await page.locator('[data-step="4"]').click();
+  await page.locator('[data-sim-choice="0"]').click();
+  const stage = page.locator('.sector-sim-stage');
+  const marker = page.locator('.sector-sim-marker');
+  expect(await marker.evaluate(element => element.getAnimations().length)).toBeGreaterThan(0);
+  await expect(page.locator('#progress-text')).toContainText('1 / 6');
+  await page.waitForTimeout(1300);
+  await expect(page.locator('.sector-sim-result')).toContainText('逆變器');
+  await page.locator('[data-sim-reset]').click();
+  await expect(page.locator('#progress-text')).toContainText('1 / 6');
+  await page.locator('[data-sim-choice="1"]').click();
+  await expect(stage).toHaveAttribute('data-bypass', 'true');
+  await expect(stage.locator('[data-sim-node="1"]')).not.toHaveClass(/is-chosen/);
+});
+
+test('排序情境重排後保持鍵盤焦點', async ({page}) => {
+  await page.goto(pageUrl('biopharma'));
+  await page.locator('[data-step="2"]').click();
+  const down = page.locator('[data-sim-move="1:1"]');
+  await down.focus();
+  await down.press('Enter');
+  await expect(down).toBeFocused();
+  await down.press('Enter');
+  await expect(page.locator('[data-sim-move="1:-1"]')).toBeFocused();
+  await expect(page.locator('#progress-text')).toContainText('0 / 6');
+});
+
 test('跳到最後一題不能略過其餘題目完成測驗', async ({page}) => {
   await page.goto(pageUrl('renewable'));
   await page.locator('.quiz-progress-dot').last().click();

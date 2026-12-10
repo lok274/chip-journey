@@ -117,6 +117,7 @@
     const stage = $('.visual-stage');
     const micro = $('#micro-lab');
     if (!stage || !micro) return;
+    if (!chip) $('.lab-heading > div > p').textContent = '選擇步驟觀察圖像變化；特色實驗可調整條件，查看結果。';
     stage.insertBefore(micro, stage.querySelector('.visual-caption'));
     const copy = $('.process-copy');
     const heading = copy?.querySelector('h4');
@@ -177,9 +178,14 @@
       const view = sectorViews.get(index) || (done ? 'after' : 'before');
       const label = view === 'after' ? step.visual.after : step.visual.before;
       micro.hidden = false;
+      $('#process-visual').hidden = true;
+      if (window.SectorInteractions?.render(micro, sector.id, index, done, () => { if (action.dataset.studioDone !== 'true') action.click(); })) {
+        $('#visual-caption').textContent = '特色情境 · 教學示意';
+        return;
+      }
+      delete micro.dataset.simKey;
       micro.dataset.mode = 'explore';
       $('#visual-caption').textContent = view === 'after' ? '結果示意' : '起點示意';
-      $('#process-visual').hidden = true;
       if (micro.dataset.step === String(index)) return;
       micro.dataset.step = String(index);
       micro.innerHTML = `<strong>${esc(step.title)} · 觀察變化</strong><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before" aria-pressed="${view === 'before'}">看起點</button><button type="button" data-sector-view="after" aria-pressed="${view === 'after'}">看結果</button></div><div class="sector-view-art" role="img" aria-label="${esc(label)}示意圖">${window.SectorVisuals.picture(step, view === 'after')}</div><p class="sector-view-label" aria-live="polite"><b>${view === 'after' ? '結果' : '起點'}</b> ${esc(label)}</p><p class="micro-note">點選兩個狀態觀察差異；圖像是簡化示意，不代表實際尺寸或成效比例。</p>`;

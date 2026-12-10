@@ -10,11 +10,12 @@ const versions = {
   'quiz-ui.js': 'review-20261209',
   'studio-shell.js': 'play-20261207',
   'modules/sector-visuals.js': 'explore-20261208',
+  'modules/sector-interactions.js': 'scenarios-20261210',
   'sector-app.js': 'design-final-20261207',
   'app.js': 'play-20261207',
   'modules/chip-micro-lab.js': 'play-20261207',
-  'studio-play.css': 'review-20261209',
-  'studio-play.js': 'review-20261209'
+  'studio-play.css': 'scenarios-20261210',
+  'studio-play.js': 'scenarios-20261210'
 };
 const chipVersions = {
   'lessons.js': 'litho-20261210',
@@ -31,6 +32,7 @@ for (const file of files) {
   }
   const prefix = file === path.join(root, 'chip.html') ? '' : '../';
   if (!html.includes('studio-play.css')) html = html.replace('</head>', `<link rel="stylesheet" href="${prefix}studio-play.css?v=${file === path.join(root, 'chip.html') ? chipVersions['studio-play.css'] : versions['studio-play.css']}"><script defer src="${prefix}studio-play.js?v=${file === path.join(root, 'chip.html') ? chipVersions['studio-play.js'] : versions['studio-play.js']}"></script></head>`);
+  if (file !== path.join(root, 'chip.html') && !html.includes('sector-interactions.js')) html = html.replace(/<script defer src="\.\.\/studio-play\.js\?v=[^"]+"><\/script>/, `<script defer src="../modules/sector-interactions.js?v=${versions['modules/sector-interactions.js']}"></script>$&`);
   fs.writeFileSync(file, html);
 }
 const developmentFiles = [path.join(root, 'development.html'), ...fs.readdirSync(root, { withFileTypes: true })
