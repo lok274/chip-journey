@@ -46,3 +46,64 @@ test('跳到最後一題不能略過其餘題目完成測驗', async ({page}) =>
   await expect(page.locator('#quiz-score')).toBeEmpty();
   await expect(page.locator('.quiz-progress-top')).toContainText('第 1 / 6 題');
 });
+
+test('手機可用鍵盤完成光刻四階段，顯影後才記錄完成', async ({page}) => {
+  await page.goto(pageUrl('chip'));
+  await page.locator('[data-step="2"]').click();
+  const lab = page.locator('#micro-lab');
+  await expect(lab).toHaveAttribute('data-stage', 'uncoated');
+  await lab.locator('[data-micro-action="develop"]').click();
+  await expect(lab.locator('output')).toContainText('請先完成對準及曝光');
+  const slider = lab.locator('input[type=range]');
+  await slider.focus();
+  for (let i = 0; i < 6; i++) await slider.press('ArrowLeft');
+  await expect(slider).toHaveAttribute('aria-valuetext', '對位偏移 0 格');
+  await lab.locator('[data-micro-action="coat"]').click();
+  await lab.locator('[data-micro-action="expose"]').click();
+  await expect(lab).toHaveAttribute('data-stage', 'exposed');
+  await expect(page.locator('#progress-text')).toContainText('0 / 10');
+  const develop = lab.locator('[data-micro-action="develop"]');
+  await develop.click();
+  await expect(lab).toHaveAttribute('data-stage', 'developed');
+  await expect(page.locator('#progress-text')).toContainText('1 / 10');
+  await expect(develop).toBeFocused();
+  await expect(lab.locator('.litho-resist-pattern')).toHaveCSS('opacity', '1');
+  const noteGap = await page.evaluate(() => document.querySelector('.visual-caption').getBoundingClientRect().top - document.querySelector('.micro-note').getBoundingClientRect().bottom);
+  expect(noteGap).toBeGreaterThanOrEqual(8);
+  await page.locator('#studio-theme').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  expect(overflow).toBe(false);
+  await lab.locator('[data-micro-action="reset"]').click();
+  await expect(lab).toHaveAttribute('data-stage', 'uncoated');
+  await expect(page.locator('#progress-text')).toContainText('1 / 10');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await lab.locator('[data-micro-action="replay"]').click();
+  await expect(lab).toHaveAttribute('data-stage', 'developed');
+  await expect(page.locator('#progress-text')).toContainText('1 / 10');
+});
+
+test('減少動態效果時可立即完成示範，切換工序會停止播放', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(pageUrl('chip'));
+  await page.locator('[data-step="2"]').click();
+  await page.locator('#action-button').click();
+  await expect(page.locator('#micro-lab')).toHaveAttribute('data-stage', 'developed');
+  await expect(page.locator('#progress-text')).toContainText('1 / 10');
+  await expect(page.locator('.litho-resist-pattern')).toHaveCSS('opacity', '1');
+  expect(await page.locator('.litho-diagram').evaluate(el => el.getAnimations().length)).toBe(0);
+
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.reload();
+  await page.locator('[data-step="2"]').click();
+  await page.locator('#action-button').click();
+  await page.locator('[data-step="3"]').click();
+  await page.waitForTimeout(3800);
+  await expect(page.locator('[data-step="3"]')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('#progress-text')).toContainText('0 / 10');
+
+  await page.locator('[data-step="2"]').click();
+  await page.locator('#action-button').click();
+  await expect(page.locator('#micro-lab')).toHaveAttribute('data-stage', 'developed', {timeout:5000});
+  await expect(page.locator('#progress-text')).toContainText('1 / 10');
+});

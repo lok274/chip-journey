@@ -41,7 +41,7 @@ window.CHIP_LESSONS = [
   {
     id: 'lithography',
     title: '光刻：畫出圖案',
-    subtitle: '塗光阻、曝光、顯影',
+    subtitle: '塗光阻、對準、曝光、顯影',
     summary: '晶圓先塗上感光材料，再透過光和光罩轉移圖案，顯影後形成所需的遮罩。',
     action: '完成光刻',
     detail: [

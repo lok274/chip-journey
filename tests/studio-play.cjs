@@ -21,8 +21,9 @@ function boot(id) {
 (async () => {
   for (const item of industries) {
     const html = fs.readFileSync(item.id === 'chip' ? 'chip.html' : `${item.id}/index.html`, 'utf8');
-    assert.match(html, /studio-play\.css\?v=review-20261209/, `${item.id}: visual stylesheet missing`);
-    assert.match(html, /studio-play\.js\?v=review-20261209/, `${item.id}: visual module missing`);
+    const version = item.id === 'chip' ? 'litho-20261210' : 'review-20261209';
+    assert.ok(html.includes(`studio-play.css?v=${version}`), `${item.id}: visual stylesheet missing`);
+    assert.ok(html.includes(`studio-play.js?v=${version}`), `${item.id}: visual module missing`);
   }
   const chip = boot('chip');
   const { window } = chip;
@@ -65,13 +66,27 @@ function boot(id) {
   $('#action-button').click();
   await Promise.resolve(); await Promise.resolve();
   assert.equal($('#micro-lab').dataset.mode, 'alignment');
+  assert.equal($('#micro-lab').dataset.stage, 'uncoated');
+  $('#micro-lab [data-micro-action="develop"]').click();
+  assert.match($('#micro-lab output').textContent, /請先完成對準及曝光/);
   const align = $('#micro-lab input[type=range]');
   align.value = '0'; align.dispatchEvent(new window.Event('input', { bubbles:true }));
+  assert.equal(align.getAttribute('aria-valuetext'), '對位偏移 0 格');
   assert.match($('#progress-text').textContent, /2 \/ 10/, '對準前須先塗光阻及曝光');
   $('#micro-lab [data-micro-action="coat"]').click();
   $('#micro-lab [data-micro-action="expose"]').click();
+  assert.equal($('#micro-lab').dataset.stage, 'exposed');
+  assert.match($('#progress-text').textContent, /2 \/ 10/, '曝光後仍須顯影');
+  let lithographyCompletions = 0;
+  $('#micro-lab').addEventListener('chip-micro-complete', () => lithographyCompletions++);
+  $('#micro-lab [data-micro-action="develop"]').click();
   await Promise.resolve(); await Promise.resolve();
+  assert.equal($('#micro-lab').dataset.stage, 'developed');
   assert.match($('#progress-text').textContent, /3 \/ 10/);
+  $('#next-step').click();
+  $('#previous-step').click();
+  await Promise.resolve(); await Promise.resolve();
+  assert.equal(lithographyCompletions, 1, '重看已完成工序不應再次觸發完成事件');
   const modes = ['etch','implant','layers','scan','dice','package','yield'];
   for (let i = 3; i < 10; i++) {
     $('#action-button').click();

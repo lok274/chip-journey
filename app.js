@@ -161,7 +161,23 @@
     const button = event.target.closest('[data-step]');
     if (button) { current = Number(button.dataset.step); renderStep(); $('step-nav').querySelector(`[data-step="${current}"]`).focus(); }
   });
-  $('action-button').addEventListener('click', () => { completed.add(current); renderStep(); $('action-result').textContent = completionFeedback(current, lessons.length); });
+  function completeCurrentStep() {
+    if (completed.has(current)) return;
+    completed.add(current);
+    renderStep();
+    $('action-result').textContent = completionFeedback(current, lessons.length);
+  }
+  $('action-button').addEventListener('click', () => {
+    if (current === 2 && !completed.has(2)) {
+      $('action-button').textContent = '光刻示範播放中…';
+      window.ChipMicroLab.playLithography();
+      return;
+    }
+    completeCurrentStep();
+  });
+  $('micro-lab').addEventListener('chip-micro-complete', event => {
+    if (event.detail.mode === 'alignment' && current === 2) completeCurrentStep();
+  });
   $('quick-next')?.addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else location.hash = 'industry'; });
   $('previous-step').addEventListener('click', () => { if (current > 0) { current--; renderStep(); } });
   $('next-step').addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else { location.hash = 'industry'; } });

@@ -43,7 +43,11 @@ for (let i = 2; i < 10; i++) {
     const slider = find('#micro-lab input[type=range]');
     slider.value = '0';
     slider.dispatchEvent(new window.Event('input', { bubbles:true }));
-    assert.match(find('#micro-lab output').textContent, /偏移 0 格/);
+    assert.equal(slider.getAttribute('aria-valuetext'), '對位偏移 0 格');
+    click('#micro-lab [data-micro-action="coat"]');
+    click('#micro-lab [data-micro-action="expose"]');
+    assert.match(find('#progress-text').textContent, /2 \/ 10/);
+    click('#micro-lab [data-micro-action="develop"]');
   }
   if (i === 9) {
     const toggle = find('#micro-lab input[type=checkbox]');
@@ -53,7 +57,7 @@ for (let i = 2; i < 10; i++) {
     assert.match(find('#micro-lab').textContent, /假設/);
   }
   if (i === 8) assert.equal(find('#micro-lab').dataset.mode, 'package');
-  click('#action-button');
+  if (i !== 2) click('#action-button');
   assert.match(find(`[data-step="${i}"]`).getAttribute('aria-label'), /已完成/);
 }
 assert.match(find('#progress-text').textContent, /10 \/ 10/);

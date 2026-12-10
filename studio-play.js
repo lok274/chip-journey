@@ -190,12 +190,11 @@
       if (chip) {
         const value = Number(slider.value);
         const mode = micro.dataset.mode;
-        const complete = mode === 'alignment' ? value === 0 && micro.dataset.exposed === 'true' : mode === 'film' ? value >= 40 && value <= 70 : mode === 'layers' ? value >= 7 : value >= 90;
+        const complete = mode === 'alignment' ? false : mode === 'film' ? value >= 40 && value <= 70 : mode === 'layers' ? value >= 7 : value >= 90;
         if (complete && action.dataset.studioDone !== 'true') action.click();
       }
     });
     micro.addEventListener('click', event => {
-      if (chip && event.target.closest('[data-micro-action="expose"]') && micro.dataset.exposed === 'true' && action.dataset.studioDone !== 'true') action.click();
       if (chip) return;
       const button = event.target.closest('[data-sector-view]');
       if (!button) return;

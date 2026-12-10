@@ -5,6 +5,7 @@ const files = [path.join(root, 'chip.html'), ...fs.readdirSync(root, { withFileT
   .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, 'index.html')))
   .map(entry => path.join(root, entry.name, 'index.html'))];
 const versions = {
+  'lessons.js': 'industries-20261203',
   'studio-theme.css': 'design-final3-20261207',
   'quiz-ui.js': 'review-20261209',
   'studio-shell.js': 'play-20261207',
@@ -15,14 +16,21 @@ const versions = {
   'studio-play.css': 'review-20261209',
   'studio-play.js': 'review-20261209'
 };
+const chipVersions = {
+  'lessons.js': 'litho-20261210',
+  'app.js': 'litho-20261210',
+  'modules/chip-micro-lab.js': 'litho-20261210',
+  'studio-play.css': 'litho-20261210',
+  'studio-play.js': 'litho-20261210'
+};
 for (const file of files) {
   let html = fs.readFileSync(file, 'utf8');
   for (const [asset, version] of Object.entries(versions)) {
     const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    html = html.replace(new RegExp(`${escaped}\\?v=[^"']+`, 'g'), `${asset}?v=${version}`);
+    html = html.replace(new RegExp(`${escaped}\\?v=[^"']+`, 'g'), `${asset}?v=${file === path.join(root, 'chip.html') ? chipVersions[asset] || version : version}`);
   }
   const prefix = file === path.join(root, 'chip.html') ? '' : '../';
-  if (!html.includes('studio-play.css')) html = html.replace('</head>', `<link rel="stylesheet" href="${prefix}studio-play.css?v=review-20261209"><script defer src="${prefix}studio-play.js?v=review-20261209"></script></head>`);
+  if (!html.includes('studio-play.css')) html = html.replace('</head>', `<link rel="stylesheet" href="${prefix}studio-play.css?v=${file === path.join(root, 'chip.html') ? chipVersions['studio-play.css'] : versions['studio-play.css']}"><script defer src="${prefix}studio-play.js?v=${file === path.join(root, 'chip.html') ? chipVersions['studio-play.js'] : versions['studio-play.js']}"></script></head>`);
   fs.writeFileSync(file, html);
 }
 const developmentFiles = [path.join(root, 'development.html'), ...fs.readdirSync(root, { withFileTypes: true })
