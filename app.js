@@ -168,15 +168,15 @@
     $('action-result').textContent = completionFeedback(current, lessons.length);
   }
   $('action-button').addEventListener('click', () => {
-    if (current === 2 && !completed.has(2)) {
-      $('action-button').textContent = '光刻示範播放中…';
-      window.ChipMicroLab.playLithography();
+    if (!completed.has(current)) {
+      $('action-button').textContent = '示範播放中…';
+      window.ChipMicroLab.play();
       return;
     }
     completeCurrentStep();
   });
   $('micro-lab').addEventListener('chip-micro-complete', event => {
-    if (event.detail.mode === 'alignment' && current === 2) completeCurrentStep();
+    if (event.detail.index === current) completeCurrentStep();
   });
   $('quick-next')?.addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else location.hash = 'industry'; });
   $('previous-step').addEventListener('click', () => { if (current > 0) { current--; renderStep(); } });

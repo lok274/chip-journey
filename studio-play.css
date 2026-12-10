@@ -104,6 +104,10 @@ section[id] { scroll-margin-top: 84px; }
 .studio-visualized .micro-preview { min-height: 225px; padding: 12px; }
 .studio-visualized .micro-preview, .studio-visualized .sector-view-art { max-width: 100%; }
 .studio-visualized .micro-preview svg { max-width: 360px; }
+.micro-phases { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.micro-phase { padding: 4px 7px; border: 1px solid var(--studio-border); border-radius: 7px; background: var(--studio-surface); color: var(--studio-muted); font-size: 11px; font-weight: 700; }
+.micro-phase.is-done { border-color: var(--studio-blue-border); background: var(--studio-blue-soft); color: var(--studio-blue-text); }
+.micro-phase[aria-current=step] { border-color: var(--studio-blue); color: var(--studio-text); }
 .litho-diagram { display: block; width: 100%; height: auto; }
 .litho-mask { transform: translateX(var(--mask-shift, 18px)); }
 .litho-resist-full, .litho-resist-pattern, .litho-exposed, .litho-rays { opacity: 0; }
@@ -125,7 +129,8 @@ section[id] { scroll-margin-top: 84px; }
 .studio-visualized .micro-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .studio-visualized .micro-actions button { min-height: 44px; padding: 7px 10px; border: 1px solid var(--studio-blue-border); border-radius: 7px; background: var(--studio-surface); color: var(--studio-blue-text); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .studio-visualized .micro-wafer span:not(.is-good, .is-bad) { background: var(--stage-wafer); }
-.studio-visualized .micro-wafer.is-dicing { gap: 4px; overflow: hidden; padding: 8px; }
+.studio-visualized .micro-wafer.is-packaged { padding: 8px; border: 1px solid var(--stage-border); border-radius: 8px; background: var(--studio-soft); }
+.studio-visualized .micro-wafer.is-packaged span { border: 1px solid var(--stage-border); }
 .studio-visualized .micro-note { max-width: 60ch; font-size: 11px; }
 .studio-visualized .visual-caption { position: relative; left: 0; right: 0; width: 100%; z-index: 1; }
 .studio-visualized .process-content { display: block; }

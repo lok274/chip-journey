@@ -107,3 +107,39 @@ test('減少動態效果時可立即完成示範，切換工序會停止播放',
   await expect(page.locator('#micro-lab')).toHaveAttribute('data-stage', 'developed', {timeout:5000});
   await expect(page.locator('#progress-text')).toContainText('1 / 10');
 });
+
+test('十個晶片工序都有可播放的階段與可見結果', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(pageUrl('chip'));
+  for (let index = 0; index < 10; index++) {
+    await page.locator(`[data-step="${index}"]`).click();
+    const lab = page.locator('#micro-lab');
+    await expect(lab.locator('.micro-phase')).toHaveCount(index === 2 ? 4 : 3);
+    const before = await lab.locator('.micro-preview').innerHTML();
+    await page.locator('#action-button').click();
+    await expect(page.locator('#progress-text')).toContainText(`${index + 1} / 10`);
+    await expect(lab.locator('output')).toHaveAttribute('aria-live', 'polite');
+    await expect(lab.locator('.micro-phase.is-done')).toHaveCount(index === 2 ? 4 : 3);
+    if (index !== 2) expect(await lab.locator('.micro-preview').innerHTML(), `step ${index + 1} must change`).not.toBe(before);
+    const gap = await page.evaluate(() => document.querySelector('.visual-caption').getBoundingClientRect().top - document.querySelector('.micro-note').getBoundingClientRect().bottom);
+    expect(gap, `step ${index + 1} caption overlaps`).toBeGreaterThanOrEqual(8);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)).toBe(false);
+});
+
+test('滑桿可手動完成，播放中轉步會取消動畫', async ({page}) => {
+  await page.goto(pageUrl('chip'));
+  await page.locator('[data-step="3"]').click();
+  const slider = page.locator('#micro-lab input[type=range]');
+  await slider.focus();
+  await slider.press('End');
+  await expect(page.locator('#progress-text')).toContainText('1 / 10');
+  await expect(slider).toBeFocused();
+  await page.locator('[data-step="0"]').click();
+  await page.locator('#action-button').click();
+  await expect.poll(async () => Number(await page.locator('#micro-lab input[type=range]').inputValue())).toBeGreaterThan(0);
+  await page.locator('[data-step="1"]').click();
+  await page.waitForTimeout(3400);
+  await expect(page.locator('#progress-text')).toContainText('1 / 10');
+  await expect(page.locator('[data-step="0"]')).toHaveAttribute('aria-label', /未完成/);
+});

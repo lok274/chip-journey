@@ -184,16 +184,6 @@
       micro.dataset.step = String(index);
       micro.innerHTML = `<strong>${esc(step.title)} · 觀察變化</strong><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before" aria-pressed="${view === 'before'}">看起點</button><button type="button" data-sector-view="after" aria-pressed="${view === 'after'}">看結果</button></div><div class="sector-view-art" role="img" aria-label="${esc(label)}示意圖">${window.SectorVisuals.picture(step, view === 'after')}</div><p class="sector-view-label" aria-live="polite"><b>${view === 'after' ? '結果' : '起點'}</b> ${esc(label)}</p><p class="micro-note">點選兩個狀態觀察差異；圖像是簡化示意，不代表實際尺寸或成效比例。</p>`;
     }
-    micro.addEventListener('input', event => {
-      const slider = event.target;
-      if (!slider.matches('input[type=range]')) return;
-      if (chip) {
-        const value = Number(slider.value);
-        const mode = micro.dataset.mode;
-        const complete = mode === 'alignment' ? false : mode === 'film' ? value >= 40 && value <= 70 : mode === 'layers' ? value >= 7 : value >= 90;
-        if (complete && action.dataset.studioDone !== 'true') action.click();
-      }
-    });
     micro.addEventListener('click', event => {
       if (chip) return;
       const button = event.target.closest('[data-sector-view]');

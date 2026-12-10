@@ -5,7 +5,7 @@ const { JSDOM } = require('jsdom');
 const dom = new JSDOM(fs.readFileSync('chip.html', 'utf8'), { url: 'https://example.org/chip-journey/chip.html', runScripts: 'outside-only' });
 const { window } = dom;
 const { document } = window;
-window.matchMedia = query => ({ matches: query.includes('max-width'), addEventListener() {} });
+window.matchMedia = query => ({ matches: query.includes('max-width') || query.includes('prefers-reduced-motion'), addEventListener() {} });
 for (const file of ['lessons.js', 'industry.js', 'industry-ui.js', 'quiz-ui.js', 'modules/theme.js', 'studio-shell.js', 'modules/chip-micro-lab.js', 'app.js']) window.eval(fs.readFileSync(file, 'utf8'));
 const find = selector => document.querySelector(selector);
 const click = selector => { const item = find(selector); assert.ok(item, `Missing ${selector}`); item.click(); return item; };

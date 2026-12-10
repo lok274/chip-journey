@@ -18,10 +18,10 @@ const versions = {
 };
 const chipVersions = {
   'lessons.js': 'litho-20261210',
-  'app.js': 'litho-20261210',
-  'modules/chip-micro-lab.js': 'litho-20261210',
-  'studio-play.css': 'litho-20261210',
-  'studio-play.js': 'litho-20261210'
+  'app.js': 'process-20261210',
+  'modules/chip-micro-lab.js': 'process-20261210',
+  'studio-play.css': 'process-20261210',
+  'studio-play.js': 'process-20261210'
 };
 for (const file of files) {
   let html = fs.readFileSync(file, 'utf8');

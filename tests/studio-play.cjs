@@ -9,7 +9,7 @@ function boot(id) {
   const html = fs.readFileSync(path.join(base, id === 'chip' ? 'chip.html' : 'index.html'), 'utf8');
   const dom = new JSDOM(html, { url:`https://example.org/chip-journey/${id === 'chip' ? 'chip.html' : `${id}/`}`, runScripts:'outside-only' });
   const { window } = dom;
-  window.matchMedia = () => ({ matches:false, addEventListener() {} });
+  window.matchMedia = query => ({ matches:id === 'chip' && query.includes('prefers-reduced-motion'), addEventListener() {} });
   window.HTMLElement.prototype.scrollIntoView = function () {};
   const scripts = id === 'chip'
     ? ['modules/industry-progress.js','lessons.js','industry.js','industry-ui.js','quiz-ui.js','modules/theme.js','studio-shell.js','modules/chip-micro-lab.js','app.js','industry-nav.js','learning-path.js','studio-play.js']
@@ -21,7 +21,7 @@ function boot(id) {
 (async () => {
   for (const item of industries) {
     const html = fs.readFileSync(item.id === 'chip' ? 'chip.html' : `${item.id}/index.html`, 'utf8');
-    const version = item.id === 'chip' ? 'litho-20261210' : 'review-20261209';
+    const version = item.id === 'chip' ? 'process-20261210' : 'review-20261209';
     assert.ok(html.includes(`studio-play.css?v=${version}`), `${item.id}: visual stylesheet missing`);
     assert.ok(html.includes(`studio-play.js?v=${version}`), `${item.id}: visual module missing`);
   }
