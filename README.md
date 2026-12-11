@@ -4,6 +4,9 @@
 
 ## 程式結構
 
+- `modules/reading-map.js`、`reading-map.css`：目錄、入門、發展、深入及學科共用的圖解和章節切換。原有章節與引用仍以網址片段定位，同頁切換保留當次操作和答題。
+- `modules/chip-packaging-game.js`：晶片第 09 步的封裝試玩。開始後才載入 3D 模型，無法使用 WebGL 2 時使用相同的 2D 組裝題。Three.js 的版本與授權放在 `vendor/three-r183/`。
+
 - `data/industries.json`：已上線行業的導覽清單；同步與檢查工具共用這份清單。
 - `data/taxonomy.json`：目錄的教學大類與子類；一個行業可列於多個子類。
 - `modules/industry-progress.js`、`learning-path.js`：記錄並顯示三層學習路線的完成狀態。

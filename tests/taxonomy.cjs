@@ -11,18 +11,21 @@ const jumps = [...document.querySelectorAll('.catalog-major-nav a')];
 assert.equal(sections.length, 7);
 assert.equal(jumps.length, 7);
 assert.equal(document.querySelectorAll('.catalog-major .catalog-card').length, 19);
+assert.deepEqual([...document.querySelectorAll('#reading-map .catalog-map-links a')].map(link => link.hash), ['#ready-heading', '#sources-heading']);
 const found = new Set();
 groups.forEach((group, groupIndex) => {
   const section = sections[groupIndex];
-  const heading = section.querySelector('h3');
+  const heading = section.querySelector('h2');
+  assert.equal(section.hidden, false, '沒有 JavaScript 時仍應看到分類');
   assert.equal(heading.id, `major-${group.id}`);
   assert.equal(jumps[groupIndex].getAttribute('href'), `#${heading.id}`);
+  assert.equal(jumps[groupIndex].querySelector('strong').textContent, group.name);
   assert.equal(heading.textContent, group.name);
   const cards = [...section.querySelectorAll('.catalog-card')];
   assert.equal(cards.length, group.categories.length);
   group.categories.forEach((category, categoryIndex) => {
     const card = cards[categoryIndex];
-    assert.equal(card.querySelector('h4').textContent, category.name);
+    assert.equal(card.querySelector('h3').textContent, category.name);
     const links = [...card.querySelectorAll('.catalog-topics a')];
     assert.equal(links.length, category.industries.length);
     category.industries.forEach((id, i) => {

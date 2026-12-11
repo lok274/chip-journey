@@ -34,6 +34,7 @@ for (const industry of manifest) {
 
 const page = fs.readFileSync('subjects.html','utf8');
 const app = fs.readFileSync('subjects-app.js','utf8');
+const readingMap = fs.readFileSync('modules/reading-map.js','utf8');
 const learningPath = fs.readFileSync('learning-path.js','utf8');
 const parser = new JSDOM(page);
 const parsedPage = parser.window.document;
@@ -50,6 +51,7 @@ async function view(industry, level, failFetch = false) {
   const dom = new JSDOM(page,{url:`https://example.org/chip-journey/subjects.html?industry=${industry}&level=${level}`,runScripts:'outside-only'});
   dom.window.IndustrySubjects = subjects;
   dom.window.fetch = async () => failFetch ? {ok:false} : {ok:true,json:async () => manifest};
+  dom.window.eval(readingMap);
   dom.window.eval(app);
   await new Promise(resolve => setImmediate(resolve));
   return dom;
@@ -71,6 +73,7 @@ async function view(industry, level, failFetch = false) {
       const doc = dom.window.document;
       assert.match(doc.title,new RegExp(industry.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
       assert.equal(doc.querySelectorAll('.subject-card').length,3,`${industry.id}/${level}: 卡片未顯示`);
+      assert.deepEqual([...doc.querySelectorAll('#reading-map .reading-map-grid a')].map(link => link.hash), ['#subject-1','#subject-2','#subject-3']);
       assert.equal(doc.querySelector('.subject-levels [aria-current="page"]').textContent.length > 0,true);
       assert.ok(doc.querySelector('.subject-levels [aria-current="page"]').href.includes(`level=${level}`));
       const cards = [...doc.querySelectorAll('.subject-card')];

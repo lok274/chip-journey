@@ -1,11 +1,13 @@
-.subject-intro,.subject-card { border:1px solid var(--studio-border); border-radius:16px; padding:24px; background:var(--studio-surface); box-shadow:var(--studio-shadow); }
+.subject-intro { padding: 0 0 4px; }
+.subject-card { border:1px solid var(--studio-border); border-radius:16px; padding:24px; background:var(--studio-surface); box-shadow:var(--studio-shadow); }
 .subject-intro h1 { margin:8px 0; color:var(--studio-text); font-size:clamp(28px,4vw,42px); }
 .subject-intro p,.subject-card p { color:var(--studio-text); line-height:1.75; }
-.subject-intro .subject-note { color:var(--studio-muted); }
+.subject-intro p { margin: 0; }
+.subject-note { color:var(--studio-muted); }
 .subject-levels { display:flex; flex-wrap:wrap; gap:10px; margin:20px 0; }
-.subject-levels a { display:inline-block; padding:10px 16px; border:1px solid var(--studio-border); border-radius:10px; background:var(--studio-surface); color:var(--studio-text); text-decoration:none; font-weight:700; }
+.subject-levels a { display:inline-flex; align-items:center; min-height:44px; padding:10px 16px; border:1px solid var(--studio-border); border-radius:10px; background:var(--studio-surface); color:var(--studio-text); text-decoration:none; font-weight:700; }
 .subject-levels a[aria-current="page"] { border:2px solid var(--studio-blue); padding:9px 15px; background:var(--studio-blue-soft); }
-.subject-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.subject-map-references { display: inline-flex; align-items: center; min-height: 44px; margin: 7px 0 -6px; color: var(--studio-blue-text); text-underline-offset: 3px; font-weight: 700; }
 .subject-card { min-width:0; overflow-wrap:anywhere; }
 .subject-card h2 { margin:0; color:var(--studio-blue-text); font-size:15px; }
 .subject-card h3 { margin:8px 0 20px; color:var(--studio-text); font-size:24px; }
@@ -23,4 +25,4 @@
 .subject-references p,.subject-references li { line-height:1.6; }
 .subject-references a { color:var(--studio-blue-text); }
 .subject-levels a:focus-visible,.subject-exercise summary:focus-visible,.subject-return:focus-visible { outline:3px solid var(--studio-blue); outline-offset:3px; }
-@media(max-width:650px) { .subject-intro,.subject-card { padding:18px; } .subject-cards { grid-template-columns:1fr; } }
+@media(max-width:650px) { .subject-card { padding:18px; } }

@@ -17,7 +17,8 @@ for (const id of built) {
     assert.ok(fs.existsSync(path.resolve(dir,ref)), `${id}: missing ${ref}`);
   }
   window.matchMedia = () => ({matches:false,addEventListener(){}});
-  for (const file of [dataFile,'modules/theme.js','catalog-theme.js',`company-data/${id}.js`,'modules/development-render.js','development-app.js']) window.eval(fs.readFileSync(file,'utf8'));
+  for (const file of [dataFile,'modules/theme.js','catalog-theme.js',`company-data/${id}.js`,'modules/development-render.js','modules/reading-map.js','development-app.js']) window.eval(fs.readFileSync(file,'utf8'));
+  document.dispatchEvent(new window.Event('DOMContentLoaded'));
   const data = window.INDUSTRY_DEVELOPMENT;
   for (const question of data.quiz) {
     assert.ok(typeof question.question === 'string' && question.question.trim(), `${id}: empty development question`);
@@ -37,6 +38,14 @@ for (const id of built) {
   assert.equal(document.querySelectorAll('#dev-companies .company-card').length,3);
   assert.ok(document.querySelector('a[href="#dev-companies"]'));
   assert.ok(document.querySelector('a[href="deep.html?v=deep-20261203"]'), `${id}: missing deep learning link`);
+  assert.equal(find('#reading-map').hidden, false, `${id}: reading map should be the landing view`);
+  assert.equal(find('#dev-history').hidden, true, `${id}: chapters should only appear on demand`);
+  find('#reading-map a[href="#dev-history"]').click();
+  assert.equal(find('#dev-history').hidden, false);
+  assert.equal(find('#dev-companies').hidden, true);
+  find('#dev-milestone-detail a[href^="#dev-source-"]').click();
+  assert.equal(find('#dev-sources').hidden, false, `${id}: an inline citation should reveal its sources chapter`);
+  assert.equal(find('#dev-history').hidden, true);
   for (const c of companies.companies) {
     assert.ok(c.name && c.role && c.recent && c.sourceTitle && /^https:\/\//.test(c.sourceUrl),`${id}: incomplete company`);
     for (const key of ['date','accessed']) assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(c[key]) && !Number.isNaN(Date.parse(c[key])) && new Date(c[key]).toISOString().slice(0,10) === c[key],`${id}: invalid ${key}`);

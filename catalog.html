@@ -8,9 +8,12 @@
   <title>行業學習目錄｜Industry Studio</title>
   <link rel="stylesheet" href="styles.css?v=industries-20261203">
   <link rel="stylesheet" href="studio-theme.css?v=industries-20261203">
-  <link rel="stylesheet" href="catalog.css?v=taxonomy-20261203">
+  <link rel="stylesheet" href="catalog.css?v=reading-map-20261212">
   <script defer src="modules/theme.js?v=modular-20261203"></script><script defer src="catalog-theme.js?v=modular-20261203"></script>
   <script defer src="industry-nav.js?v=industries-20261203"></script>
+  <link rel="stylesheet" href="reading-map.css?v=reading-map-20261212">
+  <script defer src="modules/reading-map.js?v=reading-map-20261212"></script>
+  <script defer src="modules/catalog-reading-map.js?v=reading-map-20261212"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
@@ -35,60 +38,55 @@
       </header>
       <main id="main" class="catalog-main">
         <section class="catalog-hero" aria-labelledby="catalog-heading">
-          <div>
-            <p class="catalog-eyebrow">INDUSTRY STUDIO · 行業探索</p>
-            <h1 id="catalog-heading">不同行業，<br><em>從這裏開始探索。</em></h1>
-            <p class="catalog-intro">從晶片、軟件到醫療、能源和金融，認識不同產業的原理、分工與職業。選擇已有的教材，開始互動學習。</p>
-          </div>
-          <div class="catalog-hero-note">
-            <strong>一份可以擴充的學習地圖</strong>
-            <p>以下是方便學習的領域分組，並非唯一或完整的分類。行業之間可以重疊，相關技術亦常在不同領域共同使用。</p>
-          </div>
+          <h1 id="catalog-heading">行業學習目錄</h1>
+          <p class="catalog-intro">選擇一個行業大類，查看教材、互動實驗和職業。</p>
         </section>
 
         <!-- taxonomy:start -->
-        <section class="catalog-section" aria-labelledby="fields-heading">
-          <div class="catalog-section-head"><div><p class="catalog-eyebrow">EXPLORE THE LANDSCAPE</p><h2 id="fields-heading">按行業分類探索</h2></div><p>從大類選擇子類，再進入行業教材；部分行業會出現在多個子類。</p></div>
-          <nav class="catalog-major-nav" aria-label="行業大類"><a href="#major-digital">數碼與通訊</a><a href="#major-engineering">工程與製造</a><a href="#major-energy-environment">能源、環境與農業</a><a href="#major-transport-construction">交通、物流與建造</a><a href="#major-health-public">健康與公共服務</a><a href="#major-consumer-culture">消費與文化</a><a href="#major-finance-professional">金融與專業服務</a></nav>
-          <section class="catalog-major" aria-labelledby="major-digital"><h3 id="major-digital">數碼與通訊</h3><div class="catalog-grid">
-            <article class="catalog-card"><h4>軟件、AI 與數據</h4><p>程式、人工智能、數據及數碼服務。</p><div class="catalog-topics"><a href="software/">軟件與 AI</a><a href="cybersecurity/">網絡安全</a><a href="fintech/">金融科技</a></div></article>
-            <article class="catalog-card"><h4>通訊與網絡</h4><p>無線及有線通訊、網絡設備和連接服務。</p><div class="catalog-topics"><a href="networks/">通訊網絡</a></div></article>
-          </div></section>
-          <section class="catalog-major" aria-labelledby="major-engineering"><h3 id="major-engineering">工程與製造</h3><div class="catalog-grid">
-            <article class="catalog-card"><h4>半導體與電子</h4><p>晶片、電子元件及電子產品的設計和製造。</p><div class="catalog-topics"><a href="chip.html">半導體與晶片</a><a href="electronics/">電子產品</a></div></article>
-            <article class="catalog-card"><h4>機械與自動化</h4><p>機械人、工業設備、感應及生產系統。</p><div class="catalog-topics"><a href="robotics/">機械人與自動化</a></div></article>
-            <article class="catalog-card"><h4>航空航天</h4><p>飛機、航天器、衛星與相關工程。</p><div class="catalog-topics"><a href="aerospace/">航空與衛星</a></div></article>
-            <article class="catalog-card"><h4>材料與化工</h4><p>材料研發、化學製程及先進製造。</p><div class="catalog-topics"><a href="materials/">新材料</a><a href="chemicals/">化工與石化</a></div></article>
-            <article class="catalog-card"><h4>光學與精密儀器</h4><p>光學、感測、量度和精密檢測設備。</p><div class="catalog-topics"><a href="sensors/">感測與儀器</a></div></article>
-          </div></section>
-          <section class="catalog-major" aria-labelledby="major-energy-environment"><h3 id="major-energy-environment">能源、環境與農業</h3><div class="catalog-grid">
-            <article class="catalog-card"><h4>能源與電力</h4><p>可再生能源、電力轉換和供電系統。</p><div class="catalog-topics"><a href="renewable/">可再生能源</a><a href="solar/">太陽能光伏</a><a href="electricity/">電力供應</a></div></article>
-            <article class="catalog-card"><h4>環境與循環</h4><p>水務、水處理、污染控制及資源回收技術。</p><div class="catalog-topics"><a href="environment/">環境科技</a><a href="water/">水務服務</a><a href="waste/">廢物管理與回收</a></div></article>
-            <article class="catalog-card"><h4>農業與食品科技</h4><p>農業生產、食品加工及供應鏈技術。</p><div class="catalog-topics"><a href="agriculture-food/">農業與食品</a></div></article>
-          </div></section>
-          <section class="catalog-major" aria-labelledby="major-transport-construction"><h3 id="major-transport-construction">交通、物流與建造</h3><div class="catalog-grid">
-            <article class="catalog-card"><h4>交通與電池</h4><p>電動車、動力電池及交通運輸。</p><div class="catalog-topics"><a href="ev/">電動車與動力電池</a><a href="logistics/">運輸與物流</a></div></article>
-            <article class="catalog-card"><h4>建築、地產與物流</h4><p>建造及管理空間，以及運送貨物和管理供應鏈。</p><div class="catalog-topics"><a href="construction/">建築與建造</a><a href="property/">房地產業</a><a href="logistics/">運輸與物流</a></div></article>
-          </div></section>
-          <section class="catalog-major" aria-labelledby="major-health-public"><h3 id="major-health-public">健康與公共服務</h3><div class="catalog-grid">
-            <article class="catalog-card"><h4>生命與健康科技</h4><p>藥物、生物技術、醫療設備和相關研究。</p><div class="catalog-topics"><a href="biopharma/">生物製藥</a><a href="medical-devices/">醫療器材</a></div></article>
-            <article class="catalog-card"><h4>教育與醫療服務</h4><p>學習、培訓、照護和醫療服務。</p><div class="catalog-topics"><a href="education/">教育與培訓</a><a href="healthcare/">醫療服務</a><a href="sports/">體育與健身</a></div></article>
-          </div></section>
-          <section class="catalog-major" aria-labelledby="major-consumer-culture"><h3 id="major-consumer-culture">消費與文化</h3><div class="catalog-grid">
-            <article class="catalog-card"><h4>旅遊、餐飲與運動</h4><p>住宿、旅遊、餐飲和體育體驗。</p><div class="catalog-topics"><a href="tourism/">旅遊與酒店</a><a href="food-service/">餐飲</a><a href="sports/">體育與健身</a></div></article>
-            <article class="catalog-card"><h4>零售與時裝</h4><p>產品設計、生產、銷售及消費。</p><div class="catalog-topics"><a href="retail/">零售與電商</a><a href="fashion/">時裝與紡織</a></div></article>
-            <article class="catalog-card"><h4>媒體、娛樂與推廣</h4><p>內容創作、傳媒、廣告和市場推廣。</p><div class="catalog-topics"><a href="media/">媒體與娛樂</a><a href="advertising/">廣告與市場推廣</a></div></article>
-          </div></section>
-          <section class="catalog-major" aria-labelledby="major-finance-professional"><h3 id="major-finance-professional">金融與專業服務</h3><div class="catalog-grid">
-            <article class="catalog-card"><h4>金融與金融科技</h4><p>銀行、支付、保險、金融市場及相關科技。</p><div class="catalog-topics"><a href="finance/">金融業</a><a href="fintech/">金融科技</a><a href="insurance/">保險業</a></div></article>
-            <article class="catalog-card"><h4>法律與會計</h4><p>法律服務、財務報告及審計。</p><div class="catalog-topics"><a href="legal/">法律服務</a><a href="accounting/">會計與審計</a></div></article>
-          </div></section>
+        <nav class="catalog-reading-navigation" hidden></nav>
+        <section id="reading-map" class="reading-map catalog-map" aria-labelledby="fields-heading">
+          <div class="catalog-section-head"><h2 id="fields-heading">按行業分類探索</h2><p>部分行業會出現在多個分類。</p></div>
+          <nav class="catalog-major-nav" aria-label="行業大類"><ul class="reading-map-grid" role="list"><li><a class="reading-map-link catalog-map-node" href="#major-digital"><strong>數碼與通訊</strong><span>軟件、AI 與數據 · 通訊與網絡</span></a></li><li><a class="reading-map-link catalog-map-node" href="#major-engineering"><strong>工程與製造</strong><span>半導體與電子 · 機械與自動化</span></a></li><li><a class="reading-map-link catalog-map-node" href="#major-energy-environment"><strong>能源、環境與農業</strong><span>能源與電力 · 環境與循環</span></a></li><li><a class="reading-map-link catalog-map-node" href="#major-transport-construction"><strong>交通、物流與建造</strong><span>交通與電池 · 建築、地產與物流</span></a></li><li><a class="reading-map-link catalog-map-node" href="#major-health-public"><strong>健康與公共服務</strong><span>生命與健康科技 · 教育與醫療服務</span></a></li><li><a class="reading-map-link catalog-map-node" href="#major-consumer-culture"><strong>消費與文化</strong><span>旅遊、餐飲與運動 · 零售與時裝</span></a></li><li><a class="reading-map-link catalog-map-node" href="#major-finance-professional"><strong>金融與專業服務</strong><span>金融與金融科技 · 法律與會計</span></a></li></ul></nav>
+          <nav class="catalog-map-links" aria-label="其他目錄入口"><a href="#ready-heading">完整行業清單</a><a href="#sources-heading">分類參考</a></nav>
         </section>
+          <section class="catalog-major" aria-labelledby="major-digital"><h2 id="major-digital">數碼與通訊</h2><div class="catalog-grid">
+            <article class="catalog-card"><h3>軟件、AI 與數據</h3><p>程式、人工智能、數據及數碼服務。</p><div class="catalog-topics"><a href="software/">軟件與 AI</a><a href="cybersecurity/">網絡安全</a><a href="fintech/">金融科技</a></div></article>
+            <article class="catalog-card"><h3>通訊與網絡</h3><p>無線及有線通訊、網絡設備和連接服務。</p><div class="catalog-topics"><a href="networks/">通訊網絡</a></div></article>
+          </div></section>
+          <section class="catalog-major" aria-labelledby="major-engineering"><h2 id="major-engineering">工程與製造</h2><div class="catalog-grid">
+            <article class="catalog-card"><h3>半導體與電子</h3><p>晶片、電子元件及電子產品的設計和製造。</p><div class="catalog-topics"><a href="chip.html">半導體與晶片</a><a href="electronics/">電子產品</a></div></article>
+            <article class="catalog-card"><h3>機械與自動化</h3><p>機械人、工業設備、感應及生產系統。</p><div class="catalog-topics"><a href="robotics/">機械人與自動化</a></div></article>
+            <article class="catalog-card"><h3>航空航天</h3><p>飛機、航天器、衛星與相關工程。</p><div class="catalog-topics"><a href="aerospace/">航空與衛星</a></div></article>
+            <article class="catalog-card"><h3>材料與化工</h3><p>材料研發、化學製程及先進製造。</p><div class="catalog-topics"><a href="materials/">新材料</a><a href="chemicals/">化工與石化</a></div></article>
+            <article class="catalog-card"><h3>光學與精密儀器</h3><p>光學、感測、量度和精密檢測設備。</p><div class="catalog-topics"><a href="sensors/">感測與儀器</a></div></article>
+          </div></section>
+          <section class="catalog-major" aria-labelledby="major-energy-environment"><h2 id="major-energy-environment">能源、環境與農業</h2><div class="catalog-grid">
+            <article class="catalog-card"><h3>能源與電力</h3><p>可再生能源、電力轉換和供電系統。</p><div class="catalog-topics"><a href="renewable/">可再生能源</a><a href="solar/">太陽能光伏</a><a href="electricity/">電力供應</a></div></article>
+            <article class="catalog-card"><h3>環境與循環</h3><p>水務、水處理、污染控制及資源回收技術。</p><div class="catalog-topics"><a href="environment/">環境科技</a><a href="water/">水務服務</a><a href="waste/">廢物管理與回收</a></div></article>
+            <article class="catalog-card"><h3>農業與食品科技</h3><p>農業生產、食品加工及供應鏈技術。</p><div class="catalog-topics"><a href="agriculture-food/">農業與食品</a></div></article>
+          </div></section>
+          <section class="catalog-major" aria-labelledby="major-transport-construction"><h2 id="major-transport-construction">交通、物流與建造</h2><div class="catalog-grid">
+            <article class="catalog-card"><h3>交通與電池</h3><p>電動車、動力電池及交通運輸。</p><div class="catalog-topics"><a href="ev/">電動車與動力電池</a><a href="logistics/">運輸與物流</a></div></article>
+            <article class="catalog-card"><h3>建築、地產與物流</h3><p>建造及管理空間，以及運送貨物和管理供應鏈。</p><div class="catalog-topics"><a href="construction/">建築與建造</a><a href="property/">房地產業</a><a href="logistics/">運輸與物流</a></div></article>
+          </div></section>
+          <section class="catalog-major" aria-labelledby="major-health-public"><h2 id="major-health-public">健康與公共服務</h2><div class="catalog-grid">
+            <article class="catalog-card"><h3>生命與健康科技</h3><p>藥物、生物技術、醫療設備和相關研究。</p><div class="catalog-topics"><a href="biopharma/">生物製藥</a><a href="medical-devices/">醫療器材</a></div></article>
+            <article class="catalog-card"><h3>教育與醫療服務</h3><p>學習、培訓、照護和醫療服務。</p><div class="catalog-topics"><a href="education/">教育與培訓</a><a href="healthcare/">醫療服務</a><a href="sports/">體育與健身</a></div></article>
+          </div></section>
+          <section class="catalog-major" aria-labelledby="major-consumer-culture"><h2 id="major-consumer-culture">消費與文化</h2><div class="catalog-grid">
+            <article class="catalog-card"><h3>旅遊、餐飲與運動</h3><p>住宿、旅遊、餐飲和體育體驗。</p><div class="catalog-topics"><a href="tourism/">旅遊與酒店</a><a href="food-service/">餐飲</a><a href="sports/">體育與健身</a></div></article>
+            <article class="catalog-card"><h3>零售與時裝</h3><p>產品設計、生產、銷售及消費。</p><div class="catalog-topics"><a href="retail/">零售與電商</a><a href="fashion/">時裝與紡織</a></div></article>
+            <article class="catalog-card"><h3>媒體、娛樂與推廣</h3><p>內容創作、傳媒、廣告和市場推廣。</p><div class="catalog-topics"><a href="media/">媒體與娛樂</a><a href="advertising/">廣告與市場推廣</a></div></article>
+          </div></section>
+          <section class="catalog-major" aria-labelledby="major-finance-professional"><h2 id="major-finance-professional">金融與專業服務</h2><div class="catalog-grid">
+            <article class="catalog-card"><h3>金融與金融科技</h3><p>銀行、支付、保險、金融市場及相關科技。</p><div class="catalog-topics"><a href="finance/">金融業</a><a href="fintech/">金融科技</a><a href="insurance/">保險業</a></div></article>
+            <article class="catalog-card"><h3>法律與會計</h3><p>法律服務、財務報告及審計。</p><div class="catalog-topics"><a href="legal/">法律服務</a><a href="accounting/">會計與審計</a></div></article>
+          </div></section>
         <!-- taxonomy:end -->
 
         <section class="catalog-section" aria-labelledby="ready-heading">
           <div class="catalog-section-head">
-            <div><p class="catalog-eyebrow">READY TO EXPLORE</p><h2 id="ready-heading">已上線教材</h2></div>
+            <h2 id="ready-heading">完整行業清單</h2>
             <p>點選教材，進入互動實驗室。</p>
           </div>
           <div class="catalog-ready-grid">

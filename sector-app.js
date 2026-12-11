@@ -126,6 +126,7 @@
     $('step-title').focus({ preventScroll: true });
   });
   document.addEventListener('keydown', event => {
+    if ($('lab').hidden) return;
     if (event.target?.matches?.('input, textarea, select, [contenteditable="true"]') || event.target?.closest?.('button, a, [role="tab"]') || document.activeElement?.matches?.('button, a, [role="tab"]')) return;
     if (event.key === 'ArrowLeft' && current > 0) { current--; renderStep(); }
     if (event.key === 'ArrowRight' && current < data.steps.length - 1) { current++; renderStep(); }

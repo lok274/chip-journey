@@ -31,15 +31,21 @@ for (const industry of manifest) {
 }
 
 const sections = taxonomy.map(group => {
-  const cards = group.categories.map(category => `<article class="catalog-card"><h4>${escape(category.name)}</h4><p>${escape(category.description)}</p><div class="catalog-topics">${category.industries.map(id => { const item = byId.get(id); return `<a href="${escape(item.entry || item.path)}">${escape(item.name)}</a>`; }).join('')}</div></article>`).join('\n            ');
-  return `          <section class="catalog-major" aria-labelledby="major-${escape(group.id)}"><h3 id="major-${escape(group.id)}">${escape(group.name)}</h3><div class="catalog-grid">\n            ${cards}\n          </div></section>`;
+  const cards = group.categories.map(category => `<article class="catalog-card"><h3>${escape(category.name)}</h3><p>${escape(category.description)}</p><div class="catalog-topics">${category.industries.map(id => { const item = byId.get(id); return `<a href="${escape(item.entry || item.path)}">${escape(item.name)}</a>`; }).join('')}</div></article>`).join('\n            ');
+  return `          <section class="catalog-major" aria-labelledby="major-${escape(group.id)}"><h2 id="major-${escape(group.id)}">${escape(group.name)}</h2><div class="catalog-grid">\n            ${cards}\n          </div></section>`;
 }).join('\n');
+const nodes = taxonomy.map(group => {
+  const samples = group.categories.slice(0, 2).map(category => escape(category.name)).join(' · ');
+  return `<li><a class="reading-map-link catalog-map-node" href="#major-${escape(group.id)}"><strong>${escape(group.name)}</strong><span>${samples}</span></a></li>`;
+}).join('');
 const content = `<!-- taxonomy:start -->
-        <section class="catalog-section" aria-labelledby="fields-heading">
-          <div class="catalog-section-head"><div><p class="catalog-eyebrow">EXPLORE THE LANDSCAPE</p><h2 id="fields-heading">按行業分類探索</h2></div><p>從大類選擇子類，再進入行業教材；部分行業會出現在多個子類。</p></div>
-          <nav class="catalog-major-nav" aria-label="行業大類">${taxonomy.map(group => `<a href="#major-${escape(group.id)}">${escape(group.name)}</a>`).join('')}</nav>
-${sections}
+        <nav class="catalog-reading-navigation" hidden></nav>
+        <section id="reading-map" class="reading-map catalog-map" aria-labelledby="fields-heading">
+          <div class="catalog-section-head"><h2 id="fields-heading">按行業分類探索</h2><p>部分行業會出現在多個分類。</p></div>
+          <nav class="catalog-major-nav" aria-label="行業大類"><ul class="reading-map-grid" role="list">${nodes}</ul></nav>
+          <nav class="catalog-map-links" aria-label="其他目錄入口"><a href="#ready-heading">完整行業清單</a><a href="#sources-heading">分類參考</a></nav>
         </section>
+${sections}
         <!-- taxonomy:end -->`;
 const file = path.join(root, 'catalog.html');
 const html = fs.readFileSync(file, 'utf8');

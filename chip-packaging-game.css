@@ -1,0 +1,103 @@
+.packaging-game {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  background: var(--studio-surface);
+  color: var(--studio-text);
+  scroll-margin-top: 96px;
+}
+.packaging-game [hidden],
+.packaging-game[hidden] {
+  display: none !important;
+}
+.packaging-game h4 {
+  margin: 0 0 6px;
+  color: var(--studio-text);
+  font-size: 1rem;
+}
+.packaging-game p {
+  margin: 0 0 10px;
+  color: var(--studio-muted);
+  line-height: 1.55;
+}
+.packaging-game-panel {
+  display: grid;
+  gap: 9px;
+}
+.packaging-stage {
+  width: 100%;
+  height: clamp(210px, 38vw, 320px);
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--stage-border, var(--studio-border));
+  border-radius: 8px;
+  background: var(--stage-bg, var(--studio-bg));
+}
+.packaging-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.packaging-canvas:active { cursor: grabbing; }
+.packaging-2d {
+  width: min(72%, 270px);
+  display: grid;
+  align-self: center;
+  justify-self: center;
+  gap: 8px;
+}
+.packaging-2d span {
+  padding: 6px;
+  border: 1px dashed var(--studio-border-strong);
+  border-radius: 5px;
+  color: var(--studio-muted);
+  font-size: .78rem;
+  font-weight: 700;
+  text-align: center;
+}
+.packaging-2d span.is-placed,
+.packaging-2d span:last-child {
+  border: 1px solid var(--studio-blue);
+  background: var(--studio-blue-soft);
+  color: var(--studio-blue-text);
+}
+.packaging-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.packaging-game button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--studio-blue-border);
+  border-radius: 7px;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.packaging-game button.packaging-primary,
+.packaging-game button.is-placed {
+  border-color: var(--studio-blue);
+  background: var(--studio-blue-soft);
+}
+.packaging-game button:focus-visible {
+  outline: 3px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+.packaging-game p.packaging-mode {
+  margin: 0;
+  font-size: .78rem;
+}
+.packaging-game p.packaging-status {
+  margin: 0;
+  color: var(--studio-text);
+  font-weight: 700;
+}

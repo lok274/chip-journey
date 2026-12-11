@@ -45,10 +45,20 @@ for (const item of manifest) {
   }
   assert.ok(read(path.join(directory, item.id === 'chip' ? 'chip.html' : 'index.html')).includes('href="deep.html?v=deep-20261203"'), `${item.id}: no entry link`);
   window.matchMedia = () => ({matches:false,addEventListener(){}});
-  for (const file of [source, 'modules/theme.js', 'catalog-theme.js', 'deep-app.js']) window.eval(read(file));
+  for (const file of [source, 'modules/theme.js', 'catalog-theme.js', 'modules/reading-map.js', 'deep-app.js']) window.eval(read(file));
+  document.dispatchEvent(new window.Event('DOMContentLoaded'));
   assert.equal(document.querySelectorAll('.deep-section').length, 4);
   assert.equal(document.querySelectorAll('.deep-nodes li').length, data.diagram.nodes.length);
   assert.equal(document.querySelectorAll('.dev-source-list li').length, data.sources.length);
+  assert.ok(document.querySelector('#reading-map #deep-diagram'), `${item.id}: overview contains the industry diagram`);
+  assert.equal(document.querySelector('#deep-section-1').hidden, true, `${item.id}: prose chapter hidden on arrival`);
+  document.querySelector('#reading-map a[href="#deep-section-1"]').click();
+  assert.equal(document.querySelector('#reading-map').hidden, true);
+  assert.equal(document.querySelector('#deep-section-1').hidden, false);
+  assert.equal(document.querySelector('#deep-section-2').hidden, true);
+  document.querySelector('#deep-section-1 .deep-refs a').click();
+  assert.equal(document.querySelector('#deep-sources').hidden, false, `${item.id}: reference opens the correct panel`);
+  assert.equal(document.querySelector('#deep-section-1').hidden, true);
   for (const ref of document.querySelectorAll('.deep-refs a, #deep-case .dev-source-ref')) assert.ok(document.querySelector(ref.getAttribute('href')), `${item.id}: broken citation`);
   document.querySelector('[data-deep-choice="0"]').click();
   assert.equal(document.querySelector('#deep-impact').textContent, data.scenario.options[0].impact);

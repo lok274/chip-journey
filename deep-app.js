@@ -21,17 +21,17 @@
 
   root.innerHTML = `
     <section class="dev-hero deep-hero">
-      <div><span class="dev-kicker">DEEP DIVE · 深入學習</span><h1>${esc(data.title)}<br>深入了解</h1>
+      <div><span class="dev-kicker">深入學習</span><h1>${esc(data.title)}</h1>
         <p>${esc(data.intro)}</p>
         <nav class="dev-nav" aria-label="深入教材章節">${data.sections.map((section, i) => `<a href="#deep-section-${i + 1}">${esc(section.title)}</a>`).join('')}<a href="#deep-case">案例</a><a href="#deep-scenario">情境</a><a href="#deep-quiz">練習</a><a href="#deep-sources">來源</a></nav>
-      </div><aside class="dev-note"><strong>怎樣使用這份教材？</strong><p>先閱讀四個主題，查看真實案例，再試試模擬情境和五道練習。答案只留在本頁，重新整理後會清除。</p></aside>
+      </div>
     </section>
-    ${sections}
-    <section class="dev-section" id="deep-diagram"><span class="dev-kicker">THE BIG PICTURE / 圖解</span><h2>${esc(diagram.title)}</h2>
+    <section class="dev-section" id="deep-diagram"><h2>${esc(diagram.title)}</h2>
       <figure class="dev-panel deep-diagram"><span class="deep-diagram-label">${diagramLabel}</span>
         <${diagramTag} class="deep-nodes deep-nodes-${esc(diagram.kind)}" role="list">${diagram.nodes.map(node => `<li>${esc(node)}</li>`).join('')}</${diagramTag}>
         <figcaption>${esc(diagram.caption)}</figcaption></figure>
     </section>
+    ${sections}
     <section class="dev-section" id="deep-case"><span class="dev-kicker">REAL CASE / 真實案例</span><h2>${esc(caseStudy.title)}</h2><div class="dev-panel"><p class="deep-case-date">${esc(caseStudy.date)}</p><p>${esc(caseStudy.description)}</p><p>${refs([caseStudy.sourceIndex])}</p></div></section>
     <section class="dev-section" id="deep-scenario"><span class="dev-kicker">TRY A CHOICE / 模擬情境</span><h2>${esc(data.scenario.title)}</h2><div class="dev-panel"><p>以下是為學習設計的模擬情境；選擇不同做法，看看可能的取捨。</p><p>${esc(data.scenario.prompt)}</p><div class="dev-choices" role="group" aria-label="${esc(data.scenario.title)}">${data.scenario.options.map((option, i) => `<button type="button" class="dev-choice" data-deep-choice="${i}" aria-pressed="false">${esc(option.label)}</button>`).join('')}</div><p class="dev-impact" id="deep-impact" role="status"></p></div></section>
     <section class="dev-section" id="deep-quiz"><span class="dev-kicker">KNOWLEDGE CHECK / 情境練習</span><h2>用所學想一想</h2><p class="dev-intro">選擇答案後會看到解釋，完成所有題目後可查看成績。</p><div class="dev-panel"><form id="deep-quiz-form">${data.quiz.map((q, i) => `<fieldset class="dev-question"><legend>${i + 1}. ${esc(q.question)}</legend>${q.options.map((option, j) => `<div class="deep-option"><input type="radio" id="deep-q${i}-${j}" name="deep-q${i}" value="${j}" aria-describedby="deep-feedback-${i}"><label for="deep-q${i}-${j}">${esc(option)}</label></div>`).join('')}<p class="dev-feedback" id="deep-feedback-${i}" role="status"></p></fieldset>`).join('')}<button type="submit" class="dev-choice">查看成績</button><p class="dev-score" id="deep-score" role="status"></p></form></div></section>
@@ -65,4 +65,33 @@
     score.textContent = `你答對了 ${answers.filter((answer, i) => Number(answer.value) === data.quiz[i].answer).length} / ${data.quiz.length} 題。`;
     window.IndustryProgress?.markComplete(data.id, 'advanced');
   });
+
+  function mountMap() {
+    const map = window.ReadingMap;
+    if (!map) return;
+
+    const topics = data.sections.map((section, i) => ({id:`deep-section-${i + 1}`, label:section.title}));
+    const groups = [
+      ...topics.map(topic => ({label:topic.label, links:[topic]})),
+      {label:'應用與練習', links:[
+        {id:'deep-case', label:'真實案例'},
+        {id:'deep-scenario', label:'模擬情境'},
+        {id:'deep-quiz', label:'練習'}
+      ]},
+      {label:'資料來源', links:[{id:'deep-sources', label:'資料來源'}]}
+    ];
+    const overview = map.create({title:'選擇深入主題', groups});
+    const navigation = document.createElement('nav');
+    const hero = root.querySelector('.deep-hero');
+    hero.classList.add('dev-hero-compact');
+    hero.querySelector('.dev-nav').hidden = true;
+    overview.prepend(document.getElementById('deep-diagram'));
+    hero.after(navigation, overview);
+    const learningPath = document.getElementById('learning-path');
+    if (learningPath) root.after(learningPath);
+    const views = groups.flatMap(group => group.links.map(link => ({...link, element:document.getElementById(link.id)})));
+    map.mount({navigation, overview, views});
+  }
+  if (document.readyState === 'complete') mountMap();
+  else document.addEventListener('DOMContentLoaded', mountMap, {once:true});
 })();

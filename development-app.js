@@ -36,4 +36,40 @@
     if (answers.every(Boolean)) window.IndustryProgress?.markComplete(data.id, 'intermediate');
   });
   showMilestone(0);
+
+  function mountMap() {
+    const map = window.ReadingMap;
+    if (!map) return;
+
+    const groups = [
+      ['發展與地區', [['dev-history', '行業歷程'], ['dev-world', '世界與香港']]],
+      ['產業分工', [['dev-ecosystem', '參與者與分工'], ['perspective-map', '運作地圖'], ['dev-companies', '代表公司']]],
+      ['價值與取捨', [['perspective-business', '商業模式'], ['perspective-scenario', '決策情境']]],
+      ['觀察角度', [['industry-angles', '七個觀察角度'], ['advanced-angles', '進階觀察'], ['human-perspective', '人的角度']]],
+      ['未來與職業', [['dev-future', '挑戰與選擇'], ['dev-careers', '職業與學習']]],
+      ['情境練習', [['dev-quiz', '情境練習']]],
+      ['資料來源', [['dev-sources', '資料來源']]]
+    ].map(([label, chapters]) => ({
+      label,
+      links: chapters.map(([id, label]) => ({id, label, element:document.getElementById(id)})).filter(view => view.element)
+    })).filter(group => group.links.length);
+    const overview = map.create({title:'行業發展圖解', groups});
+    const navigation = document.createElement('nav');
+    const hero = root.querySelector('.dev-hero');
+    const oldNav = hero.querySelector('.dev-nav');
+    const deepLink = oldNav.querySelector('a[href^="deep.html"]');
+    if (deepLink) {
+      deepLink.classList.add('dev-return');
+      oldNav.after(deepLink);
+    }
+    oldNav.hidden = true;
+    hero.classList.add('dev-hero-compact');
+    hero.after(navigation, overview);
+    const learningPath = document.getElementById('learning-path');
+    if (learningPath) root.after(learningPath);
+    map.mount({navigation, overview, views:groups.flatMap(group => group.links)});
+  }
+  // The optional chapters and shared map load in later deferred scripts.
+  if (document.readyState === 'complete') mountMap();
+  else document.addEventListener('DOMContentLoaded', mountMap, {once:true});
 })();

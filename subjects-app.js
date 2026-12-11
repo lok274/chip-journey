@@ -35,10 +35,8 @@
       document.title = `${industry.name}的學科知識｜Industry Studio`;
       content.replaceChildren();
       const intro = element('section', null, 'subject-intro');
-      intro.append(element('span', 'SUBJECT CONNECTIONS / 學科連結', 'dev-kicker'));
       intro.append(element('h1', `${industry.name}：學科知識`));
-      intro.append(element('p', '從中學基礎出發，逐步學習大學概念及專業實務，看看知識在行業中如何運用。'));
-      intro.append(element('p', '例子和練習是教學假設，並非實際數據。五個層級可自由選擇，並非完整課綱或專業資格訓練；實際執業要求因職業及地區而異。查看答案不計入原有行業測驗進度。', 'subject-note'));
+      intro.append(element('p', '選擇程度和學科，查看知識點、例題及練習。'));
       content.append(intro);
       const navigation = element('nav', null, 'subject-levels');
       navigation.setAttribute('aria-label', '選擇學科學習程度');
@@ -49,9 +47,21 @@
         navigation.append(option);
       }
       content.append(navigation);
-      const cards = element('div', null, 'subject-cards');
-      for (const item of lessons) {
+      const references = document.querySelector('.subject-references');
+      const overview = window.ReadingMap?.create({
+        title: `${selected.label}的學科`,
+        groups: lessons.map((item, index) => ({links:[{
+          id: `subject-${index + 1}`, label:item.subject, description:item.lesson.topic
+        }]}))
+      });
+      if (overview) {
+        if (references) overview.append(link('繼續學習與參考資料', '#subject-references-heading', 'subject-map-references'));
+        content.append(overview);
+      }
+      const views = [];
+      for (const [index, item] of lessons.entries()) {
         const card = element('article', null, 'subject-card');
+        card.id = `subject-${index + 1}`;
         card.append(element('h2', item.subject));
         card.append(element('h3', item.lesson.topic));
         const points = element('ul', null, 'subject-points');
@@ -73,13 +83,19 @@
         details.append(element('p', item.lesson.answer));
         exercise.append(details);
         card.append(exercise);
-        cards.append(card);
+        views.push({id:card.id, label:item.subject, element:card});
+        content.append(card);
       }
-      content.append(cards);
+      if (references) {
+        references.querySelector('h2').after(element('p', '學科例題和練習使用教學假設。五個程度可自由選擇。實際執業要求因職業及地區而異，查看答案也不計入行業測驗進度。', 'subject-note'));
+        views.push({id:'subject-references-heading', label:'繼續學習', element:references});
+        content.append(references);
+      }
       content.append(link('← 返回此行業教材', selected.id === 'basic' ? (industry.entry || industry.path) : industry.path + selected.suffix, 'subject-return'));
       const cases = element('p');
       cases.append(link('查看此行業七個觀察角度的真實案例 →', industry.path + 'development.html#industry-angles', 'subject-return'));
       content.append(cases);
+      if (overview) window.ReadingMap.mount({overview, views});
     } catch (error) {
       content.replaceChildren(element('h1', '未能載入學科教材'), element('p', '請從行業教材重新進入，或稍後再試。'), link('返回行業目錄', 'catalog.html', 'subject-return'));
     }

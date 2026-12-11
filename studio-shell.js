@@ -67,12 +67,14 @@
   searchButton.addEventListener('click', () => {
     const input = document.getElementById('glossary-search');
     if (!input) return;
+    if (window.ReadingMap?.open(input.id)) return;
     input.scrollIntoView?.({ block: 'center' });
     input.focus({ preventScroll: true });
   });
   if ('IntersectionObserver' in window && tocLinks.length) {
     const sections = tocLinks.map(link => document.getElementById(link.getAttribute('href').slice(1))).filter(Boolean);
     const observer = new IntersectionObserver(entries => {
+      if (document.documentElement.dataset.readingView) return;
       const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (!visible) return;
       tocLinks.forEach(link => link.removeAttribute('aria-current'));

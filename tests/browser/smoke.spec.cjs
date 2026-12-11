@@ -3,12 +3,18 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const industries = require('../../data/industries.json');
 
-const pageUrl = id => pathToFileURL(path.resolve(__dirname, '../..', id === 'chip' ? 'chip.html' : `${id}/index.html`)).href;
+const pageUrl = (id, chapter = 'lab') => {
+  const url = pathToFileURL(path.resolve(__dirname, '../..', id === 'chip' ? 'chip.html' : `${id}/index.html`));
+  url.hash = chapter;
+  return url.href;
+};
 
 test('37 個入門頁在手機寬度不裁切操作', async ({page}) => {
   for (const {id} of industries) {
     await test.step(id, async () => {
-      await page.goto(pageUrl(id));
+      await page.goto(pageUrl(id, ''));
+      await expect(page.locator('#reading-map')).toBeVisible();
+      await expect(page.locator('#lab')).toBeHidden();
       const buttons = page.locator(id === 'chip' ? '.exploded-layer' : '.sector-overview-option');
       await expect(buttons).toHaveCount(4);
       if (id === 'chip') await page.waitForTimeout(300);
@@ -107,7 +113,7 @@ test('排序情境重排後保持鍵盤焦點', async ({page}) => {
 });
 
 test('跳到最後一題不能略過其餘題目完成測驗', async ({page}) => {
-  await page.goto(pageUrl('renewable'));
+  await page.goto(pageUrl('renewable', 'quiz'));
   await page.locator('.quiz-progress-dot').last().click();
   await page.locator('input[name="final-quiz-answer"]').first().check();
   await page.locator('[data-quiz-action="next"]').click();
