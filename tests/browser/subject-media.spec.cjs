@@ -5,7 +5,7 @@ test('五個程度的課節都有可讀圖解，手機切換學科沒有水平�
     await page.goto(new URL(`subjects.html?industry=solar&level=${level}#subject-1`, siteUrl).href);
     await expect(page.locator('#subject-1')).toBeVisible();
     if (level === 'basic') await expect(page.locator('#subject-1 .subject-experiment-stage')).toBeVisible();
-    else await expect(page.locator('#subject-1 .subject-concept-diagram[role="img"]')).toHaveAttribute('aria-label', /：.+。.+/);
+    else await expect(page.locator('#subject-1 .subject-exploration .subject-concept-diagram[role="group"]')).toHaveAttribute('aria-label', /.+互動圖解/);
     await expect(page.locator('#subject-1 .subject-concept-caption')).toContainText('讀圖重點');
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(390);
     await page.locator('.reading-map-toolbar select').selectOption('subject-2');

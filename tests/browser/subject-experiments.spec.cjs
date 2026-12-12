@@ -23,7 +23,7 @@ test('預測、切換條件、解釋和印章可重玩與清除', async ({page, 
   await stage.locator(`.subject-experiment-reason input[value="${correct}"]`).check();
   await stage.getByRole('button', {name:'解釋原因，領取印章'}).click();
   await expect(stage.locator('.subject-experiment-completion')).toBeVisible();
-  await expect(page.locator('.subject-stamp-summary')).toContainText('1 / 37');
+  await expect(page.locator('.subject-stamp-summary')).toContainText('1 / 555');
   await stage.getByRole('button', {name:'重新探索'}).click();
   await expect(stage.locator('.subject-experiment-prediction')).toBeVisible();
   await expect(stage.locator('.subject-experiment-completion')).toBeVisible();
@@ -33,10 +33,10 @@ test('預測、切換條件、解釋和印章可重玩與清除', async ({page, 
   await stage.locator('.subject-experiment-action').last().click();
   await expect(stage.locator('.subject-experiment-reason')).toBeVisible();
   await page.reload();
-  await expect(page.locator('.subject-stamp-summary')).toContainText('1 / 37');
+  await expect(page.locator('.subject-stamp-summary')).toContainText('1 / 555');
   page.once('dialog', dialog => dialog.accept());
-  await page.getByRole('button', {name:'清除學科印章'}).click();
-  await expect(page.locator('.subject-stamp-summary')).toContainText('0 / 37');
+  await page.getByRole('button', {name:'清除已收集印章'}).click();
+  await expect(page.locator('.subject-stamp-summary')).toContainText('0 / 555');
   await expect(page.locator('.subject-experiment-completion')).toBeHidden();
 });
 
@@ -74,7 +74,7 @@ test('手機切換學科再放大視窗後，圖形與 token 仍對齊', async (
   const beforeResize = await stage.locator('.subject-experiment-lines').getAttribute('viewBox');
   await page.locator('.reading-map-toolbar select').selectOption('subject-2');
   await expect(stage.locator('.subject-experiment-token')).toHaveCount(0);
-  await expect(page.locator('#subject-2 .subject-concept-diagram[role="img"]')).toBeVisible();
+  await expect(page.locator('#subject-2 .subject-exploration .subject-concept-diagram[role="group"]')).toBeVisible();
   await page.setViewportSize({width:1200,height:844});
   await page.locator('.reading-map-toolbar select').selectOption('subject-1');
   await expect(stage).toBeVisible();

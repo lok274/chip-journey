@@ -111,14 +111,14 @@
       const experimentProgress = window.SubjectExperimentUI?.progress;
       let stampCount;
       let resetStamps;
-      if (experiment && experimentProgress) {
+      if (experimentProgress) {
         const stampSummary = element('div', null, 'subject-stamp-summary');
         stampCount = element('p');
-        resetStamps = element('button', '清除學科印章');
+        resetStamps = element('button', '清除已收集印章');
         resetStamps.type = 'button';
         resetStamps.hidden = !experimentProgress.count();
         resetStamps.addEventListener('click', () => {
-          if (window.confirm('清除呢個瀏覽器已收集嘅全部學科實驗印章？行業學習進度唔會改變。') && !experimentProgress.clear()) {
+          if (window.confirm('清除呢個瀏覽器已收集嘅全部學科探索印章？行業學習進度唔會改變。') && !experimentProgress.clear()) {
             window.alert('瀏覽器暫時無法確認已儲存的印章已清除；重新開頁後可能再次出現。');
           }
         });
@@ -153,13 +153,21 @@
         if (references) overview.append(link('繼續學習與參考資料', '#subject-references-heading', 'subject-map-references'));
         content.append(overview);
       }
-      const experimentLink = experiment && overview?.querySelector(`a[href="#subject-${experiment.subjectIndex + 1}"]`);
-      const stampBadge = experimentLink && element('span', null, 'subject-stamp-badge');
-      if (stampBadge) experimentLink.append(stampBadge);
-      if (experiment && experimentProgress) {
+      const stampBadges = lessons.map((item, index) => {
+        const anchor = overview?.querySelector(`a[href="#subject-${index + 1}"]`);
+        if (!anchor) return null;
+        const badge = element('span', null, 'subject-stamp-badge');
+        anchor.append(badge);
+        return badge;
+      });
+      if (experimentProgress) {
         const updateStamps = () => {
-          stampCount.textContent = `學科探索印章：已收集 ${experimentProgress.count()} / ${Object.keys(window.SubjectExperiments).length}`;
-          if (stampBadge) stampBadge.textContent = experimentProgress.has(industryId) ? '✓ 已收集印章' : '✦ 圖上實驗';
+          stampCount.textContent = `學科探索印章：已收集 ${experimentProgress.count()} / ${experimentProgress.total()}`;
+          for (const [index, badge] of stampBadges.entries()) {
+            if (!badge) continue;
+            const id = `${industryId}:${selected.id}:${index}`;
+            badge.textContent = experimentProgress.has(id) ? '✓ 已收集印章' : (selected.id === 'basic' && window.SubjectExperiments?.[industryId]?.subjectIndex === index ? '✦ 圖上實驗' : '✦ 互動圖解');
+          }
           resetStamps.hidden = !experimentProgress.count();
         };
         document.addEventListener('subject-experiment-progress-change', updateStamps);
@@ -173,8 +181,11 @@
         card.append(element('h3', item.lesson.topic));
         const visualData = window.SubjectVisuals?.[industryId]?.[selected.id]?.[index];
         const concept = window.SubjectMedia?.diagram(item.lesson.topic, visualData);
+        const stampId = `${industryId}:${selected.id}:${index}`;
         if (concept && experiment?.subjectIndex === index && experiment.topic === item.lesson.topic) {
-          window.SubjectExperimentUI?.enhance(concept, {industryId, record:experiment, visual:visualData});
+          window.SubjectExperimentUI?.enhance(concept, {industryId, record:experiment, visual:visualData, stampId});
+        } else if (concept) {
+          window.SubjectExplorationUI?.enhance(concept, {industryId, level:selected.id, subjectIndex:index, stampId, topic:item.lesson.topic, visual:visualData});
         }
         if (concept) card.append(concept);
         const points = element('ul', null, 'subject-points');

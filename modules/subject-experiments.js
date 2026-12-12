@@ -1,5 +1,12 @@
 (() => {
   const key = 'chip-journey-subject-experiments-v1';
+  const levels = ['basic','intermediate','advanced','university','professional'];
+  const lessonIds = new Set();
+  for (const [industryId, data] of Object.entries(window.IndustrySubjects || {})) {
+    for (const [subjectIndex] of (data.subjects || []).entries()) {
+      for (const level of levels) lessonIds.add(`${industryId}:${level}:${subjectIndex}`);
+    }
+  }
   let stamps = Object.create(null);
   let persistent = true;
 
@@ -7,8 +14,11 @@
     const result = Object.create(null);
     try {
       const saved = JSON.parse(raw);
-      if (saved?.version !== 1 || !saved.stamps || typeof saved.stamps !== 'object') return result;
-      for (const id of Object.keys(window.SubjectExperiments || {})) if (saved.stamps[id] === true) result[id] = true;
+      if (![1,2].includes(saved?.version) || !saved.stamps || typeof saved.stamps !== 'object') return result;
+      for (const id of lessonIds) if (saved.stamps[id] === true) result[id] = true;
+      for (const [industryId, record] of Object.entries(window.SubjectExperiments || {})) {
+        if (saved.stamps[industryId] === true) result[`${industryId}:basic:${record.subjectIndex}`] = true;
+      }
     } catch { /* Missing or damaged local data starts a fresh collection. */ }
     return result;
   }
@@ -18,12 +28,13 @@
   const progress = {
     has: id => stamps[id] === true,
     count: () => Object.keys(stamps).length,
+    total: () => lessonIds.size,
     isPersistent: () => persistent,
     mark(id) {
-      if (!window.SubjectExperiments?.[id] || stamps[id]) return;
+      if (!lessonIds.has(id) || stamps[id]) return;
       stamps[id] = true;
       if (persistent) {
-        try { localStorage.setItem(key, JSON.stringify({version:1, stamps})); }
+        try { localStorage.setItem(key, JSON.stringify({version:2, stamps})); }
         catch { persistent = false; }
       }
       emit();
@@ -55,8 +66,8 @@
     return node;
   };
 
-  function enhance(figure, {industryId, record, visual}) {
-    if (!figure || !record || !visual) return figure;
+  function enhance(figure, {industryId, record, visual, stampId}) {
+    if (!figure || !record || !visual || !stampId) return figure;
     figure.classList.add('subject-experiment');
     figure.querySelector('.subject-concept-heading').textContent = '圖上實驗 · 先估，再試';
     const original = figure.querySelector('.subject-concept-diagram');
@@ -162,8 +173,8 @@
     reasonButton.type = 'submit';
     reason.append(reasonGroup, reasonButton);
     const completion = el('p', null, 'subject-experiment-completion');
-    completion.hidden = !progress.has(industryId);
-    if (!completion.hidden) completion.textContent = '✓ 呢個行業嘅學科探索印章已收集';
+    completion.hidden = !progress.has(stampId);
+    if (!completion.hidden) completion.textContent = '✓ 呢節學科探索印章已收集';
     const replay = el('button', '重新探索', 'subject-experiment-replay');
     replay.type = 'button';
     replay.hidden = true;
@@ -370,9 +381,9 @@
         status.textContent = record.reason.hint;
         return;
       }
-      progress.mark(industryId);
+      progress.mark(stampId);
       completion.hidden = false;
-      completion.textContent = `✓ 已收集學科探索印章。${progress.isPersistent() ? '' : '呢次只會喺目前瀏覽期間保留。'}`;
+      completion.textContent = `✓ 已收集本節學科探索印章。${progress.isPersistent() ? '' : '呢次只會喺目前瀏覽期間保留。'}`;
       status.textContent = `${predictionIndex === record.prediction.correct ? '你嘅預測符合結果。' : `你原先嘅預測與結果不同；${record.prediction.hint}`} ${record.reason.explanation}`;
       reason.hidden = true;
       replay.hidden = false;
@@ -405,8 +416,8 @@
       prediction.querySelector('input')?.focus();
     });
     document.addEventListener('subject-experiment-progress-change', () => {
-      completion.hidden = !progress.has(industryId);
-      if (!completion.hidden) completion.textContent = '✓ 呢個行業嘅學科探索印章已收集';
+      completion.hidden = !progress.has(stampId);
+      if (!completion.hidden) completion.textContent = '✓ 呢節學科探索印章已收集';
     });
     document.addEventListener('reading-viewchange', event => {
       if (event.detail.element.contains(figure)) requestAnimationFrame(refreshLayout);

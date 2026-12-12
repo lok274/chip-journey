@@ -116,6 +116,7 @@ const app = fs.readFileSync('subjects-app.js','utf8');
 const readingMap = fs.readFileSync('modules/reading-map.js','utf8');
 const subjectMedia = fs.readFileSync('modules/subject-media.js','utf8');
 const subjectExperiments = fs.readFileSync('modules/subject-experiments.js','utf8');
+const subjectExploration = fs.readFileSync('modules/subject-exploration.js','utf8');
 const learningPath = fs.readFileSync('learning-path.js','utf8');
 const parser = new JSDOM(page);
 const parsedPage = parser.window.document;
@@ -124,7 +125,7 @@ for (const el of parsedPage.querySelectorAll('script[src],link[rel="stylesheet"]
   const asset=(el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
   assert.ok(fs.existsSync(asset),`學科頁缺少資源：${asset}`);
 }
-for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js','data/subjects-extra.js','data/subject-visuals-tech.js','data/subject-visuals-services.js','data/subject-visuals-public.js','data/subject-videos.js','data/subject-experiments-tech.js','data/subject-experiments-services.js','data/subject-experiments-public.js','modules/subject-media.js','modules/subject-experiments.js']) {
+for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js','data/subjects-extra.js','data/subject-visuals-tech.js','data/subject-visuals-services.js','data/subject-visuals-public.js','data/subject-videos.js','data/subject-experiments-tech.js','data/subject-experiments-services.js','data/subject-experiments-public.js','modules/subject-media.js','modules/subject-experiments.js','modules/subject-exploration.js']) {
   assert.ok(pageScripts.indexOf(asset) >= 0 && pageScripts.indexOf(asset) < pageScripts.indexOf('subjects-app.js'), `學科資料載入次序不正確：${asset}`);
 }
 parser.window.close();
@@ -138,6 +139,7 @@ async function view(industry, level, failFetch = false) {
   dom.window.eval(readingMap);
   dom.window.eval(subjectMedia);
   dom.window.eval(subjectExperiments);
+  dom.window.eval(subjectExploration);
   dom.window.eval(app);
   await new Promise(resolve => setImmediate(resolve));
   return dom;
@@ -154,11 +156,12 @@ async function view(industry, level, failFetch = false) {
     const storagePrototype = Object.getPrototypeOf(storage);
     Object.defineProperty(storagePrototype,'setItem',{value:() => {throw new Error('Storage write unavailable');}});
     Object.defineProperty(storagePrototype,'removeItem',{value:id => {removals++; remove(id);}});
+    dom.window.IndustrySubjects = subjects;
     dom.window.SubjectExperiments = experiments;
     dom.window.eval(subjectExperiments);
     const progress = dom.window.SubjectExperimentUI.progress;
     assert.equal(progress.count(),1,'已有印章應可讀取');
-    progress.mark('chip');
+    progress.mark('chip:basic:0');
     assert.equal(progress.isPersistent(),false,'寫入失敗應標示暫時進度');
     assert.equal(progress.clear(),true,'清除應仍可刪除舊儲存值');
     assert.equal(removals,1,'寫入失敗後仍須呼叫 removeItem');
@@ -201,7 +204,12 @@ async function view(industry, level, failFetch = false) {
           assert.ok(stage?.textContent.includes(experiments[industry.id].prediction.question), `${industry.id}: 預測問題未顯示`);
           assert.equal(stage.querySelector('.subject-experiment-controls').hidden, true, `${industry.id}: 未預測便可操作`);
           assert.equal(stage.querySelector('.subject-experiment-source').href, experiments[industry.id].sourceUrl, `${industry.id}: 概念來源連結錯誤`);
-        } else assert.ok(graphic?.getAttribute('aria-label').includes(lesson.topic),`${industry.id}/${level}: 缺少圖解替代文字`);
+        } else {
+          const activeGraphic = card.querySelector('.subject-concept-diagram');
+          assert.ok(activeGraphic?.getAttribute('aria-label').includes(lesson.topic),`${industry.id}/${level}: 缺少圖解替代文字`);
+          assert.ok(['img','group'].includes(activeGraphic.getAttribute('role')),`${industry.id}/${level}: 圖解缺少可及角色`);
+          assert.equal(card.querySelectorAll('.subject-exploration').length,1,`${industry.id}/${level}: 缺少圖上互動`);
+        }
         assert.ok(card.querySelector('.subject-concept-caption')?.textContent.includes(visuals[industry.id][level][index].caption),`${industry.id}/${level}: 缺少讀圖重點`);
         for (const field of fields) assert.ok(card.textContent.includes(lesson[field]),`${industry.id}/${level}: ${field} 沒有呈現`);
         const details = card.querySelector('.subject-exercise details');
