@@ -160,9 +160,18 @@
         if (label) label.textContent = shortNames[index] || steps[index].title.slice(0, 5);
       });
     }
-    let diagramAnimation;
+    let sectorOperation;
+    let diagramFrame = 0;
     const caption = $('#visual-caption');
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    function stopDiagram(reset = false) {
+      if (!diagramFrame) return;
+      window.cancelAnimationFrame(diagramFrame);
+      diagramFrame = 0;
+      if (reset && micro.dataset.mode === 'explore') {
+        paintSectorView(steps[Number(micro.dataset.step)], 'before');
+      }
+    }
     function refreshLab() {
       shortNav();
       const current = Number($('#step-nav [aria-current="step"]')?.dataset.step || 0);
@@ -181,7 +190,7 @@
     function renderSectorExplore(index, done) {
       micro.hidden = false;
       $('#process-visual').hidden = true;
-      if (micro.dataset.step !== String(index)) diagramAnimation?.cancel();
+      if (micro.dataset.step !== String(index)) stopDiagram();
       if (window.SectorInteractions?.render(micro, sector.id, index, done, () => { if (action.dataset.studioDone !== 'true') action.click(); })) {
         delete micro.dataset.view;
         caption.textContent = '特色情境 · 點圖操作';
@@ -193,47 +202,59 @@
       micro.dataset.mode = 'explore';
       micro.dataset.step = String(index);
       micro.innerHTML = '<button type="button" class="sector-view-art" data-sector-operate aria-describedby="sector-view-label"><span class="sector-view-drawing" aria-hidden="true"></span><span class="sector-view-prompt"></span></button><p class="sector-view-label" id="sector-view-label" role="status"></p><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before">看起點</button><button type="button" data-sector-view="after">看結果</button></div>';
+      sectorOperation = window.SectorMaterialMotion?.scene(sector.id, index)
+        || window.SectorPhysicalMotion?.scene(step, sector.id, index)
+        || window.SectorVisuals.operation(step, sector.id, index);
+      micro.querySelector('.sector-view-drawing').innerHTML = sectorOperation.scene;
       paintSectorView(step, sectorViews.get(index) || (done ? 'after' : 'before'));
     }
     function paintSectorView(step, view) {
       const after = view === 'after';
       micro.dataset.view = view;
-      const render = window.SectorVisuals.process || window.SectorVisuals.picture;
-      micro.querySelector('.sector-view-drawing').innerHTML = render(step, after);
+      sectorOperation.draw(micro.querySelector('.sector-view-drawing svg'), Number(after));
       micro.querySelector('.sector-view-prompt').textContent = after ? '點圖重播' : `點圖 · ${step.action}`;
       micro.querySelector('.sector-view-label').innerHTML = `<b>${after ? '結果' : '起點'}</b> ${esc(step.visual[view])}`;
       micro.querySelectorAll('[data-sector-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.sectorView === view)));
       caption.textContent = after ? '結果示意' : '起點示意';
     }
-    micro.addEventListener('click', async event => {
+    micro.addEventListener('click', event => {
       const button = event.target.closest('[data-sector-operate], [data-sector-view]');
       if (!button) return;
       const index = Number(micro.dataset.step);
       const step = steps[index];
-      const drawing = micro.querySelector('.sector-view-drawing');
-      diagramAnimation?.cancel();
+      const wasPlaying = !!diagramFrame;
+      const svg = micro.querySelector('.sector-view-drawing svg');
+      stopDiagram();
+      const finish = () => {
+        diagramFrame = 0;
+        paintSectorView(step, 'after');
+        sectorViews.set(index, 'after');
+        if (action.dataset.studioDone !== 'true') action.click();
+      };
+      if (button.dataset.sectorView === 'after') { finish(); return; }
       sectorViews.set(index, 'before');
       paintSectorView(step, 'before');
-      if (button.dataset.sectorView === 'before') return;
-
-      if (drawing.animate && !reduceMotion?.matches) {
-        diagramAnimation = drawing.animate([{opacity:1}, {opacity:.35}], {duration:170, fill:'forwards'});
-        try { await diagramAnimation.finished; } catch { return; }
-        if (!drawing.isConnected || Number($('#step-nav [aria-current="step"]')?.dataset.step) !== index) return;
-        diagramAnimation.cancel();
+      if (button.dataset.sectorView === 'before' || wasPlaying) return;
+      if (reduceMotion?.matches || !window.requestAnimationFrame) { finish(); return; }
+      micro.dataset.view = 'playing';
+      micro.querySelector('.sector-view-prompt').textContent = '點圖停止';
+      micro.querySelector('.sector-view-label').textContent = step.action + '…';
+      caption.textContent = '操作進行中';
+      const draw = sectorOperation.draw;
+      const started = window.performance.now();
+      const duration = sectorOperation.duration || 1460;
+      function tick(now) {
+        const current = Number($('#step-nav [aria-current="step"]')?.dataset.step);
+        if (current !== index || !svg.isConnected || !diagramFrame) { stopDiagram(); return; }
+        const progress = Math.min(1, Math.max(0, (now - started) / duration));
+        if (progress === 1 || reduceMotion?.matches) { finish(); return; }
+        draw(svg, progress);
+        diagramFrame = window.requestAnimationFrame(tick);
       }
-      paintSectorView(step, 'after');
-      sectorViews.set(index, 'after');
-      if (drawing.animate && !reduceMotion?.matches) {
-        const change = drawing.querySelector('[data-sector-change]');
-        const frames = change ? [{opacity:0, transform:'translateX(-14px)'}, {opacity:1, transform:'translateX(0)'}]
-          : [{opacity:.35}, {opacity:1}];
-        diagramAnimation = (change || drawing).animate(frames, {duration:320, easing:'ease-out'});
-      }
-      if (action.dataset.studioDone !== 'true') action.click();
+      diagramFrame = window.requestAnimationFrame(tick);
     });
     document.addEventListener('reading-viewchange', event => {
-      if (event.detail.id !== 'lab') diagramAnimation?.cancel();
+      if (event.detail.id !== 'lab') stopDiagram(true);
       if (chip) refreshLab();
     });
     const nav = $('#step-nav');

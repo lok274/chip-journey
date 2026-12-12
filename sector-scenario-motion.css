@@ -1,0 +1,113 @@
+.sector-sim-motion.sector-sim-flow .sector-sim-track,
+.sector-sim-motion.sector-sim-feedback .sector-sim-track {
+  padding-block: 8px 20px;
+}
+
+.sector-sim-motion.sector-sim-decision .sector-sim-track {
+  padding-block: 3px 9px;
+}
+
+.sector-sim-route {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sector-sim-route path {
+  fill: none;
+  stroke: var(--studio-blue-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sector-sim-motion[data-bypass=true] .sector-sim-route path,
+.sector-sim-motion[data-route-status=held] .sector-sim-route path {
+  stroke-dasharray: 4 4;
+}
+
+.sector-sim-stage.sector-sim-motion .sector-sim-marker {
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 23px;
+  height: 23px;
+  border: 1.5px solid var(--studio-blue-text);
+  border-radius: 7px;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.sector-sim-motion .sector-sim-marker[hidden] {
+  display: none;
+}
+
+.sector-sim-marker svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sector-sim-stage.sector-sim-motion[data-route-status=held] .sector-sim-marker {
+  border-style: dashed;
+  color: var(--studio-text);
+}
+
+.sector-sim-assembly-target {
+  display: block;
+  justify-self: center;
+  width: min(100%, 360px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sector-sim-target-outline {
+  fill: var(--studio-surface);
+  stroke: var(--stage-border);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.sector-sim-motion [data-sim-piece] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sector-sim-motion.sector-sim-assembly .sector-sim-node::after,
+.sector-sim-motion[data-choice] .sector-sim-node::after {
+  display: none;
+}
+
+.sector-sim-tune .sector-sim-node {
+  align-content: center;
+  gap: 4px;
+}
+
+.sector-sim-gauge {
+  display: grid;
+  width: min(60%, 19px);
+  height: clamp(10px, 4vw, 23px);
+  overflow: hidden;
+  border: 1px solid var(--studio-blue-border);
+  border-radius: 2px;
+  background: var(--studio-soft);
+}
+
+.sector-sim-gauge i {
+  background: var(--studio-blue);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}

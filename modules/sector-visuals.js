@@ -163,7 +163,65 @@
     chemicals: ['bottles:list', 'bottles:flask', 'particles:molecules', 'flask:filter', 'bottles:truck', 'box:bins'],
     waste: ['box:reuse', 'bin:bins', 'truck:bins', 'bins:box', 'bin:leaf', 'bin:truck'],
     sports: ['group:field', 'field:shield', 'person:ball', 'ball:flag', 'ball:screen', 'table:group'],
-    advertising: ['group:list', 'list:target', 'target:chat', 'chat:dispatch', 'megaphone:chart', 'table:report']
+    advertising: ['group:list', 'list:target', 'target:chat', 'chat:dispatch', 'megaphone:chart', 'table:report'],
+    solar: ['particles:layers', 'layers:layers', 'layers:circuit', 'circuit:layers', 'power:signal', 'power:house'],
+    renewable: ['power:power', 'signal:power', 'drop:power', 'signal:power', 'power:house', 'chart:meter'],
+    environment: ['meter:report', 'bins:bin', 'rawWater:drop', 'filter:signal', 'bin:bins', 'table:report'],
+    'agriculture-food': ['leaf:list', 'leaf:leaf', 'leaf:box', 'box:checked', 'box:truck', 'box:report'],
+    ev: ['particles:layers', 'layers:layers', 'layers:box', 'power:meter', 'box:circuit', 'power:motor', 'motor:power', 'box:bins'],
+    construction: ['chat:list', 'list:model', 'file:box', 'layers:building', 'building:checked', 'tools:report'],
+    logistics: ['list:route', 'box:checked', 'box:building', 'box:route', 'file:checked', 'truck:box'],
+    biopharma: ['file:list', 'file:report', 'table:report', 'report:checked', 'list:checked', 'signal:report'],
+    'medical-devices': ['chat:list', 'list:model', 'screen:report', 'report:checked', 'file:checked', 'alert:report'],
+    tourism: ['position:route', 'plane:file', 'list:key', 'file:key', 'position:flag', 'chat:report'],
+    retail: ['person:list', 'list:box', 'box:table', 'box:screen', 'card:box', 'box:checked'],
+    media: ['chat:list', 'list:table', 'screen:screen', 'screen:file', 'file:dispatch', 'chat:report'],
+    'food-service': ['list:book', 'box:checked', 'box:bins', 'box:checked', 'box:person', 'bin:report'],
+    fashion: ['list:file', 'particles:layers', 'layers:layers', 'layers:cloth', 'box:person', 'cloth:reuse'],
+    finance: ['coins:building', 'file:table', 'card:checked', 'file:shield', 'coins:chart', 'file:report']
+  };
+  const specialShapes = {
+    motor: '<circle cx="16" cy="16" r="11"/><path d="M9 20v-8l7 6 7-6v8M3 12H1m2 8H1m28-8h2m-2 8h2"/>',
+    cloth: '<path d="M11 4 3 10l5 7 4-2v13h14V15l4 2 2-7-8-6c-2 5-11 5-13 0z"/>',
+    packet: '<path d="M7 10h18v12H7zM8 14h6m-6 4h13"/>'
+  };
+  const operationModes = {
+    software:'collect build sort build scan move',
+    cybersecurity:'build scan scan scan move scan',
+    networks:'move split move move join scan',
+    electronics:'collect build build join move scan',
+    robotics:'collect scan build move scan scan',
+    aerospace:'change change build move move scan',
+    materials:'collect join change scan scan move',
+    sensors:'collect scan change scan scan move',
+    solar:'sort split build join change move',
+    renewable:'change change change change move scan',
+    environment:'scan sort change change sort scan',
+    'agriculture-food':'collect change sort join move scan',
+    ev:'join change join scan join move move sort',
+    construction:'collect build move join scan scan',
+    logistics:'collect build move move scan move',
+    biopharma:'collect scan collect scan scan scan',
+    'medical-devices':'collect build scan scan scan scan',
+    education:'collect collect build move scan build',
+    healthcare:'move move scan collect move scan',
+    tourism:'collect move build scan move scan',
+    retail:'collect sort move move move scan',
+    media:'collect build build join move scan',
+    'food-service':'collect scan sort change move scan',
+    fashion:'build join change join move change',
+    finance:'move build move scan move scan',
+    fintech:'collect scan move scan scan scan',
+    legal:'collect sort scan build collect scan',
+    accounting:'collect sort scan join scan scan',
+    insurance:'join scan scan scan split scan',
+    property:'collect scan build join move scan',
+    electricity:'change move move scan scan scan',
+    water:'move change move move sort scan',
+    chemicals:'sort change change sort move sort',
+    waste:'sort sort move change change move',
+    sports:'collect scan change build move scan',
+    advertising:'collect build build move move scan'
   };
 
   const escapeLabel = value => String(value).replace(/[&<>]/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'}[char]));
@@ -174,25 +232,92 @@
     const first = escapeLabel(characters.slice(0, split).join(''));
     const second = escapeLabel(characters.slice(split).join(''));
     const lines = second ? `<tspan x="${x}" dy="-12">${first}</tspan><tspan x="${x}" dy="20">${second}</tspan>` : first;
-    return `<text x="${x}" y="158" text-anchor="middle" fill="${ink}" font-size="17" font-weight="600">${lines}</text>`;
+    return `<text x="${x}" y="187" text-anchor="middle" fill="${ink}" font-size="${characters.length > 18 ? 14 : 17}" font-weight="600">${lines}</text>`;
   }
 
-  function process(step, done) {
-    const sector = window.SECTOR_DATA;
-    const pair = processPairs[sector?.id]?.[sector.steps.indexOf(step)];
-    if (!pair) return picture(step, done, false);
-    const [source, result] = pair.split(':').map(kind => processShapes[kind]);
+  const clamp = value => Math.min(1, Math.max(0, value));
+  const span = (value, start, end) => clamp((value - start) / (end - start));
+  const lerp = (start, end, fraction) => start + (end - start) * fraction;
+  const ink = 'var(--stage-stroke)';
+  const outputInk = 'var(--studio-success)';
+
+  function glyph(kind, color) {
+    return `<g fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${processShapes[kind] || specialShapes[kind]}</g>`;
+  }
+
+  function operation(step, sectorId, index) {
+    const [source, result] = processPairs[sectorId][index].split(':');
+    const mode = operationModes[sectorId].split(' ')[index];
+    const fragmented = ['collect', 'sort', 'join', 'split', 'build'].includes(mode);
+    const conductivity = ['electricity', 'renewable', 'solar', 'ev'].includes(sectorId);
+    const fuel = conductivity ? 'power' : (sectorId === 'water' ? 'drop' : 'file');
+    const fragment = sectorId === 'networks' ? 'packet' : mode === 'sort' ? source : 'file';
+    const count = sectorId === 'networks' ? 4 : 3;
     const sourceLabel = step.visual.before.replace('：準備了解', '').replace(/^先了解/, '');
     const resultLabel = step.visual.after.replace('：已探索', '').replace(/^再考慮/, '');
-    const anchor = (x, story, drawing, fill, ink, change = false) => {
-      const marker = change && drawing ? ' data-sector-change=""' : '';
-      return `<g${marker}><rect x="${x - 80}" y="25" width="160" height="159" rx="15" fill="${fill}" stroke="${ink}" stroke-width="2" ${drawing ? '' : 'stroke-dasharray="6 5"'}/>` +
-        (drawing ? `<g transform="translate(${x - 36} 46) scale(2.25)" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${drawing}</g>${processLabel(x, story, ink)}` : '') + '</g>';
+    const scene = `<svg viewBox="0 0 400 220" aria-hidden="true" data-operation-mode="${mode}"><defs><clipPath id="lab-result-reveal"><rect data-reveal x="239" y="23" width="0" height="187"/></clipPath></defs><g data-scene>
+      <rect x="17" y="23" width="144" height="178" rx="14" fill="var(--studio-blue-soft)" stroke="var(--stage-border)" stroke-width="2"/>
+      <rect x="239" y="23" width="144" height="178" rx="14" fill="var(--studio-surface)" stroke="var(--stage-border)" stroke-width="2" stroke-dasharray="5 5"/>
+      <path d="M146 108h102" fill="none" stroke="var(--stage-border)" stroke-width="3" stroke-dasharray="4 5"/>
+      <path data-track d="M146 108h102" pathLength="1" fill="none" stroke="var(--stage-accent)" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <g data-source transform="translate(53 59) scale(2.25)">${glyph(source, ink)}</g>
+      ${processLabel(89, sourceLabel, ink)}
+      <g clip-path="url(#lab-result-reveal)">
+        <rect x="239" y="23" width="144" height="178" rx="14" fill="var(--studio-blue-soft)" stroke="var(--stage-accent)" stroke-width="2"/>
+        <g transform="translate(275 59) scale(2.25)">${glyph(result, outputInk)}</g>
+        ${processLabel(311, resultLabel, ink)}
+      </g>
+      ${mode === 'change' ? '<g data-chamber visibility="hidden"><rect x="177" y="76" width="46" height="64" rx="10" fill="var(--studio-surface)" stroke="var(--stage-accent)" stroke-width="2"/><path d="M184 88h32m-32 40h32" stroke="var(--stage-border)" stroke-width="2"/></g>' : ''}
+      ${mode === 'scan' ? '<g data-scan visibility="hidden" fill="none" stroke="var(--stage-accent)" stroke-width="4"><circle r="18"/><path d="M13 13l15 15" stroke-linecap="round"/><path d="M-12 0h24" stroke-width="2"/></g>' : ''}
+      ${fragmented ? Array.from({length:count}, () => `<g data-part visibility="hidden"><rect x="-11" y="-9" width="22" height="18" rx="4" fill="var(--studio-surface)" stroke="var(--stage-accent)" stroke-width="2"/><g transform="translate(-7 -7) scale(.44)">${glyph(fragment, ink)}</g></g>`).join('') :
+        `<g data-carrier visibility="hidden">${glyph(mode === 'change' ? source : fuel, outputInk)}</g><g data-converted visibility="hidden">${mode === 'change' ? glyph(result, outputInk) : ''}</g>`}
+    </g></svg>`;
+    const setVisible = (element, visible) => element.setAttribute('visibility', visible ? 'visible' : 'hidden');
+    return {
+      scene,
+      draw(svg, fraction) {
+        const running = fraction > 0 && fraction < 1;
+        const staged = span(fraction, .05, .82);
+        const delivery = span(fraction, .63, 1);
+        const move = (element, x, y, scale = 1) => element.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(3)})`);
+        svg.querySelector('[data-track]').setAttribute('stroke-dashoffset', 1 - staged);
+        svg.querySelector('[data-reveal]').setAttribute('width', 145 * delivery);
+
+        if (fragmented) {
+          svg.querySelectorAll('[data-part]').forEach((part, i) => {
+            const travel = span(fraction, i * .08, .8 + i * .05);
+            const separation = (i - (count - 1) / 2) * (count === 4 ? 25 : 38);
+            const startY = ['join', 'build', 'collect', 'sort'].includes(mode) ? 108 + separation : 108;
+            const endY = ['split', 'sort'].includes(mode) ? 108 + separation : 108;
+            setVisible(part, running && travel > 0 && travel < 1);
+            move(part, lerp(116, 285, travel), lerp(startY, endY, travel) + Math.sin(travel * Math.PI) * separation / 2, mode === 'join' ? lerp(1.15, .72, travel) : 1);
+          });
+          return;
+        }
+
+        const carrier = svg.querySelector('[data-carrier]');
+        const scan = svg.querySelector('[data-scan]');
+        const chamber = svg.querySelector('[data-chamber]');
+        if (scan) {
+          const sweep = span(fraction, .02, .59);
+          setVisible(scan, running && fraction < .66);
+          move(scan, lerp(53, 127, sweep), lerp(83, 125, sweep));
+        }
+        if (chamber) {
+          setVisible(chamber, running);
+          const outgoing = svg.querySelector('[data-converted]');
+          setVisible(carrier, running && fraction < .51);
+          setVisible(outgoing, running && fraction >= .51 && fraction < .93);
+          move(carrier, lerp(98, 184, span(fraction, 0, .49)), 91);
+          move(outgoing, lerp(184, 281, span(fraction, .51, .93)), 91, lerp(.55, 1, delivery));
+          return;
+        }
+        const dispatch = scan ? span(fraction, .57, .96) : span(fraction, 0, .96);
+        setVisible(carrier, running && dispatch > 0 && dispatch < 1);
+        move(carrier, lerp(108, 285, dispatch), 94 - Math.sin(dispatch * Math.PI) * 18);
+      }
     };
-    const route = done ? '<path d="M181 103h38m-9-9 9 9-9 9" fill="none" stroke="#18816f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
-      : '<path d="M181 103h38" stroke="#6e879a" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>';
-    return `<svg viewBox="0 0 400 210" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g data-scene>${anchor(92, sourceLabel, source, '#e7f2fc', '#315f86')}${route}${anchor(308, resultLabel, done ? result : '', done ? '#e3f4ed' : '#f1f5f9', done ? '#206e5f' : '#91aabd', true)}</g></svg>`;
   }
 
-  window.SectorVisuals = Object.freeze({ picture, process });
+  window.SectorVisuals = Object.freeze({ picture, operation });
 })();

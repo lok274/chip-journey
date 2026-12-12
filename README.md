@@ -12,9 +12,9 @@
 - `data/taxonomy.json`：目錄的教學大類與子類；一個行業可列於多個子類。
 - `modules/industry-progress.js`、`learning-path.js`：記錄並顯示三層學習路線的完成狀態。
 - `modules/theme.js`：主題設定和切換；由 `studio-shell.js` 或 `catalog-theme.js` 接入各頁。
-- `modules/sector-visuals.js`、`studio-play.js`、`studio-play.css`：37 個入門頁共用的圖像化介面。一般工序可點圖操作、比較起點與結果及重播，`sector-app.js` 負責記錄工序完成。
-- `modules/sector-interactions.js`：36 個非晶片行業各有一個特色情境，依組裝、流向、條件調整、分支選擇、排序或回饋循環在圖上操作。
-- `modules/chip-micro-lab.js`：晶片十步均可點圖逐步操作，並提供滑桿和播放示範。光刻在顯影後記錄完成，十步是教學摘要。
+- `modules/sector-visuals.js`、`studio-play.js`、`studio-play.css`：37 個入門頁共用的圖像化介面。一般工序在同一幅圖演示移動、分拆、組合、轉換或檢查。具體機構和物料變化在 `modules/sector-physical-motion.js` 和 `modules/sector-material-motion.js` 定義。
+- `modules/sector-interactions.js`、`sector-scenario-motion.css`：36 個行業的情境圖顯示所選路線、移位、組裝或條件變化。
+- `modules/chip-micro-lab.js`：晶片十步可在圖上操作。每次點擊會播到下一階段，並提供滑桿和完整播放。光刻在顯影後記錄完成。
 - `modules/development-render.js`：行業發展專題的畫面；`development-app.js` 負責互動。
 - `data/perspectives-first.js`、`data/perspectives-second.js`：各行業商業模式、運作關係和決策情境；`modules/industry-perspectives.js` 與 `perspectives.css` 負責呈現及互動。
 - `data/angles-*.js`：各行業七個觀察角度；`modules/industry-angles.js` 和 `industry-angles.css` 負責呈現，來源連結為相關背景資料。

@@ -40,18 +40,153 @@
   const states = new WeakMap();
   const history = new Map();
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const noMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const feedbackSuccess = {software:1, cybersecurity:0, robotics:0, education:1};
+  const heldDecisions = new Set(['healthcare', 'insurance', 'waste']);
+  const signals = {
+    networks:'<rect x="5" y="7" width="14" height="10" rx="2"/><path d="M8 11h3m2 0h3m-8 3h5"/>',
+    solar:'<path d="m13 3-7 11h5l-1 7 8-11h-5z"/>',
+    ev:'<path d="m13 3-7 11h5l-1 7 8-11h-5z"/>',
+    finance:'<circle cx="12" cy="12" r="7"/><path d="M12 8v8m-3-6h5m-4 4h5"/>',
+    fintech:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M4 10h16m-12 4h3"/>',
+    media:'<rect x="5" y="6" width="14" height="12" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+    logistics:'<rect x="5" y="7" width="14" height="11" rx="1"/><path d="M5 10h14m-9-3v6h4V7"/>',
+    waste:'<path d="m5 9 5-4 4 3-3 5H5zM13 15l4-4 3 5-2 3h-5z"/>',
+    default:'<rect x="6" y="5" width="12" height="14" rx="2"/><path d="M9 9h6m-6 3h6m-6 3h4"/>'
+  };
+  const assemblyPieces = {
+    electronics:[
+      '<rect x="88" y="45" width="184" height="56" rx="7" fill="#307b70" stroke="#104d54" stroke-width="3"/><path d="M96 58h39l13 15h62l13-15h39M96 88h33l18-11m113 11h-31l-17-11" fill="none" stroke="#a0dfaa" stroke-width="3"/><path d="M102 54h26m104 0h26M102 92h26m104 0h26" stroke="#e9c271" stroke-width="3"/>',
+      '<path d="M144 60h9m-9 8h9m-9 8h9m-9 8h9m54-24h9m-9 8h9m-9 8h9m-9 8h9" stroke="#d69e44" stroke-width="4"/><rect x="154" y="51" width="52" height="42" rx="5" fill="#293c54" stroke="#10263c" stroke-width="3"/><circle cx="163" cy="60" r="2.5" fill="#deebf5"/><path d="M169 71h21m-21 8h14" stroke="#acc4d5" stroke-width="2"/>',
+      '<path d="M146 60v0m0 8v0m0 8v0m0 8v0m68-24v0m0 8v0m0 8v0m0 8v0" stroke="#ffefab" stroke-width="5" stroke-linecap="round"/>'
+    ],
+    fashion:[
+      '<path d="M159 45l-26 12-18 23 15 10 16-15v33h68V75l16 15 15-10-18-23-26-12q-21 13-42 0z" fill="#dbe8ef" stroke="#42748f" stroke-width="2" stroke-dasharray="5 3"/><path d="M151 61l-5 14m63-14 5 14m-65 25h62" fill="none" stroke="#8da8b7" stroke-width="2"/>',
+      '<path d="m159 44-25 11-19 25 15 10 16-15v32h68V75l16 15 15-10-19-25-25-11q-21 17-42 0z" fill="#4989b8" fill-opacity=".86" stroke="#215b83" stroke-width="2.5"/><path d="M160 45q20 26 40 0" fill="none" stroke="#badfe5" stroke-width="3"/>',
+      '<path d="M148 73v30m64-30v30m-61 0h58M118 79l12 8m112-8-12 8M162 48q18 19 36 0" fill="none" stroke="#f8d58d" stroke-width="2.5" stroke-dasharray="4 3"/>'
+    ]
+  };
 
-  function graphic(scene) {
+  function graphic(scene, id) {
     const nodes = scene.nodes.map((node, i) => {
       const attrs = `class="sector-sim-node" data-sim-node="${i}"`;
       const name = escape(node);
       if (scene.mode === 'assembly') return `<button type="button" ${attrs} data-sim-graphic="part" data-sim-part="${i}" aria-pressed="false" aria-label="加入${name}">${name}</button>`;
       if (scene.mode === 'sequence') return `<button type="button" ${attrs} data-sim-graphic="order" data-sim-order-node="${i}" aria-pressed="false">${name}</button>`;
-      return `<span ${attrs}>${name}</span>`;
+      const gauge = scene.mode === 'tune' ? '<span class="sector-sim-gauge" aria-hidden="true"><i data-sim-gauge></i></span>' : '';
+      return `<span ${attrs}>${name}${gauge}</span>`;
     }).join('');
     const choices = scene.choices ? `<div class="sector-sim-controls" role="group" aria-label="在圖上選擇情境">${scene.choices.map(([label], i) =>
       `<button type="button" ${scene.mode === 'tune' ? 'data-sim-graphic="tune" data-sim-tune' : 'data-sim-graphic="choice" data-sim-choice'}="${i}" aria-pressed="false">${escape(label)}</button>`).join('')}</div>` : '';
-    return `<div class="sector-sim-stage sector-sim-${scene.mode}"><div class="sector-sim-track">${nodes}<span class="sector-sim-marker" aria-hidden="true"></span></div>${choices}</div>`;
+    const motion = scene.mode === 'assembly'
+      ? `<svg class="sector-sim-assembly-target" viewBox="0 0 360 132" aria-hidden="true"><rect x="78" y="32" width="204" height="86" rx="14" class="sector-sim-target-outline"/>${assemblyPieces[id].map((piece, i) => `<g data-sim-piece="${i}" visibility="hidden">${piece}</g>`).join('')}</svg>`
+      : '';
+    const route = scene.choices && scene.mode !== 'tune'
+      ? `<svg class="sector-sim-route" preserveAspectRatio="none" aria-hidden="true"><path data-sim-route/></svg><span class="sector-sim-marker" aria-hidden="true" hidden><svg viewBox="0 0 24 24">${signals[id] || signals.default}</svg></span>`
+      : '<span class="sector-sim-marker" aria-hidden="true" hidden></span>';
+    return `<div class="sector-sim-stage sector-sim-${scene.mode} sector-sim-motion"><div class="sector-sim-track">${nodes}${route}</div>${motion}${choices}</div>`;
+  }
+
+  function move(element, frames, duration, easing = 'ease-in-out') {
+    if (noMotion?.matches || !element.animate) return;
+    element.getAnimations().forEach(animation => animation.cancel());
+    element.animate(frames, {duration, easing});
+  }
+
+  function cancel(root) {
+    root.querySelector('.sector-sim-motion')?.getAnimations?.({subtree:true}).forEach(animation => animation.cancel());
+  }
+
+  function joinPart(root, source, index) {
+    const part = root.querySelector(`[data-sim-piece="${index}"]`);
+    part.getAnimations?.().forEach(animation => animation.cancel());
+    part.setAttribute('visibility', 'visible');
+    const destination = part.getBoundingClientRect();
+    const start = source.getBoundingClientRect();
+    const scale = part.ownerSVGElement.getBoundingClientRect().width / 360;
+    if (!scale) return;
+    const x = (start.left + start.width / 2 - destination.left - destination.width / 2) / scale;
+    const y = (start.top + start.height / 2 - destination.top - destination.height / 2) / scale;
+    move(part, [
+      {transform:`translate(${x}px, ${y}px) scale(.4)`},
+      {transform:'translate(0, -8px) scale(1.03)', offset:.78},
+      {transform:'translate(0, 0) scale(1)'}
+    ], 570);
+  }
+
+  function reorder(root, from, to) {
+    if (from === to) return;
+    const nodes = [...root.querySelectorAll('[data-sim-order-node]')];
+    for (const [start, end, arc] of [[from, to, -12], [to, from, 12]]) {
+      const x = nodes[start].offsetLeft - nodes[end].offsetLeft;
+      move(nodes[end], [
+        {transform:`translateX(${x}px)`},
+        {transform:`translate(${x / 2}px, ${arc}px)`},
+        {transform:'translateX(0)'}
+      ], 380);
+    }
+  }
+
+  function tuneLevels(root, option) {
+    root.querySelectorAll('[data-sim-gauge]').forEach((fill, index) => {
+      const before = Number(fill.dataset.level || 0);
+      const after = Number(index <= option);
+      fill.style.transform = `scaleY(${after})`;
+      fill.dataset.level = String(after);
+      const start = before && after ? .2 : before;
+      move(fill, [{transform:`scaleY(${start})`}, {transform:`scaleY(${after})`}], 350 + index * 130);
+    });
+  }
+
+  function routePoints(points, trail, mode, returning, base, option) {
+    const first = points[trail[0]];
+    if (trail.length === 1) return [[first[0] - 12, first[1]], [first[0] + 8, first[1]], first];
+    const path = [first];
+    for (let i = 1; i < trail.length; i++) {
+      const from = points[trail[i - 1]];
+      const to = points[trail[i]];
+      if (mode === 'decision') {
+        const lane = (from[0] + to[0]) / 2 + (option ? 9 : -9);
+        path.push([lane, from[1]], [lane, to[1]]);
+      } else {
+        const rail = Math.min(base, Math.max(from[1], to[1]) + (returning ? 4 : 12));
+        path.push([from[0], rail], [to[0], rail]);
+      }
+      path.push(to);
+    }
+    if (returning) {
+      const final = points[trail[trail.length - 1]];
+      path.push([final[0], base], [first[0], base], first);
+    }
+    return path;
+  }
+
+  function followRoute(stage, route, mode, returning, option) {
+    const track = stage.querySelector('.sector-sim-track');
+    const marker = track.querySelector('.sector-sim-marker');
+    const line = track.querySelector('[data-sim-route]');
+    const bounds = track.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const points = [...track.querySelectorAll('[data-sim-node]')].map(node => {
+      const box = node.getBoundingClientRect();
+      return [box.left + box.width / 2 - bounds.left, box.bottom - bounds.top - 7];
+    });
+    const path = routePoints(points, route, mode, returning, bounds.height - 6, option);
+    const [endX, endY] = path[path.length - 1];
+    const frames = [];
+    let distance = 0;
+    for (const [index, [x, y]] of path.entries()) {
+      const [lastX, lastY] = path[Math.max(0, index - 1)];
+      distance += Math.hypot(x - lastX, y - lastY);
+      frames.push({offset:distance, transform:`translate(calc(-50% + ${x - endX}px), calc(-50% + ${y - endY}px))`});
+    }
+    frames.forEach(frame => { frame.offset /= Math.max(1, distance); });
+    line.ownerSVGElement.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+    line.setAttribute('d', path.map(([x, y], i) => `${i ? 'L' : 'M'} ${x} ${y}`).join(' '));
+    marker.style.left = `${100 * endX / bounds.width}%`;
+    marker.style.top = `${100 * endY / bounds.height}%`;
+    marker.hidden = false;
+    move(marker, frames, route.length === 1 ? 465 : Math.min(1500, 380 + distance * 2), 'linear');
   }
   function controls(scene) {
     if (scene.mode === 'sequence') return '<p class="sector-sim-question">點選兩格交換位置，再檢查次序。</p><ol class="sector-sim-order" aria-label="可用上下移鍵調整工作次序"></ol><button type="button" data-sim-check>檢查次序</button>';
@@ -73,32 +208,33 @@
   }
   function finish(root, state, message) {
     root.querySelector('.sector-sim-result').textContent = message;
-    const stage = root.querySelector('.sector-sim-stage');
-    stage.classList.remove('is-active');
-    void stage.offsetWidth;
-    stage.classList.add('is-active');
-    remember(root, state);
     if (!state.done) { state.done = true; state.complete(); }
   }
   function remember(root, state) {
     const copy = root.cloneNode(true);
-    copy.querySelector('.sector-sim-stage').classList.remove('is-active');
     const range = copy.querySelector('input[type=range]');
     if (range) range.setAttribute('value', root.querySelector('input[type=range]').value);
     state.markup = copy.innerHTML;
     history.set(state.key, state);
   }
   function reset(root, state) {
+    cancel(root);
     state.parts.clear();
     state.order = [1, 0, 2];
     state.selected = undefined;
     root.querySelectorAll('[data-sim-graphic]').forEach(button => button.setAttribute('aria-pressed', 'false'));
     root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.remove('is-chosen'));
     const stage = root.querySelector('.sector-sim-stage');
-    stage.classList.remove('is-active');
     delete stage.dataset.choice;
     delete stage.dataset.bypass;
-    stage.style.removeProperty('--reach');
+    delete stage.dataset.routeStatus;
+    stage.querySelector('.sector-sim-marker').hidden = true;
+    stage.querySelector('[data-sim-route]')?.removeAttribute('d');
+    stage.querySelectorAll('[data-sim-piece]').forEach(part => part.setAttribute('visibility', 'hidden'));
+    stage.querySelectorAll('[data-sim-gauge]').forEach(fill => {
+      delete fill.dataset.level;
+      fill.style.removeProperty('transform');
+    });
     root.querySelector('.sector-sim-result').textContent = '選擇或調整後，再查看結果。';
     if (state.scene.mode === 'sequence') paintOrder(root, state);
     if (state.scene.mode === 'tune') { const range = root.querySelector('input[type=range]'); range.value = '1'; range.setAttribute('aria-valuetext', state.scene.choices[1][0]); }
@@ -115,6 +251,7 @@
       state.parts.add(index);
       target.setAttribute('aria-pressed', 'true');
       root.querySelector(`[data-sim-node="${index}"]`).classList.add('is-chosen');
+      joinPart(root, target, index);
       root.querySelector('.sector-sim-result').textContent = `已加入 ${state.scene.nodes[index]}（${state.parts.size} / 3）。`;
       if (state.parts.size === 3) finish(root, state, state.scene.result);
     } else if (target.hasAttribute('data-sim-choice')) {
@@ -122,10 +259,14 @@
       root.querySelectorAll('[data-sim-choice]').forEach(button => button.setAttribute('aria-pressed', String(button === target)));
       const stage = root.querySelector('.sector-sim-stage');
       stage.dataset.choice = String(index);
-      const route = state.scene.choices[index][2] || [0, 1, 2];
+      const mode = state.scene.mode;
+      const returning = mode === 'feedback' && index === feedbackSuccess[state.id];
+      const held = (mode === 'feedback' && !returning) || (index === 1 && heldDecisions.has(state.id));
+      const route = state.scene.choices[index][2] || (held ? [0, 1] : [0, 1, 2]);
       root.querySelectorAll('[data-sim-node]').forEach((node, i) => node.classList.toggle('is-chosen', route.includes(i)));
       stage.dataset.bypass = String(!route.includes(1) && route.includes(2));
-      stage.style.setProperty('--reach', route.includes(2) ? 1 : route.includes(1) ? .5 : .1);
+      stage.dataset.routeStatus = route.includes(2) ? 'arrived' : 'held';
+      followRoute(stage, route, mode, returning, index);
       finish(root, state, state.scene.choices[index][1]);
     } else if (target.hasAttribute('data-sim-order-node')) {
       const position = Number(target.dataset.simOrderNode);
@@ -140,6 +281,7 @@
         root.querySelector('.sector-sim-result').textContent = selected === position ? '已取消選擇。' : '位置已交換，可以檢查次序。';
       }
       paintOrder(root, state);
+      if (selected !== undefined) reorder(root, selected, position);
     } else if (target.hasAttribute('data-sim-move')) {
       const [item, direction] = target.dataset.simMove.split(':').map(Number);
       const position = state.order.indexOf(item), next = position + direction;
@@ -148,6 +290,7 @@
       root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.remove('is-chosen'));
       [state.order[position], state.order[next]] = [state.order[next], state.order[position]];
       paintOrder(root, state, `${item}:${direction}`);
+      reorder(root, position, next);
       root.querySelector('.sector-sim-result').textContent = `${state.scene.nodes[item]}現在排第 ${next + 1}。`;
     } else if (target.hasAttribute('data-sim-check')) {
       if (state.order.every((item, i) => item === i)) {
@@ -164,15 +307,18 @@
       range.setAttribute('aria-valuetext', state.scene.choices[index][0]);
       root.querySelectorAll('[data-sim-tune]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.simTune) === index)));
       root.querySelectorAll('[data-sim-node]').forEach((node, i) => node.classList.toggle('is-chosen', i <= index));
+      tuneLevels(root, index);
       finish(root, state, `${state.scene.choices[index][0]}：${state.scene.choices[index][1]}`);
     }
+    if (state.done) remember(root, state);
   }
   function render(root, id, index, done, complete) {
     const scene = scenes[id];
-    if (!scene || scene.at !== index) return false;
+    if (!scene || scene.at !== index) { cancel(root); return false; }
     const key = `${id}:${index}`;
     if (root.dataset.simKey === key) return true;
-    const state = history.get(key) || {scene, key, complete, done, parts:new Set(), order:[1, 0, 2]};
+    cancel(root);
+    const state = history.get(key) || {scene, id, key, complete, done, parts:new Set(), order:[1, 0, 2]};
     state.complete = complete;
     state.done = done;
     states.set(root, state);
@@ -180,7 +326,7 @@
     root.dataset.step = String(index);
     root.dataset.mode = scene.mode;
     root.hidden = false;
-    root.innerHTML = `<strong>${escape(scene.title)} · 特色實驗</strong><p class="sector-sim-question">${escape(scene.question)}</p>${graphic(scene)}${controls(scene)}<p class="sector-sim-result" role="status" aria-live="polite">選擇或調整後，再查看結果。</p><button type="button" class="sector-sim-reset" data-sim-reset>重新嘗試</button><p class="micro-note">教學情境只顯示概念與取捨；圖像、選項及結果不代表真實系統的全部條件。</p>`;
+    root.innerHTML = `<strong>${escape(scene.title)} · 特色實驗</strong><p class="sector-sim-question">${escape(scene.question)}</p>${graphic(scene, id)}${controls(scene)}<p class="sector-sim-result" role="status" aria-live="polite">選擇或調整後，再查看結果。</p><button type="button" class="sector-sim-reset" data-sim-reset>重新嘗試</button><p class="micro-note">教學情境只顯示概念與取捨；圖像、選項及結果不代表真實系統的全部條件。</p>`;
     if (done && state.markup) root.innerHTML = state.markup;
     else if (scene.mode === 'sequence') paintOrder(root, state);
     if (!root.dataset.simBound) {
@@ -196,5 +342,13 @@
     }
     return true;
   }
+  document.addEventListener('reading-viewchange', event => {
+    const root = document.getElementById('micro-lab');
+    if (root && event.detail.id !== 'lab') cancel(root);
+  });
+  noMotion?.addEventListener?.('change', event => {
+    const root = document.getElementById('micro-lab');
+    if (root && event.matches) cancel(root);
+  });
   window.SectorInteractions = Object.freeze({scenes, render});
 })();

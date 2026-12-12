@@ -19,12 +19,16 @@ function boot(id) {
 }
 
 (async () => {
-  const diagramVersion = 'step-diagrams-20261212';
+  const diagramVersion = 'operation-motion-20261212';
   for (const item of industries) {
     const html = fs.readFileSync(item.id === 'chip' ? 'chip.html' : `${item.id}/index.html`, 'utf8');
-    assert.ok(html.includes(`studio-play.css?v=${diagramVersion}`), `${item.id}: visual stylesheet missing`);
+    assert.ok(html.includes('studio-play.css?v=step-diagrams-20261212'), `${item.id}: visual stylesheet missing`);
     assert.ok(html.includes(`studio-play.js?v=${diagramVersion}`), `${item.id}: visual module missing`);
-    if (item.id !== 'chip') assert.ok(html.includes(`modules/sector-interactions.js?v=${diagramVersion}`), `${item.id}: scenario module missing`);
+    if (item.id !== 'chip') {
+      for (const asset of ['modules/sector-interactions.js', 'modules/sector-physical-motion.js', 'modules/sector-material-motion.js', 'sector-scenario-motion.css']) {
+        assert.ok(html.includes(`${asset}?v=${diagramVersion}`), `${item.id}: missing ${asset}`);
+      }
+    }
   }
   const chip = boot('chip');
   const { window } = chip;

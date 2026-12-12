@@ -88,14 +88,46 @@ test('圖解播放中切換工序，前一步動畫取消及不算完成', async
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto(labUrl('solar'));
   const lab = page.locator('#micro-lab');
-  const changed = await lab.locator('[data-sector-operate]').evaluate(async graphic => {
+  const playing = await lab.locator('[data-sector-operate]').evaluate(graphic => {
     graphic.click();
-    const animations = graphic.getAnimations({subtree:true}).map(animation => animation.finished);
+    const view = graphic.closest('#micro-lab').dataset.view;
     document.querySelector('#step-nav [data-step="1"]').click();
-    return await Promise.allSettled(animations).then(results => results.map(result => result.status));
+    return view;
   });
-  expect(changed).toContain('rejected');
+  expect(playing).toBe('playing');
   await expect(page.locator('#step-nav [data-step="1"]')).toHaveAttribute('aria-current', 'step');
   await expect(lab).toHaveAttribute('data-view', 'before');
   await expect(page.locator('#progress-text')).toContainText('已操作 0 / 6 步');
+});
+
+test('圖解保留同一幅圖，讓晶圓切離、植物生長和封包移動可逐格觀察', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.clock.install();
+  for (const [id, index, objects] of [
+    ['solar', 1, '[data-motion-object]'],
+    ['agriculture-food', 1, '[data-motion-object]'],
+    ['networks', 1, '[data-part]']
+  ]) {
+    await page.goto(labUrl(id));
+    await page.locator(`#step-nav [data-step="${index}"]`).evaluate(button => button.click());
+    const graphic = page.locator('[data-sector-operate]');
+    const before = await graphic.evaluate((button, selector) => {
+      const svg = button.querySelector('svg');
+      svg.setAttribute('data-observed-frame', 'same');
+      const start = [...svg.querySelectorAll(selector)].map(object => object.outerHTML);
+      button.click();
+      return start;
+    }, objects);
+    expect(before.length).toBeGreaterThan(0);
+    await page.clock.runFor(590);
+    const mid = await graphic.locator('svg[data-observed-frame="same"]').evaluate((svg, selector) =>
+      [...svg.querySelectorAll(selector)].map(object => object.outerHTML), objects);
+    expect(mid).not.toEqual(before);
+    await expect(page.locator('#micro-lab')).toHaveAttribute('data-view', 'playing');
+    await expect(page.locator('#progress-text')).toContainText('已操作 0 /');
+    await page.clock.runFor(1800);
+    await expect(graphic.locator('svg[data-observed-frame="same"]')).toBeVisible();
+    await expect(page.locator('#micro-lab')).toHaveAttribute('data-view', 'after');
+    await expect(page.locator('#progress-text')).toContainText('已操作 1 /');
+  }
 });
