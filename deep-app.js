@@ -16,7 +16,12 @@
     </section>`).join('');
   const diagram = data.diagram;
   const diagramTag = diagram.kind === 'flow' ? 'ol' : 'ul';
-  const diagramLabel = diagram.kind === 'flow' ? '流程示意' : diagram.kind === 'comparison' ? '比較示意' : '參與角色示意';
+  const diagramLabel = diagram.kind === 'flow' ? '流程示意' : diagram.kind === 'comparison' ? '比較示意' : '分工示意';
+  const diagramNodes = diagram.nodes.map((node, index) => {
+    const drawing = window.DeepDiagramArt?.(data.id, index) || '';
+    const step = diagram.kind === 'flow' ? `<span class="deep-node-step" aria-hidden="true">${index + 1}</span>` : '';
+    return `<li>${step}${drawing}<span class="deep-node-label">${esc(node)}</span></li>`;
+  }).join('');
   const caseStudy = data.realCase;
 
   root.innerHTML = `
@@ -28,7 +33,7 @@
     </section>
     <section class="dev-section" id="deep-diagram"><h2>${esc(diagram.title)}</h2>
       <figure class="dev-panel deep-diagram"><span class="deep-diagram-label">${diagramLabel}</span>
-        <${diagramTag} class="deep-nodes deep-nodes-${esc(diagram.kind)}" role="list">${diagram.nodes.map(node => `<li>${esc(node)}</li>`).join('')}</${diagramTag}>
+        <${diagramTag} class="deep-nodes deep-nodes-${esc(diagram.kind)}" role="list">${diagramNodes}</${diagramTag}>
         <figcaption>${esc(diagram.caption)}</figcaption></figure>
     </section>
     ${sections}

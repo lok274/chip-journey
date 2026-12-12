@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const readingVersion = 'reading-map-20261212';
+const readingVersion = 'visual-map-20261212';
 const files = [path.join(root, 'chip.html'), ...fs.readdirSync(root, { withFileTypes: true })
   .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, 'index.html')))
   .map(entry => path.join(root, entry.name, 'index.html'))];
@@ -10,7 +10,7 @@ const versions = {
   'studio-theme.css': 'design-final3-20261207',
   'quiz-ui.js': 'review-20261209',
   'studio-shell.js': 'reading-map-20261212b',
-  'modules/sector-visuals.js': 'explore-20261208',
+  'modules/sector-visuals.js': readingVersion,
   'modules/sector-interactions.js': 'scenarios-20261210',
   'sector-app.js': readingVersion,
   'app.js': 'play-20261207',
@@ -68,16 +68,22 @@ const deepFiles = developmentFiles.map(file => path.join(path.dirname(file), 'de
 for (const file of deepFiles) {
   let html = fs.readFileSync(file, 'utf8');
   for (const asset of ['deep-app.js', 'deep.css', 'development.css']) html = withVersion(html, asset, readingVersion);
-  html = addReadingAssets(html, path.dirname(file) === root ? '' : '../');
+  const prefix = path.dirname(file) === root ? '' : '../';
+  const art = 'modules/deep-diagram-art.js';
+  if (!html.includes(art)) {
+    const tag = '<script defer src="' + prefix + art + '?v=' + readingVersion + '"></script>';
+    html = html.replace(/<script defer src="(?:\.\.\/)?deep-app\.js\?v=[^"]+"><\/script>/, tag + '$&');
+  }
+  html = addReadingAssets(withVersion(html, art, readingVersion), prefix);
   fs.writeFileSync(file, html);
 }
 for (const name of ['catalog.html', 'subjects.html']) {
   const file = path.join(root, name);
   let html = fs.readFileSync(file, 'utf8');
   if (name === 'catalog.html') {
-    html = addReadingAssets(html, '', ['modules/catalog-reading-map.js']);
+    html = addReadingAssets(withVersion(html, 'catalog.css', readingVersion), '', ['modules/catalog-reading-map.js']);
   } else {
-    html = withVersion(html, 'development.css', readingVersion);
+    for (const asset of ['development.css', 'subjects.css', 'subjects-app.js']) html = withVersion(html, asset, readingVersion);
     html = addReadingAssets(html, '');
     const reader = html.match(/<script defer src="modules\/reading-map\.js[^"]+"><\/script>/)?.[0];
     if (reader && html.indexOf(reader) > html.indexOf('src="subjects-app.js')) {

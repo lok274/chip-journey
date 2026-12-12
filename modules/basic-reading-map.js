@@ -32,6 +32,50 @@
     title:'選擇學習主題',
     groups:lessons.map(item => ({links:[item]}))
   });
+  const sector = window.SECTOR_DATA;
+  const chipPreview = [
+    [0, '切出晶圓', '<ellipse cx="60" cy="36" rx="43" ry="23" fill="var(--stage-wafer)" stroke="var(--stage-stroke)" stroke-width="2"/><path d="M21 30h78M23 42h74M39 17v35m20-39v46m21-41v35" fill="none" stroke="var(--stage-bg)" stroke-width="2"/>'],
+    [2, '光刻轉印', '<path d="M20 15h80" stroke="var(--stage-stroke)" stroke-width="8"/><path d="M34 25v19m26-19v19m26-19v19" stroke="var(--stage-uv)" stroke-width="5" stroke-linecap="round"/><path d="M17 51h86v12H17z" fill="var(--stage-wafer)"/><path d="M17 46h19v5H17zm36 0h15v5H53zm32 0h18v5H85z" fill="var(--stage-photoresist)"/>'],
+    [8, '封裝晶粒', '<path d="M29 21h62v43H29z" fill="var(--stage-stroke)"/><rect x="41" y="30" width="38" height="25" rx="4" fill="var(--stage-accent)"/><path d="M17 29h12m-12 9h12m-12 9h12m-12 9h12m62-27h12m-12 9h12m-12 9h12m-12 9h12" stroke="var(--stage-copper)" stroke-width="4"/>']
+  ];
+  const samplesBySector = {
+    solar:[3, 4, 5],
+    ev:[4, 5, 6],
+    renewable:[0, 1, 2],
+    finance:[0, 2, 4]
+  };
+  const sampleIndices = sector && (samplesBySector[sector.id] || [0, Math.floor((sector.steps.length - 1) / 2), sector.steps.length - 1]);
+  const pictures = sector
+    ? sampleIndices.map(index => [index, sector.steps[index].visual.after, window.SectorVisuals.picture(sector.steps[index], true, false)])
+    : chipPreview.map(([index, title, art]) => [index, title, '<svg viewBox="0 0 120 75" aria-hidden="true">' + art + '</svg>']);
+  const isFlow = !sector || sector.flowMode !== 'topics';
+  const preview = document.createElement('figure');
+  preview.className = 'reading-preview';
+  const strip = document.createElement(isFlow ? 'ol' : 'ul');
+  strip.className = 'reading-preview-strip' + (isFlow ? ' reading-preview-flow' : '');
+  strip.setAttribute('role', 'list');
+  const caption = document.createElement('figcaption');
+  caption.textContent = (isFlow ? '流程節錄' : '行業怎樣運作') + ' · 選圖開啟實驗';
+  for (const [index, title, picture] of pictures) {
+    const item = document.createElement('li');
+    const entry = document.createElement('a');
+    entry.href = '#lab';
+    entry.className = 'reading-preview-step';
+    entry.innerHTML = picture;
+    const label = document.createElement('span');
+    label.textContent = title;
+    entry.append(label);
+    entry.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      ReadingMap.open('lab');
+      find('step-nav').querySelector('[data-step="' + index + '"]')?.click();
+    });
+    item.append(entry);
+    strip.append(item);
+  }
+  preview.append(caption, strip);
+  map.querySelector('.reading-map-grid').before(preview);
   const pageTitle = document.createElement('h1');
   pageTitle.className = 'reading-page-title';
   pageTitle.textContent = window.SECTOR_DATA?.name || '半導體與晶片';

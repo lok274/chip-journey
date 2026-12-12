@@ -74,6 +74,11 @@ async function view(industry, level, failFetch = false) {
       assert.match(doc.title,new RegExp(industry.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
       assert.equal(doc.querySelectorAll('.subject-card').length,3,`${industry.id}/${level}: 卡片未顯示`);
       assert.deepEqual([...doc.querySelectorAll('#reading-map .reading-map-grid a')].map(link => link.hash), ['#subject-1','#subject-2','#subject-3']);
+      assert.equal(doc.querySelectorAll('#reading-map .subject-thumbnail svg[aria-hidden="true"]').length,3,`${industry.id}/${level}: 學科圖解缺失`);
+      if (industry.id === 'solar' && level === 'basic') {
+        assert.equal(doc.querySelectorAll('#subject-2 .subject-example-figure rect').length,12);
+        assert.match(doc.querySelector('#subject-2 figcaption').textContent,/3 排共有 12 塊/);
+      }
       assert.equal(doc.querySelector('.subject-levels [aria-current="page"]').textContent.length > 0,true);
       assert.ok(doc.querySelector('.subject-levels [aria-current="page"]').href.includes(`level=${level}`));
       const cards = [...doc.querySelectorAll('.subject-card')];

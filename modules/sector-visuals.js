@@ -67,9 +67,9 @@
     markets: '<rect x="102" y="82" width="86" height="72" rx="8" fill="#d8e8f4" stroke="#6085a5" stroke-width="3"/><rect x="213" y="82" width="86" height="72" rx="8" fill="#e8e0ca" stroke="#b69251" stroke-width="3"/>',
     oversight: '<rect x="133" y="64" width="134" height="105" rx="9" fill="#e6edf4" stroke="#789bb4" stroke-width="4"/><path d="M154 92h92m-92 24h92m-92 24h64" stroke="#88a6ba" stroke-width="5"/>'
   };
-  function picture(step, done) {
+  function picture(step, done, showBadge = true) {
     const shape = (done ? step.visual.afterSvg : step.visual.beforeSvg) || (done ? symbols : beforeSymbols)[step.visual.kind] || symbols.material;
-    const accent = done ? '<circle cx="330" cy="170" r="18" fill="#2c9d85"/><path d="M320 170l7 7 12-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>' : '';
+    const accent = done && showBadge ? '<circle cx="330" cy="170" r="18" fill="#2c9d85"/><path d="M320 170l7 7 12-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>' : '';
     return `<svg viewBox="0 0 400 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g data-scene>${shape}</g>${accent}</svg>`;
   }
   window.SectorVisuals = Object.freeze({ picture });

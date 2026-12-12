@@ -2,6 +2,23 @@ const {test, expect} = require('./local-site.cjs');
 
 const selected = page => page.locator('[data-reading-panel]:visible');
 
+test('可用圖像直接開啟工序或發展里程碑', async ({page, siteUrl}) => {
+  await page.goto(new URL('solar/', siteUrl).href);
+  const solar = page.locator('.reading-preview-strip');
+  await expect(solar.locator('svg')).toHaveCount(3);
+  await expect(solar).toHaveClass(/reading-preview-flow/);
+  await solar.locator('a').nth(1).press('Enter');
+  await expect(page.locator('#lab')).toBeVisible();
+  await expect(page.locator('#step-nav [aria-current="step"]')).toHaveAttribute('data-step', '4');
+  await page.goto(new URL('finance/', siteUrl).href);
+  await expect(page.locator('.reading-preview-strip svg')).toHaveCount(3);
+  await expect(page.locator('.reading-preview-strip')).not.toHaveClass(/reading-preview-flow/);
+  await page.goto(new URL('solar/development.html', siteUrl).href);
+  await page.locator('.reading-preview-timeline a').last().click();
+  await expect(page.locator('#dev-history')).toBeVisible();
+  await expect(page.locator('#dev-history [data-milestone][aria-pressed="true"]')).toHaveText('2018');
+});
+
 test('目錄只開一個分類，返回與直接網址定位一致', async ({page, siteUrl}) => {
   await page.goto(new URL('catalog.html', siteUrl).href);
   await expect(selected(page)).toHaveCount(1);

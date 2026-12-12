@@ -28,7 +28,30 @@
 .catalog-map .catalog-section-head { align-items: baseline; margin-bottom: 12px; }
 .catalog-map .catalog-section-head h2 { font-size: clamp(20px, 2.5vw, 26px); }
 .catalog-major-nav .reading-map-grid { align-items: stretch; }
-.catalog-map-node { height: 100%; }
+.catalog-major-nav .catalog-map-node {
+  --catalog-art-color: #1d65a9;
+  height: 100%;
+  justify-content: flex-start;
+  gap: 4px;
+}
+.catalog-map-node strong { text-wrap: balance; }
+.catalog-major-nav [data-catalog-major=engineering] { --catalog-art-color: #6a58a4; }
+.catalog-major-nav [data-catalog-major=energy-environment] { --catalog-art-color: #078461; }
+.catalog-major-nav [data-catalog-major=transport-construction] { --catalog-art-color: #a16a18; }
+.catalog-major-nav [data-catalog-major=health-public] { --catalog-art-color: #b65373; }
+.catalog-major-nav [data-catalog-major=consumer-culture] { --catalog-art-color: #7654a4; }
+.catalog-major-nav [data-catalog-major=finance-professional] { --catalog-art-color: #337879; }
+.catalog-map-art {
+  display: block;
+  align-self: center;
+  width: min(100%, 190px);
+  height: clamp(50px, 7vw, 74px);
+  color: color-mix(in srgb, var(--catalog-art-color) 64%, var(--studio-text));
+}
+.catalog-art-wash { fill: color-mix(in srgb, var(--catalog-art-color) 14%, var(--studio-surface)); stroke: none; }
+.catalog-art-fill { fill: var(--studio-surface); }
+.catalog-art-mark { fill: color-mix(in srgb, var(--catalog-art-color) 36%, var(--studio-surface)); }
+.catalog-art-accent { stroke: color-mix(in srgb, var(--catalog-art-color) 80%, var(--studio-text)); }
 .catalog-map-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 7px 0 -6px; }
 .catalog-map-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--studio-blue-text); font-size: 14px; font-weight: 700; text-underline-offset: 3px; }
 .catalog-map a:focus-visible, .catalog-topics a:focus-visible, .catalog-ready:focus-visible { outline: 3px solid var(--studio-blue); outline-offset: 3px; }
@@ -52,6 +75,11 @@ html[data-theme=dark] .catalog-hero h1 { color:var(--studio-text); }
 html[data-theme=dark] .catalog-intro, html[data-theme=dark] .catalog-section-head > p, html[data-theme=dark] .catalog-card p, html[data-theme=dark] .catalog-ready small, html[data-theme=dark] .catalog-sources p, html[data-theme=dark] .catalog-sources li { color:var(--studio-muted); }
 html[data-theme=dark] .catalog-ready-status, html[data-theme=dark] .catalog-sources a, html[data-theme=dark] .catalog-topics a { color:var(--studio-blue-text); }
 html[data-theme=dark] .catalog-topics a { background:var(--studio-blue-soft); }
+@media (min-width: 1100px) {
+  .catalog-major-nav .reading-map-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .catalog-major-nav .reading-map-grid > li:nth-child(3n + 1)::before { content: none; }
+  .catalog-major-nav .reading-map-grid > li:nth-child(4n + 1)::before { content: ""; }
+}
 @media (max-width: 650px) { #catalog-theme { width:auto; font-size:12px; } }
 @media (max-width: 1100px) {
   .catalog-ready-grid, .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

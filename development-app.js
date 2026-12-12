@@ -54,6 +54,39 @@
       links: chapters.map(([id, label]) => ({id, label, element:document.getElementById(id)})).filter(view => view.element)
     })).filter(group => group.links.length);
     const overview = map.create({title:'行業發展圖解', groups});
+    const timeline = document.createElement('figure');
+    timeline.className = 'reading-preview reading-preview-timeline';
+    const guide = document.createElement('figcaption');
+    guide.textContent = '主要轉折 · 選一個里程碑';
+    const ordered = document.createElement('ol');
+    ordered.className = 'reading-preview-strip reading-preview-flow';
+    ordered.setAttribute('role', 'list');
+    const count = data.milestones.length;
+    for (const index of new Set([0, Math.floor((count - 1) / 2), count - 1])) {
+      const milestone = data.milestones[index];
+      if (!milestone) continue;
+      const node = document.createElement('li');
+      const launch = document.createElement('a');
+      launch.href = '#dev-history';
+      launch.className = 'reading-preview-step';
+      const period = document.createElement('strong');
+      period.textContent = milestone.period;
+      const title = document.createElement('span');
+      title.textContent = milestone.title;
+      launch.append(period, title);
+      launch.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showMilestone(index);
+        map.open('dev-history');
+      });
+      node.append(launch);
+      ordered.append(node);
+    }
+    if (ordered.childElementCount) {
+      timeline.append(guide, ordered);
+      overview.querySelector('.reading-map-grid').before(timeline);
+    }
     const navigation = document.createElement('nav');
     const hero = root.querySelector('.dev-hero');
     const oldNav = hero.querySelector('.dev-nav');

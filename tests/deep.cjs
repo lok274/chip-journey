@@ -45,10 +45,15 @@ for (const item of manifest) {
   }
   assert.ok(read(path.join(directory, item.id === 'chip' ? 'chip.html' : 'index.html')).includes('href="deep.html?v=deep-20261203"'), `${item.id}: no entry link`);
   window.matchMedia = () => ({matches:false,addEventListener(){}});
-  for (const file of [source, 'modules/theme.js', 'catalog-theme.js', 'modules/reading-map.js', 'deep-app.js']) window.eval(read(file));
+  for (const file of [source, 'modules/theme.js', 'catalog-theme.js', 'modules/reading-map.js', 'modules/deep-diagram-art.js', 'deep-app.js']) window.eval(read(file));
   document.dispatchEvent(new window.Event('DOMContentLoaded'));
   assert.equal(document.querySelectorAll('.deep-section').length, 4);
   assert.equal(document.querySelectorAll('.deep-nodes li').length, data.diagram.nodes.length);
+  const drawings = [...document.querySelectorAll('.deep-nodes .deep-node-art[aria-hidden="true"]')];
+  assert.equal(drawings.length, data.diagram.nodes.length, `${item.id}: each object or stage has an illustration`);
+  assert.equal(new Set(drawings.map(drawing => drawing.innerHTML)).size, drawings.length, `${item.id}: drawings distinguish nodes`);
+  assert.deepEqual([...document.querySelectorAll('.deep-node-label')].map(label => label.textContent), [...data.diagram.nodes]);
+  assert.equal(document.querySelector('.deep-nodes').tagName, data.diagram.kind === 'flow' ? 'OL' : 'UL');
   assert.equal(document.querySelectorAll('.dev-source-list li').length, data.sources.length);
   assert.ok(document.querySelector('#reading-map #deep-diagram'), `${item.id}: overview contains the industry diagram`);
   assert.equal(document.querySelector('#deep-section-1').hidden, true, `${item.id}: prose chapter hidden on arrival`);
@@ -84,4 +89,4 @@ for (const item of manifest) {
   assert.equal(document.documentElement.dataset.theme, 'dark');
   dom.window.close();
 }
-console.log(`通過：${manifest.length} 個深入教材的資料、連結、情境、答題及主題切換。`);
+console.log(`通過：${manifest.length} 個深入教材的圖像、資料、連結、情境、答題及主題切換。`);
