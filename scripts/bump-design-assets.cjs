@@ -1,7 +1,19 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const {runInNewContext} = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const readingVersion = 'visual-map-20261212';
+const diagramVersion = 'inline-diagram-20261212';
+const diagramDataByIndustry = new Map();
+for (const kind of ['core', 'technical', 'services', 'public']) {
+  const asset = 'data/diagram-' + kind + '.js';
+  const window = {};
+  runInNewContext(fs.readFileSync(path.join(root, asset), 'utf8'), {window});
+  for (const id of Object.keys(window.IndustryDiagrams)) {
+    if (diagramDataByIndustry.has(id)) throw new Error('Duplicate diagram for ' + id);
+    diagramDataByIndustry.set(id, asset);
+  }
+}
 const files = [path.join(root, 'chip.html'), ...fs.readdirSync(root, { withFileTypes: true })
   .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, 'index.html')))
   .map(entry => path.join(root, entry.name, 'index.html'))];
@@ -51,6 +63,22 @@ for (const file of files) {
   const chip = file === path.join(root, 'chip.html');
   const scripts = chip ? ['modules/chip-packaging-game.js', 'modules/basic-reading-map.js'] : ['modules/basic-reading-map.js'];
   html = addReadingAssets(html, prefix, scripts, chip ? ['chip-packaging-game.css'] : []);
+  const id = chip ? 'chip' : path.basename(path.dirname(file));
+  const diagramData = diagramDataByIndustry.get(id);
+  if (!diagramData) throw new Error('Missing diagram for ' + id);
+  const inlineScript = 'modules/inline-industry-diagram.js';
+  const inlineStyle = 'inline-industry-diagram.css';
+  const basic = 'modules/basic-reading-map.js';
+  if (!html.includes(inlineScript)) {
+    const tags = [
+      '<link rel="stylesheet" href="' + prefix + inlineStyle + '?v=' + diagramVersion + '">',
+      ...[diagramData, inlineScript].map(asset =>
+        '<script defer src="' + prefix + asset + '?v=' + diagramVersion + '"></script>')
+    ];
+    const basicTag = '<script defer src="' + prefix + basic + '?v=' + readingVersion + '"></script>';
+    html = html.replace(basicTag, tags.join('\n  ') + '\n  ' + basicTag);
+  }
+  for (const asset of [basic, inlineStyle, diagramData, inlineScript]) html = withVersion(html, asset, diagramVersion);
   fs.writeFileSync(file, html);
 }
 const developmentFiles = [path.join(root, 'development.html'), ...fs.readdirSync(root, { withFileTypes: true })

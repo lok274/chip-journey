@@ -1,0 +1,119 @@
+.inline-diagram {
+  --diagram-gap: clamp(16px, 3vw, 34px);
+  border: 1px solid var(--studio-blue-border);
+}
+.inline-diagram figcaption {
+  margin-bottom: 11px;
+  font-size: clamp(1rem, 2.3vw, 1.25rem);
+  line-height: 1.35;
+}
+.inline-diagram-graph { position: relative; min-width: 0; }
+.inline-diagram[data-kind=cycle] .inline-diagram-graph,
+.inline-diagram[data-solar=true] .inline-diagram-graph { padding-bottom: 24px; }
+.inline-diagram-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--diagram-node-count), minmax(0, 1fr));
+  gap: var(--diagram-gap);
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inline-diagram-steps li { min-width: 0; }
+.inline-diagram[data-kind=branch] .inline-diagram-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 8px;
+}
+.inline-diagram[data-kind=branch] .inline-diagram-steps li:nth-child(-n+2) {
+  grid-row: span 2;
+  align-self: center;
+}
+.inline-diagram-lines,
+.inline-diagram-particles {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.inline-diagram-lines { z-index: 0; color: var(--studio-blue-text); }
+.inline-diagram-particles { z-index: 2; }
+.inline-diagram-wire {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 3 3;
+  stroke-width: 1.6;
+  opacity: .6;
+}
+.inline-diagram-wire.has-flow,
+.inline-diagram-wire.is-travelling {
+  stroke: var(--studio-blue-hover);
+  stroke-dasharray: none;
+  stroke-width: 2.7;
+  opacity: 1;
+}
+.inline-diagram-particle {
+  fill: var(--studio-warning);
+  stroke: var(--studio-surface);
+  stroke-width: 1.5;
+}
+.inline-diagram-node {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 68px;
+  padding: 6px 4px;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(.72rem, 1.4vw, .94rem);
+  line-height: 1.28;
+}
+.inline-diagram-node small { color: var(--studio-muted); font-size: .84em; }
+.inline-diagram-node.is-reached {
+  border-color: var(--studio-blue);
+  background: var(--studio-blue-soft);
+}
+.inline-diagram-node[aria-pressed=true] {
+  box-shadow: inset 0 0 0 1px var(--studio-blue);
+}
+.inline-diagram-node .diagram-house-light { fill: var(--studio-surface); }
+.inline-diagram-node.is-reached .diagram-house-light { fill: #ffca58; }
+.inline-diagram[data-shaded=true] .diagram-sun { opacity: .2; }
+.inline-diagram-status {
+  min-height: 2.7em;
+  margin: 10px 0 6px;
+  color: var(--studio-text);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.inline-diagram-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+.inline-diagram-actions > :is(button, a, label) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  color: var(--studio-blue-text);
+  font-size: .82rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.inline-diagram-actions button {
+  padding: 4px 10px;
+  border: 1px solid var(--studio-blue-border);
+  border-radius: 8px;
+  background: var(--studio-surface);
+}
+.inline-diagram-actions input { accent-color: var(--studio-blue); }
+.inline-diagram :is(button, a, input):focus-visible {
+  outline: 3px solid var(--studio-focus, var(--studio-blue));
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .inline-diagram[data-kind=branch] .inline-diagram-node svg { height: 32px; }
+}

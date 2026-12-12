@@ -2,17 +2,56 @@ const {test, expect} = require('./local-site.cjs');
 
 const selected = page => page.locator('[data-reading-panel]:visible');
 
-test('可用圖像直接開啟工序或發展里程碑', async ({page, siteUrl}) => {
+test('在太陽能圖上追蹤直流變交流，無日照時路徑停止', async ({page, siteUrl}) => {
   await page.goto(new URL('solar/', siteUrl).href);
-  const solar = page.locator('.reading-preview-strip');
-  await expect(solar.locator('svg')).toHaveCount(3);
-  await expect(solar).toHaveClass(/reading-preview-flow/);
-  await solar.locator('a').nth(1).press('Enter');
+  const solar = page.locator('.inline-diagram');
+  await expect(solar.locator('.inline-diagram-node svg')).toHaveCount(3);
+  await solar.getByRole('button', {name:/太陽能板/}).press('Enter');
+  await expect(solar).toHaveAttribute('data-playing', 'true');
+  await expect(solar.locator('.inline-diagram-particle')).toHaveAttribute('visibility', 'visible');
+  await expect(solar).toHaveAttribute('data-active-node', '1');
+  await expect(solar).toHaveAttribute('data-active-node', '2');
+  await expect(solar.getByRole('status')).toContainText('交流電經家居配電');
+  await expect(page.locator('#lab')).toBeHidden();
+  await expect(solar.locator('.inline-diagram-node.is-reached')).toHaveCount(3);
+  await solar.getByRole('checkbox', {name:'有日照'}).uncheck();
+  await expect(solar.getByRole('status')).toContainText('沒有輸出');
+  await expect(solar.locator('.inline-diagram-wire.has-flow')).toHaveCount(0);
+  await expect(solar.getByRole('button', {name:/屋企/})).not.toHaveClass(/is-reached/);
+  await solar.getByRole('link', {name:'查看實驗詳解'}).click();
   await expect(page.locator('#lab')).toBeVisible();
-  await expect(page.locator('#step-nav [aria-current="step"]')).toHaveAttribute('data-step', '4');
+  await expect(page.locator('#step-nav [aria-current="step"]')).toHaveAttribute('data-step', '3');
+});
+
+test('分支只走所選路徑，循環在減少動態效果下仍顯示完整結果', async ({page, siteUrl}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(new URL('finance/', siteUrl).href);
-  await expect(page.locator('.reading-preview-strip svg')).toHaveCount(3);
-  await expect(page.locator('.reading-preview-strip')).not.toHaveClass(/reading-preview-flow/);
+  const graphic = page.locator('.inline-diagram');
+  await expect(graphic).toHaveAttribute('data-kind', 'branch');
+  await graphic.locator('[data-diagram-node="0"]').click();
+  await expect(graphic.getByRole('status')).toContainText('再點一個分支');
+  await graphic.locator('[data-diagram-node="3"]').click();
+  await expect(graphic).toHaveAttribute('data-playing', 'false');
+  await expect(graphic.locator('[data-diagram-node="2"]')).not.toHaveClass(/is-reached/);
+  await expect(graphic.locator('[data-diagram-node="3"]')).toHaveClass(/is-reached/);
+  await expect(graphic.locator('.inline-diagram-wire.has-flow')).toHaveCount(2);
+  await page.goto(new URL('software/', siteUrl).href);
+  await expect(graphic).toHaveAttribute('data-kind', 'cycle');
+  await graphic.locator('[data-diagram-node="1"]').click();
+  await expect(graphic).toHaveAttribute('data-active-node', '1');
+  await expect(graphic.getByRole('status')).toContainText('已完成一圈');
+  await expect(graphic.locator('.inline-diagram-wire.has-flow')).toHaveCount(await graphic.locator('[data-diagram-node]').count());
+});
+
+test('停止圖解播放後可重播，發展里程碑仍可直接開啟', async ({page, siteUrl}) => {
+  await page.goto(new URL('solar/', siteUrl).href);
+  const graphic = page.locator('.inline-diagram');
+  await graphic.locator('[data-diagram-node="0"]').click();
+  await graphic.getByRole('button', {name:'停止播放'}).click();
+  await expect(graphic).toHaveAttribute('data-playing', 'false');
+  await expect(graphic.locator('.inline-diagram-particle')).toHaveAttribute('visibility', 'hidden');
+  await graphic.getByRole('button', {name:'重播'}).click();
+  await expect(graphic).toHaveAttribute('data-active-node', '2');
   await page.goto(new URL('solar/development.html', siteUrl).href);
   await page.locator('.reading-preview-timeline a').last().click();
   await expect(page.locator('#dev-history')).toBeVisible();

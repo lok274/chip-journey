@@ -5,6 +5,7 @@
 ## 程式結構
 
 - `modules/reading-map.js`、`reading-map.css`：目錄、入門、發展、深入及學科共用的圖解和章節切換。原有章節與引用仍以網址片段定位，同頁切換保留當次操作和答題。
+- `modules/inline-industry-diagram.js`、`data/diagram-*.js`：37 個入門頁的原地圖解動畫。每個行業指定自己的流程、分支或回饋循環；太陽能圖可切換日照。
 - `modules/chip-packaging-game.js`：晶片第 09 步的封裝試玩。開始後才載入 3D 模型，無法使用 WebGL 2 時使用相同的 2D 組裝題。Three.js 的版本與授權放在 `vendor/three-r183/`。
 
 - `data/industries.json`：已上線行業的導覽清單；同步與檢查工具共用這份清單。

@@ -10,10 +10,20 @@ const pageUrl = (id, chapter = 'lab') => {
 };
 
 test('37 個入門頁在手機寬度不裁切操作', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
   for (const {id} of industries) {
     await test.step(id, async () => {
       await page.goto(pageUrl(id, ''));
       await expect(page.locator('#reading-map')).toBeVisible();
+      await expect(page.locator('#lab')).toBeHidden();
+      const diagram = page.locator('.inline-diagram');
+      const kind = await diagram.getAttribute('data-kind');
+      expect(['flow','cycle','branch']).toContain(kind);
+      const nodes = diagram.locator('[data-diagram-node]');
+      const count = await nodes.count();
+      expect([3, 4]).toContain(count);
+      await nodes.nth(kind === 'branch' ? 2 : 0).click();
+      await expect(diagram.locator('.inline-diagram-wire.has-flow').first()).toBeAttached();
       await expect(page.locator('#lab')).toBeHidden();
       const buttons = page.locator(id === 'chip' ? '.exploded-layer' : '.sector-overview-option');
       await expect(buttons).toHaveCount(4);
