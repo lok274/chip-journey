@@ -157,9 +157,11 @@
       content.replaceChildren();
       const intro = element('section', null, 'subject-intro');
       intro.append(element('h1', `${industry.name}：學科知識`));
-      intro.append(element('p', selected.id === 'university'
-        ? '選一門學科。睇完基本概念，可以展開「再深入一步」，用例題練習點樣作判斷。'
-        : '選擇程度和學科，先睇圖理解關係，再看行業應用、影片和練習。'));
+      const levelIntro = {
+        university: '選一門學科。睇完基本概念，可以展開「再深入一步」，用例題練習點樣作判斷。',
+        professional: '選一門學科，展開「真實案例與決策」。讀完案例，試揀一個做法，再睇判斷解析。'
+      };
+      intro.append(element('p', levelIntro[selected.id] || '選擇程度和學科，先睇圖理解關係，再看行業應用、影片和練習。'));
       const experiment = selected.id === 'basic' ? window.SubjectExperiments?.[industryId] : null;
       const experimentProgress = window.SubjectExperimentUI?.progress;
       let stampCount;
@@ -250,6 +252,9 @@
         card.append(element('p', item.lesson.application));
         const deepDive = window.SubjectDeepDives?.[`${industryId}:${selected.id}:${index}`];
         if (deepDive) card.append(renderDeepDive(deepDive, data.subjects[index].levels.professional?.topic, card.id));
+        const professionalCase = window.SubjectProfessionalCases?.[`${industryId}:${selected.id}:${index}`];
+        const casePanel = professionalCase && window.SubjectProfessional?.render(professionalCase, card.id);
+        if (casePanel) card.append(casePanel);
         const videoRecord = window.SubjectMedia?.videoFor(industryId, selected.id, index);
         if (videoRecord) {
           const video = window.SubjectMedia?.video(videoRecord, visualData);

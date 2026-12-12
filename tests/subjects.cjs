@@ -141,6 +141,7 @@ const readingMap = fs.readFileSync('modules/reading-map.js','utf8');
 const subjectMedia = fs.readFileSync('modules/subject-media.js','utf8');
 const subjectExperiments = fs.readFileSync('modules/subject-experiments.js','utf8');
 const subjectExploration = fs.readFileSync('modules/subject-exploration.js','utf8');
+const subjectProfessional = fs.readFileSync('modules/subject-professional.js','utf8');
 const learningPath = fs.readFileSync('learning-path.js','utf8');
 const parser = new JSDOM(page);
 const parsedPage = parser.window.document;
@@ -153,13 +154,16 @@ for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/s
   assert.ok(pageScripts.indexOf(asset) >= 0 && pageScripts.indexOf(asset) < pageScripts.indexOf('subjects-app.js'), `學科資料載入次序不正確：${asset}`);
 }
 for (const file of pageScripts.slice(0, pageScripts.indexOf('subjects-app.js'))) {
-  if (file.startsWith('data/subject-deep-dives')) {
+  if (file.startsWith('data/subject-deep-dives') || file.startsWith('data/subject-professional-')) {
     vm.runInNewContext(fs.readFileSync(file, 'utf8'), context, {filename:file});
   }
 }
 const deepDives = context.window.SubjectDeepDives;
 const universityLessons = manifest.flatMap(({id}) => subjects[id].subjects.map((_, index) => `${id}:university:${index}`));
 assert.deepEqual(Object.keys(deepDives).sort(), universityLessons.sort(), '每節大學課程須有一個進階單元');
+const professionalCases = context.window.SubjectProfessionalCases;
+const professionalLessons = manifest.flatMap(({id}) => subjects[id].subjects.map((_, index) => `${id}:professional:${index}`));
+assert.deepEqual(Object.keys(professionalCases).sort(), professionalLessons.sort(), '每節專業實務須有案例和決策練習');
 parser.window.close();
 async function view(industry, level, failFetch = false) {
   const dom = new JSDOM(page,{url:`https://example.org/chip-journey/subjects.html?industry=${industry}&level=${level}`,runScripts:'outside-only'});
@@ -169,11 +173,13 @@ async function view(industry, level, failFetch = false) {
   dom.window.SubjectVideosByLesson = extendedVideos;
   dom.window.SubjectExperiments = experiments;
   dom.window.SubjectDeepDives = deepDives;
+  dom.window.SubjectProfessionalCases = professionalCases;
   dom.window.fetch = async () => failFetch ? {ok:false} : {ok:true,json:async () => manifest};
   dom.window.eval(readingMap);
   dom.window.eval(subjectMedia);
   dom.window.eval(subjectExperiments);
   dom.window.eval(subjectExploration);
+  dom.window.eval(subjectProfessional);
   dom.window.eval(app);
   await new Promise(resolve => setImmediate(resolve));
   return dom;
@@ -210,6 +216,7 @@ async function view(industry, level, failFetch = false) {
     for(const file of pageScripts) dom.window.eval(fs.readFileSync(file,'utf8'));
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(dom.window.document.querySelectorAll('.subject-card').length,3,'學科頁腳本應按 HTML 順序載入');
+    assert.equal(dom.window.document.querySelectorAll('.subject-professional').length,3,'案例資料和決策模組應按 HTML 順序載入');
     dom.window.close();
   }
   for (const industry of manifest) {
@@ -247,7 +254,7 @@ async function view(industry, level, failFetch = false) {
         assert.ok(card.querySelector('.subject-concept-caption')?.textContent.includes(visuals[industry.id][level][index].caption),`${industry.id}/${level}: 缺少讀圖重點`);
         for (const field of fields) assert.ok(card.textContent.includes(lesson[field]),`${industry.id}/${level}: ${field} 沒有呈現`);
         assert.equal(card.querySelectorAll('.subject-video').length,1,`${industry.id}/${level}/${index}: 缺少課節影片`);
-        const deepDive = card.querySelector('.subject-deep-dive');
+        const deepDive = card.querySelector('.subject-deep-dive:not(.subject-professional)');
         if (level === 'university') {
           const record = deepDives[`${industry.id}:${level}:${index}`];
           assert.ok(deepDive && !deepDive.open, `${industry.id}/${index}: 進階內容應可按需展開`);
@@ -269,6 +276,47 @@ async function view(industry, level, failFetch = false) {
           assert.equal(nextUrl.hash, `#${card.id}`);
         } else {
           assert.equal(deepDive, null);
+        }
+        const panel = card.querySelector('.subject-professional');
+        if (level === 'professional') {
+          const {topic, title, caseStudy, steps, decision} = professionalCases[`${industry.id}:${level}:${index}`];
+          assert.equal(topic, lesson.topic, `${industry.id}/${index}: 案例未對應課題`);
+          assert.ok(title.trim());
+          assert.ok(panel && !panel.open);
+          panel.querySelector('summary').click();
+          assert.equal(panel.open, true);
+          assert.match(caseStudy.date, /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/);
+          assert.equal(panel.querySelector('time').dateTime, caseStudy.date);
+          for (const field of ['title','place','facts','limits']) {
+            assert.ok(caseStudy[field]?.trim() && panel.textContent.includes(caseStudy[field]));
+          }
+          const source = panel.querySelector('.subject-professional-source');
+          assert.equal(source.protocol, 'https:');
+          assert.equal(source.getAttribute('href'), caseStudy.source.url);
+          assert.ok(source.textContent.trim());
+          assert.equal(steps.length, 3);
+          for (const step of steps) assert.ok(step.label.trim() && step.text.trim() && panel.textContent.includes(step.text));
+          const form = panel.querySelector('form');
+          assert.ok(decision.prompt.trim() && form.textContent.includes(decision.prompt));
+          const radios = [...form.querySelectorAll('input[type="radio"]')];
+          assert.equal(decision.choices.length, 3);
+          assert.equal(radios.length, 3);
+          assert.equal(new Set(decision.choices.map(choice => choice.label)).size, 3);
+          assert.ok(Number.isInteger(decision.correctIndex) && decision.choices[decision.correctIndex]);
+          assert.ok(decision.takeaway.trim());
+          assert.equal(form.checkValidity(), false);
+          const feedback = form.querySelector('[role="status"]');
+          for (const [option, radio] of radios.entries()) {
+            const choice = decision.choices[option];
+            assert.ok(choice.label.trim() && choice.feedback.trim());
+            radio.click();
+            assert.equal(feedback.textContent, '');
+            form.querySelector('button[type="submit"]').click();
+            assert.ok(feedback.textContent.includes(choice.feedback));
+            assert.equal(feedback.textContent.includes(decision.takeaway), option === decision.correctIndex);
+          }
+        } else {
+          assert.equal(panel, null);
         }
         const details = card.querySelector('.subject-exercise details');
         assert.equal(details.open,false);

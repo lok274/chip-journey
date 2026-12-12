@@ -1,5 +1,34 @@
 const {test, expect} = require('./local-site.cjs');
 
+test('專業案例可用鍵盤作答、改選，換科後各自獨立', async ({page, siteUrl}) => {
+  await page.setViewportSize({width:320,height:800});
+  await page.goto(new URL('subjects.html?industry=chip&level=professional#subject-1', siteUrl).href);
+  const panel = page.locator('#subject-1 .subject-professional');
+  await panel.locator('summary').press('Enter');
+  const submit = panel.getByRole('button', {name:'查看判斷解析'});
+  const feedback = panel.getByRole('status');
+  const radios = panel.getByRole('radio');
+  await submit.press('Enter');
+  await expect(feedback).toBeEmpty();
+  await radios.nth(0).press('Space');
+  await submit.press('Enter');
+  await expect(feedback).toContainText('另一個合理估計已跨越門檻');
+  await radios.nth(0).press('ArrowDown');
+  await expect(radios.nth(1)).toBeChecked();
+  await expect(feedback).toBeEmpty();
+  await submit.press('Enter');
+  await expect(feedback).toContainText('下一步');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.locator('#catalog-theme').click();
+  await expect(feedback).toContainText('下一步');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.locator('.reading-map-toolbar select').selectOption('subject-2');
+  const nextPanel = page.locator('#subject-2 .subject-professional');
+  await nextPanel.locator('summary').press('Enter');
+  await expect(nextPanel.getByRole('radio', {checked:true})).toHaveCount(0);
+  await expect(nextPanel.getByRole('status')).toBeEmpty();
+});
+
 test('五個程度的課節都有可讀圖解，手機切換學科沒有水平裁切', async ({page, siteUrl}) => {
   for (const level of ['basic','intermediate','advanced','university','professional']) {
     await page.goto(new URL(`subjects.html?industry=solar&level=${level}#subject-1`, siteUrl).href);

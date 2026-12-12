@@ -51,6 +51,20 @@
 .subject-deep-dive-answer p { margin-top:8px; }
 .subject-deep-dive-sources a,.subject-deep-dive-next { color:var(--studio-blue-text); text-underline-offset:3px; }
 .subject-deep-dive-next { display:inline-flex; align-items:center; min-height:44px; margin-top:4px; font-weight:800; }
+.subject-professional .subject-deep-dive-content > h4:first-child { margin-top:0; }
+.subject-professional .subject-deep-dive-content > p + p { margin-top:8px; }
+.subject-professional .subject-case-meta { color:var(--studio-muted); font-size:.9rem; }
+.subject-professional-source { color:var(--studio-blue-text); text-underline-offset:3px; }
+.subject-decision { padding:clamp(10px, 3vw, 16px); border:1px solid var(--studio-border); border-radius:10px; background:var(--studio-surface); }
+.subject-decision fieldset { min-inline-size:0; margin:0; padding:0; border:0; }
+.subject-decision legend { padding:0; color:var(--studio-text); font-weight:800; }
+.subject-decision .subject-decision-prompt { margin:6px 0 10px; }
+.subject-decision-option { display:flex; align-items:baseline; gap:10px; min-height:44px; margin:6px 0; padding:10px; border:1px solid var(--studio-border); border-radius:8px; cursor:pointer; }
+.subject-decision-option input { flex:none; margin:0; }
+.subject-decision-submit { min-height:44px; margin-top:8px; padding:8px 14px; border:1px solid var(--studio-blue-text); border-radius:8px; background:var(--studio-surface); color:var(--studio-blue-text); font:inherit; font-weight:800; cursor:pointer; }
+.subject-decision-feedback:not(:empty) { margin-top:12px; padding:10px 12px; border-inline-start:3px solid var(--studio-blue); background:var(--studio-blue-soft); }
+.subject-decision-feedback p + p { margin-top:6px; }
+.subject-decision :is(input,button):focus-visible,.subject-professional-source:focus-visible { outline:3px solid var(--studio-blue); outline-offset:3px; }
 .subject-card p { margin:0; }
 .subject-points { margin:0 0 18px; padding-left:20px; color:var(--studio-muted); line-height:1.6; }
 .subject-concept-figure { margin:0 0 20px; padding:18px; border:1px solid var(--studio-border); border-radius:14px; background:var(--studio-blue-soft); color:var(--studio-text); }
