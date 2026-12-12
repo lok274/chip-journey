@@ -68,6 +68,51 @@
   for (const [id, profile] of Object.entries(profiles)) {
     extra[id] = {subjects: [{subject:profile.subject, levels:Object.fromEntries(levels.map((level,index) => [level, makeLesson(profile,index)]))}]};
   }
+  const basicOverrides = {
+    networks: {
+      example: '假設一張圖片分成三個封包；主路線中斷，但另一路仍可用，封包可以經可用路線到達並按規則重組。',
+      question: '若三個封包只收到兩個，可否立即還原完整圖片？',
+      answer: '不能保證；接收端須按傳送規則取得所需資料並重組。實際系統可能要求重新傳送遺失封包。'
+    },
+    fintech: {
+      example: '假設顧客付款資料已獲授權，商戶系統顯示「待結算」；授權與完成結算是不同狀態。',
+      question: '顯示「授權成功」是否代表商戶已收到款項？',
+      answer: '不一定；仍須核對結算及到帳狀態。實際程序因支付服務及地區而異。'
+    },
+    water: {
+      example: '陽光令地表水蒸發，水蒸氣上升後遇冷凝結成雲，之後可形成降水返回地表。',
+      question: '水蒸氣遇冷凝結成小水滴後，下一步可能發生甚麼？',
+      answer: '小水滴可聚集成雲，並在合適條件下以降水返回地表。'
+    },
+    property: {
+      example: '假設一幅土地在虛構分區圖上標作住宅用途，擬改建商場前須核對適用規劃和批准要求。',
+      question: '土地鄰近車站，是否因此一定可改作商業用途？',
+      answer: '不能；交通方便不等於用途已獲准，仍須核對該地區的規劃、限制和程序。'
+    },
+    education: {
+      example: '學生看過一次解法後能做對原題；教師再給不同情境的新題，才能觀察學生能否運用同一概念。',
+      question: '只做對剛看過答案的原題，能否證明學生已掌握概念？',
+      answer: '不能單靠一次表現判斷；可讓學生自行回想並嘗試新情境，再按解釋和結果給回饋。'
+    },
+    tourism: {
+      example: '假設旅客搜尋 7 月 10 日入住兩晚、一位成人；選好房型和條款後，送出前再次核對日期、人數與總費用。',
+      question: '若入住日期誤設成 7 月 11 日，搜尋結果能否直接用於原來行程？',
+      answer: '不能；應改回正確日期，重新核對房型、條款和費用。'
+    },
+    media: {
+      example: '透明背景標誌要放在不同顏色的海報上；匯出有透明通道的 PNG 可保留透明背景，JPEG 則不支援。',
+      question: '把 PNG 檔名尾端改成 .jpg，是否等於轉成 JPEG？',
+      answer: '不是；只改副檔名不會改變檔案編碼。須用相應格式重新匯出。'
+    },
+    advertising: {
+      example: '同一張海報有標題、主圖和行動提示；加大標題及提高文字對比，能讓重點較易辨認。',
+      question: '若所有文字的字級與顏色都差不多，讀者可能遇到甚麼問題？',
+      answer: '視覺層次不清，讀者較難先找出重點；可用字級、位置和對比建立層次，再測試可讀性。'
+    }
+  };
+  for (const [id, lesson] of Object.entries(basicOverrides)) {
+    Object.assign(extra[id].subjects[0].levels.basic, lesson);
+  }
   const existing = window.IndustrySubjects || {};
   for (const data of Object.values(existing)) {
     for (const subject of data.subjects || []) {

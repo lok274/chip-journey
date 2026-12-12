@@ -107,6 +107,24 @@
       const intro = element('section', null, 'subject-intro');
       intro.append(element('h1', `${industry.name}：學科知識`));
       intro.append(element('p', '選擇程度和學科，先睇圖理解關係，再看行業應用、影片和練習。'));
+      const experiment = selected.id === 'basic' ? window.SubjectExperiments?.[industryId] : null;
+      const experimentProgress = window.SubjectExperimentUI?.progress;
+      let stampCount;
+      let resetStamps;
+      if (experiment && experimentProgress) {
+        const stampSummary = element('div', null, 'subject-stamp-summary');
+        stampCount = element('p');
+        resetStamps = element('button', '清除學科印章');
+        resetStamps.type = 'button';
+        resetStamps.hidden = !experimentProgress.count();
+        resetStamps.addEventListener('click', () => {
+          if (window.confirm('清除呢個瀏覽器已收集嘅全部學科實驗印章？行業學習進度唔會改變。') && !experimentProgress.clear()) {
+            window.alert('瀏覽器暫時無法確認已儲存的印章已清除；重新開頁後可能再次出現。');
+          }
+        });
+        stampSummary.append(stampCount, resetStamps);
+        intro.append(stampSummary);
+      }
       content.append(intro);
       const navigation = element('nav', null, 'subject-levels');
       navigation.setAttribute('aria-label', '選擇學科學習程度');
@@ -135,6 +153,18 @@
         if (references) overview.append(link('繼續學習與參考資料', '#subject-references-heading', 'subject-map-references'));
         content.append(overview);
       }
+      const experimentLink = experiment && overview?.querySelector(`a[href="#subject-${experiment.subjectIndex + 1}"]`);
+      const stampBadge = experimentLink && element('span', null, 'subject-stamp-badge');
+      if (stampBadge) experimentLink.append(stampBadge);
+      if (experiment && experimentProgress) {
+        const updateStamps = () => {
+          stampCount.textContent = `學科探索印章：已收集 ${experimentProgress.count()} / ${Object.keys(window.SubjectExperiments).length}`;
+          if (stampBadge) stampBadge.textContent = experimentProgress.has(industryId) ? '✓ 已收集印章' : '✦ 圖上實驗';
+          resetStamps.hidden = !experimentProgress.count();
+        };
+        document.addEventListener('subject-experiment-progress-change', updateStamps);
+        updateStamps();
+      }
       const views = [];
       for (const [index, item] of lessons.entries()) {
         const card = element('article', null, 'subject-card');
@@ -143,6 +173,9 @@
         card.append(element('h3', item.lesson.topic));
         const visualData = window.SubjectVisuals?.[industryId]?.[selected.id]?.[index];
         const concept = window.SubjectMedia?.diagram(item.lesson.topic, visualData);
+        if (concept && experiment?.subjectIndex === index && experiment.topic === item.lesson.topic) {
+          window.SubjectExperimentUI?.enhance(concept, {industryId, record:experiment, visual:visualData});
+        }
         if (concept) card.append(concept);
         const points = element('ul', null, 'subject-points');
         for (const point of (item.lesson.knowledgePoints || [])) points.append(element('li', point));
