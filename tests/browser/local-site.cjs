@@ -11,7 +11,10 @@ const mime = {
   '.js': 'text/javascript; charset=UTF-8',
   '.mjs': 'text/javascript; charset=UTF-8',
   '.json': 'application/json; charset=UTF-8',
-  '.svg': 'image/svg+xml; charset=UTF-8'
+  '.svg': 'image/svg+xml; charset=UTF-8',
+  '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
+  '.vtt': 'text/vtt; charset=UTF-8'
 };
 
 const test = base.extend({

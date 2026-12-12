@@ -12,8 +12,45 @@ for (const file of ['data/subjects-tech.js','data/subjects-industry.js','data/su
   vm.runInNewContext(fs.readFileSync(file,'utf8'), context, {filename:file});
 }
 vm.runInNewContext(fs.readFileSync('data/subjects-extra.js','utf8'), context, {filename:'data/subjects-extra.js'});
+for (const file of ['data/subject-visuals-tech.js','data/subject-visuals-services.js','data/subject-visuals-public.js']) {
+  vm.runInNewContext(fs.readFileSync(file,'utf8'), context, {filename:file});
+}
+vm.runInNewContext(fs.readFileSync('data/subject-videos.js','utf8'), context, {filename:'data/subject-videos.js'});
 const subjects = context.window.IndustrySubjects;
+const visuals = context.window.SubjectVisuals;
+const videos = context.window.SubjectVideos;
+const videoTopics = {
+  software:'指令與順序', cybersecurity:'帳戶與驗證', networks:'資料與封包', fintech:'付款流程',
+  chip:'導體與絕緣體', electronics:'電路與電流', robotics:'輸入、處理與輸出', aerospace:'力的方向',
+  materials:'材料與成分', sensors:'量度與感測', chemicals:'物質與混合物', solar:'光與能量',
+  renewable:'能量轉換', electricity:'功率與電能', environment:'污染物與濃度', water:'水循環',
+  waste:'有機物與分解', 'agriculture-food':'植物生長', ev:'電池中的離子', logistics:'位置與路線',
+  construction:'力與支撐', property:'土地與用途', biopharma:'細胞與蛋白質',
+  'medical-devices':'量度與單位', education:'注意與記憶', healthcare:'器官與系統', sports:'肌肉與運動',
+  tourism:'搜尋與預訂', 'food-service':'微生物與食物', retail:'需求與選擇', fashion:'纖維與布料',
+  media:'檔案與格式', advertising:'構圖與層次', finance:'百分率與利息', legal:'事實與意見',
+  accounting:'資產與負債', insurance:'風險分擔'
+};
 assert.deepEqual(Object.keys(subjects).sort(), manifest.map(item => item.id).sort());
+assert.deepEqual(Object.keys(visuals).sort(), manifest.map(item => item.id).sort());
+assert.deepEqual(Object.keys(videos).sort(), manifest.map(item => item.id).sort());
+assert.equal(Object.values(videos).filter(record => record.type === 'local').length,7);
+for (const [industry, topic] of Object.entries(videoTopics)) {
+  const record = videos[industry];
+  assert.equal(record.level,'basic',`${industry}: 影片不在中學入門`);
+  assert.equal(subjects[industry].subjects[record.subjectIndex]?.levels.basic.topic,topic,`${industry}: 影片課題配對錯誤`);
+  for (const field of ['title','publisher','language','captionsLabel','focus','before','after','verifiedOn']) {
+    assert.ok(typeof record[field] === 'string' && record[field].trim(),`${industry}: 影片缺少 ${field}`);
+  }
+  if (record.type === 'local') {
+    for (const field of ['src','poster','captions']) assert.ok(fs.existsSync(record[field]),`${industry}: 缺少原創片 ${field}`);
+    assert.ok(fs.readFileSync(record.captions,'utf8').startsWith('WEBVTT'),`${industry}: 字幕格式錯誤`);
+    assert.ok(record.transcript?.length >= 40,`${industry}: 缺少文字稿`);
+  } else {
+    assert.match(record.url,/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}/,`${industry}: 外部片不是已核對的 YouTube 連結`);
+    assert.ok(record.guide?.length >= 10,`${industry}: 英語片欠缺繁體中文導讀`);
+  }
+}
 for (const industry of manifest) {
   const data = subjects[industry.id];
   assert.equal(data.subjects.length,3,`${industry.id}: 每個行業需要三科`);
@@ -24,6 +61,14 @@ for (const industry of manifest) {
     assert.equal(new Set(levels.map(level => item.levels[level].topic)).size,5,`${industry.id}: 層級主題重複`);
     for (const level of levels) {
       const lesson = item.levels[level];
+      const diagram = visuals[industry.id]?.[level]?.[data.subjects.indexOf(item)];
+      assert.ok(diagram && ['flow','compare','cycle','parts','bars'].includes(diagram.kind),`${industry.id}/${level}: 缺少貼題圖解`);
+      assert.ok(Array.isArray(diagram.labels) && diagram.labels.length >= 2 && diagram.labels.length <= 4 && diagram.labels.every(label => typeof label === 'string' && label.trim()),`${industry.id}/${level}: 圖中標籤不足`);
+      assert.ok(typeof diagram.caption === 'string' && diagram.caption.trim().length >= 8,`${industry.id}/${level}: 缺少讀圖重點`);
+      if (diagram.kind === 'bars') {
+        assert.ok(Array.isArray(diagram.values) && diagram.values.length === diagram.labels.length && diagram.values.every(value => Number.isFinite(value) && value >= 0),`${industry.id}/${level}: 數值圖欠缺數值`);
+        assert.ok(typeof diagram.unit === 'string' && diagram.unit && /假設/.test(diagram.caption),`${industry.id}/${level}: 數值圖欠缺單位或示例假設`);
+      }
       for (const field of fields) assert.ok(typeof lesson[field] === 'string' && lesson[field].trim().length >= (field === 'topic' ? 2 : 10),`${industry.id}/${item.subject}/${level}: 缺少 ${field}`);
       assert.ok(Array.isArray(lesson.knowledgePoints) && lesson.knowledgePoints.length >= 3 && lesson.knowledgePoints.every(point => point.trim()),`${industry.id}/${item.subject}/${level}: 知識點不足`);
       assert.notEqual(lesson.example,lesson.question,`${industry.id}/${level}: 練習與例子重複`);
@@ -35,6 +80,7 @@ for (const industry of manifest) {
 const page = fs.readFileSync('subjects.html','utf8');
 const app = fs.readFileSync('subjects-app.js','utf8');
 const readingMap = fs.readFileSync('modules/reading-map.js','utf8');
+const subjectMedia = fs.readFileSync('modules/subject-media.js','utf8');
 const learningPath = fs.readFileSync('learning-path.js','utf8');
 const parser = new JSDOM(page);
 const parsedPage = parser.window.document;
@@ -43,15 +89,18 @@ for (const el of parsedPage.querySelectorAll('script[src],link[rel="stylesheet"]
   const asset=(el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
   assert.ok(fs.existsSync(asset),`學科頁缺少資源：${asset}`);
 }
-for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js','data/subjects-extra.js']) {
+for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js','data/subjects-extra.js','data/subject-visuals-tech.js','data/subject-visuals-services.js','data/subject-visuals-public.js','data/subject-videos.js','modules/subject-media.js']) {
   assert.ok(pageScripts.indexOf(asset) >= 0 && pageScripts.indexOf(asset) < pageScripts.indexOf('subjects-app.js'), `學科資料載入次序不正確：${asset}`);
 }
 parser.window.close();
 async function view(industry, level, failFetch = false) {
   const dom = new JSDOM(page,{url:`https://example.org/chip-journey/subjects.html?industry=${industry}&level=${level}`,runScripts:'outside-only'});
   dom.window.IndustrySubjects = subjects;
+  dom.window.SubjectVisuals = visuals;
+  dom.window.SubjectVideos = videos;
   dom.window.fetch = async () => failFetch ? {ok:false} : {ok:true,json:async () => manifest};
   dom.window.eval(readingMap);
+  dom.window.eval(subjectMedia);
   dom.window.eval(app);
   await new Promise(resolve => setImmediate(resolve));
   return dom;
@@ -73,19 +122,24 @@ async function view(industry, level, failFetch = false) {
       const doc = dom.window.document;
       assert.match(doc.title,new RegExp(industry.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
       assert.equal(doc.querySelectorAll('.subject-card').length,3,`${industry.id}/${level}: 卡片未顯示`);
+      assert.equal(doc.querySelectorAll('.subject-concept-figure').length,3,`${industry.id}/${level}: 課節圖解未顯示`);
+      assert.equal(doc.querySelectorAll('.subject-video').length,level === 'basic' ? 1 : 0,`${industry.id}/${level}: 影片數量錯誤`);
       assert.deepEqual([...doc.querySelectorAll('#reading-map .reading-map-grid a')].map(link => link.hash), ['#subject-1','#subject-2','#subject-3']);
       assert.equal(doc.querySelectorAll('#reading-map .subject-thumbnail svg[aria-hidden="true"]').length,3,`${industry.id}/${level}: 學科圖解缺失`);
       if (industry.id === 'solar' && level === 'basic') {
         assert.equal(doc.querySelectorAll('#subject-2 .subject-example-figure rect').length,12);
-        assert.match(doc.querySelector('#subject-2 figcaption').textContent,/3 排共有 12 塊/);
+        assert.match(doc.querySelector('#subject-2 .subject-example-figure figcaption').textContent,/3 排共有 12 塊/);
       }
       assert.equal(doc.querySelector('.subject-levels [aria-current="page"]').textContent.length > 0,true);
       assert.ok(doc.querySelector('.subject-levels [aria-current="page"]').href.includes(`level=${level}`));
       const cards = [...doc.querySelectorAll('.subject-card')];
       cards.forEach((card,index) => {
         const item = subjects[industry.id].subjects[index], lesson = item.levels[level];
+        const graphic = card.querySelector('.subject-concept-diagram[role="img"]');
+        assert.ok(graphic?.getAttribute('aria-label').includes(lesson.topic),`${industry.id}/${level}: 缺少圖解替代文字`);
+        assert.ok(card.querySelector('.subject-concept-caption')?.textContent.includes(visuals[industry.id][level][index].caption),`${industry.id}/${level}: 缺少讀圖重點`);
         for (const field of fields) assert.ok(card.textContent.includes(lesson[field]),`${industry.id}/${level}: ${field} 沒有呈現`);
-        const details = card.querySelector('details');
+        const details = card.querySelector('.subject-exercise details');
         assert.equal(details.open,false);
         details.querySelector('summary').click();
         assert.equal(details.open,true);

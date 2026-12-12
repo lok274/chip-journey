@@ -1,0 +1,60 @@
+const {test, expect} = require('./local-site.cjs');
+
+test('五個程度的課節都有可讀圖解，手機切換學科沒有水平裁切', async ({page, siteUrl}) => {
+  for (const level of ['basic','intermediate','advanced','university','professional']) {
+    await page.goto(new URL(`subjects.html?industry=solar&level=${level}#subject-1`, siteUrl).href);
+    await expect(page.locator('#subject-1')).toBeVisible();
+    await expect(page.locator('#subject-1 .subject-concept-diagram[role="img"]')).toHaveAttribute('aria-label', /：.+。.+/);
+    await expect(page.locator('#subject-1 .subject-concept-caption')).toContainText('讀圖重點');
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.locator('.reading-map-toolbar select').selectOption('subject-2');
+    await expect(page.locator('#subject-2')).toBeVisible();
+    await expect(page.locator('#subject-1')).toBeHidden();
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+});
+
+test('深色模式的圖解文字及線條仍可辨識', async ({page, siteUrl}) => {
+  await page.goto(new URL('subjects.html?industry=chip&level=basic#subject-1', siteUrl).href);
+  await page.locator('#catalog-theme').click();
+  const colors = await page.locator('#subject-1 .subject-diagram-node').first().evaluate(node => {
+    const style = getComputedStyle(node);
+    return {text:style.color,border:style.borderTopColor,background:style.backgroundColor};
+  });
+  expect(colors.text).not.toBe(colors.background);
+  expect(colors.border).not.toBe(colors.background);
+});
+
+test('原創影片按播放才載入，有繁體字幕與文字稿；換學科便停止', async ({page, siteUrl}) => {
+  const mediaRequests = [];
+  page.on('request', request => { if (request.url().endsWith('/solar.mp4')) mediaRequests.push(request.url()); });
+  await page.goto(new URL('subjects.html?industry=solar&level=basic#subject-1', siteUrl).href);
+  await expect(page.locator('#subject-1 .subject-video')).toBeVisible();
+  expect(mediaRequests).toHaveLength(0);
+  await expect(page.locator('#subject-1 .subject-video-transcript')).toContainText('光伏電池');
+  await page.getByRole('button', {name:/播放影片：光能/}).click();
+  await expect(page.locator('#subject-1 video')).toBeVisible();
+  await expect(page.locator('#subject-1 video track[kind="captions"][srclang="zh-Hant"]')).toHaveCount(1);
+  await expect.poll(() => mediaRequests.length).toBeGreaterThan(0);
+  await page.locator('.reading-map-toolbar select').selectOption('subject-2');
+  await expect(page.locator('#subject-1 video')).toHaveCount(0);
+  await expect(page.locator('#subject-1 .subject-video-play')).not.toHaveAttribute('hidden', '');
+});
+
+test('外部影片按播放才建立播放器，並保留原片連結', async ({page, siteUrl}) => {
+  const thirdPartyRequests = [];
+  await page.route('https://www.youtube-nocookie.com/**', async route => {
+    thirdPartyRequests.push(route.request().url());
+    await route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>video test</title>'});
+  });
+  await page.goto(new URL('subjects.html?industry=networks&level=basic#subject-3', siteUrl).href);
+  const section = page.locator('#subject-3 .subject-video');
+  await expect(section).toBeVisible();
+  expect(thirdPartyRequests).toHaveLength(0);
+  await expect(section.getByRole('link', {name:'在原網站開啟影片'})).toHaveAttribute('href',/^https:\/\/www\.youtube\.com\/watch/);
+  await section.getByRole('button', {name:/播放影片/}).press('Enter');
+  await expect(section.locator('iframe')).toHaveAttribute('src',/youtube-nocookie\.com\/embed/);
+  await expect.poll(() => thirdPartyRequests.length).toBeGreaterThan(0);
+  await page.locator('.reading-map-toolbar select').selectOption('subject-1');
+  await expect(section.locator('iframe')).toHaveCount(0);
+});

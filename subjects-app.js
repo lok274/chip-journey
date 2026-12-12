@@ -106,7 +106,7 @@
       content.replaceChildren();
       const intro = element('section', null, 'subject-intro');
       intro.append(element('h1', `${industry.name}：學科知識`));
-      intro.append(element('p', '選擇程度和學科，查看知識點、例題及練習。'));
+      intro.append(element('p', '選擇程度和學科，先睇圖理解關係，再看行業應用、影片和練習。'));
       content.append(intro);
       const navigation = element('nav', null, 'subject-levels');
       navigation.setAttribute('aria-label', '選擇學科學習程度');
@@ -141,13 +141,21 @@
         card.id = `subject-${index + 1}`;
         card.append(element('h2', item.subject));
         card.append(element('h3', item.lesson.topic));
+        const visualData = window.SubjectVisuals?.[industryId]?.[selected.id]?.[index];
+        const concept = window.SubjectMedia?.diagram(item.lesson.topic, visualData);
+        if (concept) card.append(concept);
         const points = element('ul', null, 'subject-points');
         for (const point of (item.lesson.knowledgePoints || [])) points.append(element('li', point));
-        card.append(points);
         card.append(element('h4', '先理解'));
         card.append(element('p', item.lesson.explanation));
+        card.append(points);
         card.append(element('h4', '行業怎樣用'));
         card.append(element('p', item.lesson.application));
+        const videoRecord = window.SubjectVideos?.[industryId];
+        if (selected.id === videoRecord?.level && videoRecord.subjectIndex === index) {
+          const video = window.SubjectMedia?.video(videoRecord, visualData);
+          if (video) card.append(video);
+        }
         const example = element('div', null, 'subject-example');
         example.append(element('h4', '一步一步看例子'));
         const visual = workedVisual(item.lesson.topic);
