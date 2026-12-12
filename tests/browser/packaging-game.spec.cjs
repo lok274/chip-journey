@@ -8,7 +8,10 @@ const entries = [
   ['電動車電池冷卻', 'ev/index.html#ev-cooling-game', '#ev-cooling-game', '4'],
   ['機械臂避障', 'robotics/index.html#robotics-transfer-game', '#robotics-transfer-game', '3'],
   ['物流裝車', 'logistics/index.html#logistics-loading-game', '#logistics-loading-game', '5'],
-  ['橋面支撐', 'construction/index.html#construction-bridge-game', '#construction-bridge-game', '3']
+  ['橋面支撐', 'construction/index.html#construction-bridge-game', '#construction-bridge-game', '3'],
+  ['水務配水', 'water/index.html#water-distribution-game', '#water-distribution-game', '2'],
+  ['織布穿梭', 'fashion/index.html#fashion-weaving-game', '#fashion-weaving-game', '2'],
+  ['鏡頭取景', 'media/index.html#media-framing-game', '#media-framing-game', '2']
 ];
 
 function press(game, action, value) {
@@ -26,7 +29,7 @@ async function canvasPoint(canvas, [x, y]) {
   return {x: bounds.x + x * bounds.width, y: bounds.y + y * bounds.height};
 }
 
-test('目錄六個遊戲連結開啟正確工序，3D 資源在開始前保持未載入', async ({page, siteUrl}) => {
+test('目錄九個遊戲連結開啟正確工序，3D 資源在開始前保持未載入', async ({page, siteUrl}) => {
   const requests = [];
   page.on('request', request => requests.push(request.url()));
   for (const [label, path, id, step] of entries) {
@@ -43,7 +46,9 @@ test('目錄六個遊戲連結開啟正確工序，3D 資源在開始前保持�
   }
   await page.setViewportSize({width: 320, height: 790});
   await page.goto(new URL('catalog.html', siteUrl).href);
-  await expect(page.getByRole('navigation', {name: '3D 小遊戲'}).getByRole('link')).toHaveCount(6);
+  const links = page.getByRole('navigation', {name: '3D 小遊戲'}).getByRole('link');
+  await expect(links).toHaveCount(9);
+  expect(await links.last().evaluate(link => link.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
   await noOverflow(page, 320);
 });
 
@@ -301,6 +306,98 @@ test('橋面受壓下彎，3D 中斷後可用 2D 加支撐並重測三點', asyn
   }
   await expect(game).toHaveAttribute('data-bridge-result', 'pass');
   await expect(game.locator('[data-bridge-feedback]')).toContainText(/達標|過關|完成/);
+  await noOverflow(page, 320);
+});
+
+test('配水回流會令漏水持續，隔離水管後可保留兩區供應', async ({page, siteUrl}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(new URL(entries[6][1], siteUrl).href);
+  const game = page.locator(entries[6][2]);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
+  await expect(game).toHaveAttribute('data-render-mode', '3d');
+  const canvas = game.locator('canvas');
+  const initial = await canvas.screenshot();
+  await press(game, 'test');
+  await expect(game).toHaveAttribute('data-water-result', 'blocked');
+  await expect(game).toHaveAttribute('data-water-leak', 'yes');
+  await press(game, 'valve', 'inlet');
+  const bypass = await canvasPoint(canvas, [.6542, .4593]);
+  await page.mouse.click(bypass.x, bypass.y);
+  await expect(game.locator('button[data-action="valve"][data-value="bypass"]')).toHaveAttribute('aria-pressed', 'true');
+  await press(game, 'test');
+  await expect(game).toHaveAttribute('data-water-result', 'blocked');
+  await expect(game).toHaveAttribute('data-water-leak', 'yes');
+  await expect(game.locator('[data-water-feedback]')).toContainText('另一邊返到漏點');
+  await press(game, 'valve', 'outlet');
+  await press(game, 'test');
+  await expect(game).toHaveAttribute('data-water-result', 'pass');
+  for (const side of ['north', 'south']) await expect(game).toHaveAttribute('data-water-' + side, 'yes');
+  await expect(game).toHaveAttribute('data-water-leak', 'no');
+  expect((await canvas.screenshot()).equals(initial)).toBe(false);
+  await game.getByRole('button', {name: '切換至 2D'}).press('Enter');
+  await expect(game).toHaveAttribute('data-water-result', 'pass');
+});
+
+test('織布可抽回重複穿過嘅緯線，再交替織完四行', async ({page, siteUrl}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(new URL(entries[7][1], siteUrl).href);
+  const game = page.locator(entries[7][2]);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
+  await expect(game).toHaveAttribute('data-render-mode', '3d');
+  const canvas = game.locator('canvas');
+  const initial = await canvas.screenshot();
+  const lever = await canvasPoint(canvas, [.327, .7132]);
+  await page.mouse.click(lever.x, lever.y);
+  await expect(game).toHaveAttribute('data-weaving-group', 'odd');
+  const shuttle = await canvasPoint(canvas, [.2258, .2734]);
+  await page.mouse.click(shuttle.x, shuttle.y);
+  await expect(game).toHaveAttribute('data-weaving-count', '1');
+  await press(game, 'group', 'odd');
+  await press(game, 'weave');
+  await expect(game).toHaveAttribute('data-weaving-result', 'error');
+  await expect(game).toHaveAttribute('data-weaving-count', '2');
+  expect((await canvas.screenshot()).equals(initial)).toBe(false);
+  await canvas.evaluate(canvas => canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(game).toHaveAttribute('data-render-mode', '2d');
+  await expect(game).toHaveAttribute('data-weaving-result', 'error');
+  await press(game, 'undo');
+  await expect(game).toHaveAttribute('data-weaving-count', '1');
+  for (const group of ['even', 'odd', 'even']) {
+    await press(game, 'group', group);
+    await press(game, 'weave');
+  }
+  await expect(game).toHaveAttribute('data-weaving-result', 'pass');
+  await expect(game).toHaveAttribute('data-weaving-count', '4');
+});
+
+test('鏡頭可由遮擋改為合格取景，窄角裁切會有另一種提示', async ({page, siteUrl}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(new URL(entries[8][1], siteUrl).href);
+  const game = page.locator(entries[8][2]);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
+  await expect(game).toHaveAttribute('data-render-mode', '3d');
+  const canvas = game.locator('canvas');
+  const preview = await canvasPoint(canvas, [.75, .25]);
+  await page.mouse.click(preview.x, preview.y);
+  await expect(game).toHaveAttribute('data-media-view', 'shot');
+  await press(game, 'check');
+  await expect(game).toHaveAttribute('data-media-result', 'blocked');
+  const blocked = await canvas.screenshot();
+  await press(game, 'view', 'set');
+  const sidePad = await canvasPoint(canvas, [.5263, .9061]);
+  await page.mouse.click(sidePad.x, sidePad.y);
+  await expect(game).toHaveAttribute('data-media-position', 'side');
+  await press(game, 'view', 'shot');
+  await press(game, 'lens', 'tight');
+  await press(game, 'check');
+  await expect(game).toHaveAttribute('data-media-result', 'cropped');
+  await press(game, 'lens', 'wide');
+  await press(game, 'check');
+  await expect(game).toHaveAttribute('data-media-result', 'pass');
+  expect((await canvas.screenshot()).equals(blocked)).toBe(false);
+  await game.getByRole('button', {name: '切換至 2D'}).press('Enter');
+  await expect(game).toHaveAttribute('data-media-result', 'pass');
+  await page.setViewportSize({width: 320, height: 760});
   await noOverflow(page, 320);
 });
 

@@ -186,8 +186,13 @@
 
 .mini-game-directory a:hover { border-color: var(--studio-blue); }
 
-@container game-links (min-width: 37rem) {
+@container game-links (min-width: 17rem) {
   .mini-game-directory ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container game-links (max-width: 27rem) {
+  .mini-game-directory a { padding-inline: 8px; font-size: .9rem; }
+  .mini-game-directory a span { word-break: keep-all; }
 }
 
 .mini-game-results {

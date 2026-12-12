@@ -4,7 +4,10 @@ const gameForIndustry = {
   ev: () => import('./ev-cooling-game.mjs').then(module => module.evCoolingGame),
   robotics: () => import('./robotics-transfer-game.mjs').then(module => module.roboticsTransferGame),
   logistics: () => import('./logistics-loading-game.mjs').then(module => module.logisticsLoadingGame),
-  construction: () => import('./construction-bridge-game.mjs').then(module => module.constructionBridgeGame)
+  construction: () => import('./construction-bridge-game.mjs').then(module => module.constructionBridgeGame),
+  water: () => import('./water-distribution-game.mjs').then(module => module.waterDistributionGame),
+  fashion: () => import('./fashion-weaving-game.mjs').then(module => module.fashionWeavingGame),
+  media: () => import('./media-framing-game.mjs').then(module => module.mediaFramingGame)
 };
 
 function mountGame(game) {
