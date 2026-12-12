@@ -27,20 +27,26 @@
       <rect class="solar-assembly-frame-inner" x="31" y="60" width="298" height="123" rx="6"/>
       <rect class="solar-assembly-tray" x="20" y="221" width="320" height="119" rx="12"/>
       ${connections}
+      <path data-solar-fault class="solar-assembly-fault" visibility="hidden"/>
       <path data-solar-wire-preview class="solar-assembly-wire-preview" visibility="hidden"/>
     </svg>`;
   }
 
-  function render(root) {
+  function render(root, wiringChallenge) {
+    const helpId = wiringChallenge ? 'solar-wiring-help' : 'solar-assembly-help';
     root.innerHTML = `<div class="solar-assembly">
-      <strong>親手組裝太陽能板</strong>
-      <ol class="solar-assembly-steps" aria-label="組裝階段">
+      <strong>${wiringChallenge ? '搵出串聯路徑斷開嘅位置' : '親手組裝太陽能板'}</strong>
+      ${wiringChallenge ? '' : `<ol class="solar-assembly-steps" aria-label="組裝階段">
         <li data-assembly-phase="cells">放入電池片</li>
         <li data-assembly-phase="wires">接好導線</li>
         <li data-assembly-phase="cover">蓋上保護層</li>
-      </ol>
-      <p class="solar-assembly-help" id="solar-assembly-help">拖動零件或接點。亦可先點選起點，再點目的地。</p>
-      <div class="solar-assembly-viewport"><div class="solar-assembly-board" role="group" aria-label="太陽能板組裝檯" aria-describedby="solar-assembly-help">
+      </ol>`}
+      <p class="solar-assembly-help" id="${helpId}">${wiringChallenge ? '由標出嘅接點拖線去另一端，或者先點起點，再點要連接嘅接點。' : '拖動零件或接點。亦可先點選起點，再點目的地。'}</p>
+      ${wiringChallenge ? `<div class="solar-power-result">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path class="solar-power-bulb" d="M13 23a11 11 0 1 1 14 0c-2 2-2 4-2 6H15c0-2 0-4-2-6Z"/><path d="M16 34h8" stroke-linecap="round"/></svg>
+        <span><b>測試燈</b><span data-solar-power-label></span></span>
+      </div>` : ''}
+      <div class="solar-assembly-viewport"><div class="solar-assembly-board" role="group" aria-label="${wiringChallenge ? '太陽能串聯挑戰板' : '太陽能板組裝檯'}" aria-describedby="${helpId}">
         ${equipment()}
         <span class="solar-assembly-label" style="${position([180,29])}" aria-hidden="true">組裝定位框</span>
         <span class="solar-assembly-label solar-assembly-tray-label" style="${position([180,209])}" aria-hidden="true">零件托盤</span>
@@ -56,13 +62,18 @@
         <span class="solar-assembly-board-note" aria-hidden="true"></span>
       </div></div>
       <p class="solar-assembly-status" role="status" tabindex="-1"></p>
-      <div class="solar-assembly-actions"><button type="button" data-solar-reset>重新組裝</button></div>
-      <p class="micro-note">定位框用嚟示意電池擺位。常見晶矽組件喺封裝後先裝上外框。<a href="https://www.energy.gov/cmei/systems/solar-photovoltaic-manufacturing-basics" target="_blank" rel="noopener noreferrer">光伏組件製造說明</a></p>
+      <div class="solar-assembly-actions">
+        <button type="button" data-solar-reset>${wiringChallenge ? '重做接線挑戰' : '重新組裝'}</button>
+        ${wiringChallenge ? '<button type="button" data-solar-show-fault>試一次錯接</button><button type="button" data-solar-remove-fault hidden>移除錯線</button>' : ''}
+      </div>
+      ${wiringChallenge
+        ? '<p class="micro-note">圖中假設有日照，用一條冇旁路嘅串聯線同測試燈示意。<a href="https://www.energy.gov/cmei/systems/articles/pv-cells-101-primer-solar-photovoltaic-cell" target="_blank" rel="noopener noreferrer">美國能源部光伏原理</a></p>'
+        : '<p class="micro-note">定位框用嚟示意電池擺位。常見晶矽組件喺封裝後先裝上外框。<a href="https://www.energy.gov/cmei/systems/solar-photovoltaic-manufacturing-basics" target="_blank" rel="noopener noreferrer">光伏組件製造說明</a></p>'}
     </div>`;
   }
 
-  function mount(root, {done = false, complete} = {}) {
-    render(root);
+  function mount(root, {done = false, complete, wiringChallenge = false} = {}) {
+    render(root, wiringChallenge);
     root.dataset.mode = 'solar-assembly';
     const controller = new AbortController();
     const listen = (target, name, callback) => target.addEventListener(name, callback, {signal:controller.signal});
@@ -76,21 +87,27 @@
     const leads = [...root.querySelectorAll('[data-solar-wire]')];
     const phases = [...root.querySelectorAll('[data-assembly-phase]')];
     const wirePreview = root.querySelector('[data-solar-wire-preview]');
+    const faultPath = root.querySelector('[data-solar-fault]');
+    const faultButton = root.querySelector('[data-solar-show-fault]');
+    const removeFault = root.querySelector('[data-solar-remove-fault]');
+    const powerLabel = root.querySelector('[data-solar-power-label]');
     const cover = root.querySelector('[data-solar-cover]');
     const coverTarget = root.querySelector('[data-solar-cover-target]');
     const fittedCover = root.querySelector('.solar-assembly-cover-fitted');
     const reset = root.querySelector('[data-solar-reset]');
     const session = sessions.get(root);
     let recorded = done || session?.recorded || false;
-    let placed = session?.placed ?? cells.map((_, index) => done ? index : null);
-    let connected = session?.connected ?? (done ? wires.length : 0);
+    let placed = session?.placed ?? cells.map((_, index) => done || wiringChallenge ? index : null);
+    let connected = session?.connected ?? (done ? wires.length : wiringChallenge ? wires.length - 1 : 0);
     let covered = session?.covered ?? done;
+    let fault = session?.fault;
+    let hint = session?.hint ?? false;
     let selected;
     let drag;
     let ignoredClick;
 
     function currentPhase() {
-      if (covered) return 'done';
+      if (covered || wiringChallenge && connected === wires.length) return 'done';
       if (placed.includes(null)) return 'cells';
       return connected < wires.length ? 'wires' : 'cover';
     }
@@ -101,6 +118,12 @@
     }
 
     function instructions(phase) {
+      if (wiringChallenge) {
+        if (phase === 'done') return '修正成功。串聯回路接通，測試燈亮起。';
+        if (fault) return `測試燈熄咗。錯線跨過要接嘅一段，指定回路仍然斷開。移除錯線，再由接點 ${connected + 1} 接去接點 ${connected + 2}。`;
+        return hint ? `錯線已移除，測試燈仍然熄。由接點 ${connected + 1} 接去接點 ${connected + 2} 再測一次。`
+          : '測試燈未亮。揀另一端，補返串聯路徑留空嗰一段。';
+      }
       if (phase === 'cells') return `將六片電池放入框架嘅空格。已放入 ${countText(placed.filter(slot => slot !== null).length, cells.length)} 片。`;
       if (phase === 'wires') return `由接點 ${connected + 1} 接去接點 ${connected + 2}。已接好 ${countText(connected, wires.length)} 段。`;
       if (phase === 'cover') return '接線已完成。將托盤上嘅保護層移到框架，對齊後放下。';
@@ -131,23 +154,37 @@
       terminals.forEach((terminal, index) => {
         terminal.hidden = phase !== 'wires';
         terminal.setAttribute('aria-pressed', String(selected === terminal));
-        terminal.toggleAttribute('data-next', phase === 'wires' && wires[connected].to === index);
+        terminal.toggleAttribute('data-next', phase === 'wires' && wires[connected].to === index && (!wiringChallenge || hint));
         terminal.toggleAttribute('data-origin', phase === 'wires' && wires[connected].from === index);
       });
       leads.forEach((lead, index) => lead.setAttribute('visibility', index < connected ? 'visible' : 'hidden'));
       cover.hidden = phase !== 'cover';
       cover.setAttribute('aria-pressed', String(selected === cover));
       coverTarget.hidden = phase !== 'cover';
-      fittedCover.hidden = phase !== 'done';
+      fittedCover.hidden = phase !== 'done' || wiringChallenge;
       tray.textContent = phase === 'cover' ? '保護材料托盤' : '電池片托盤';
       tray.hidden = phase !== 'cells' && phase !== 'cover';
-      note.textContent = phase === 'wires' ? `接線次序 ${connected + 1} → ${connected + 2}` : phase === 'done' ? '已封裝組件' : '';
+      note.textContent = phase === 'wires' && (!wiringChallenge || hint) ? `接線次序 ${connected + 1} → ${connected + 2}`
+        : phase === 'done' ? wiringChallenge ? '串聯路徑已接通' : '已封裝組件' : '';
+      if (wiringChallenge) {
+        root.dataset.solarOutput = phase === 'done' ? 'live' : fault ? 'fault' : 'open';
+        powerLabel.textContent = phase === 'done' ? '亮起 · 有示意供電' : '熄咗 · 無示意供電';
+        faultButton.hidden = Boolean(fault);
+        faultButton.textContent = phase === 'done' ? '再試錯接，睇吓燈點變' : '試一次錯接';
+        removeFault.hidden = !fault;
+        faultPath.setAttribute('visibility', fault ? 'visible' : 'hidden');
+        if (fault) {
+          const [fromX, fromY] = boardSlots[fault.from], [toX, toY] = boardSlots[fault.to];
+          faultPath.setAttribute('d', `M${fromX} ${fromY}L${toX} ${toY}`);
+        }
+      }
     }
 
     function choose(button, keyboard) {
       const phase = currentPhase();
+      if (wiringChallenge && fault) { announce(instructions(phase), true); return; }
       if (phase === 'wires' && button !== terminals[wires[connected].from]) {
-        announce(`請先揀接點 ${connected + 1}，再接去接點 ${connected + 2}。`, true);
+        announce(wiringChallenge && !hint ? '先揀圖中標出嘅起點。' : `請先揀接點 ${connected + 1}，再接去接點 ${connected + 2}。`, true);
         return;
       }
       const changed = selected !== button;
@@ -158,8 +195,8 @@
         announce('已揀電池片。揀框架內任何一格未放電池嘅位置。');
         if (keyboard) slots.find(slot => !slot.hidden)?.focus();
       } else if (phase === 'wires') {
-        announce(`已揀接點 ${connected + 1}。而家揀接點 ${connected + 2}。`);
-        if (keyboard) terminals[wires[connected].to].focus();
+        announce(wiringChallenge ? '已揀起點。而家揀要接嘅另一端。' : `已揀接點 ${connected + 1}。而家揀接點 ${connected + 2}。`);
+        if (keyboard) (wiringChallenge && !hint ? terminals.find(terminal => terminal !== button) : terminals[wires[connected].to]).focus();
       } else {
         announce('已揀保護層。揀框架上嘅保護層位置。');
         if (keyboard) coverTarget.focus();
@@ -168,6 +205,18 @@
 
     function place(source, target, keyboard) {
       const phase = currentPhase();
+      if (wiringChallenge && phase === 'wires') {
+        if (fault) { announce(instructions(phase), true); return false; }
+        if (source === terminals[wires[connected].from] && terminals.includes(target) && source !== target && target !== terminals[wires[connected].to]) {
+          fault = { from:Number(source.dataset.solarTerminal), to:Number(target.dataset.solarTerminal) };
+          hint = true;
+          selected = undefined;
+          sync();
+          announce(instructions(phase), true);
+          if (keyboard) removeFault.focus();
+          return false;
+        }
+      }
       if (phase === 'cells' && cells.includes(source) && slots.includes(target) && !target.hidden) {
         placed[Number(source.dataset.solarCell)] = Number(target.dataset.solarSlot);
       } else if (phase === 'wires' && source === terminals[wires[connected].from] && target === terminals[wires[connected].to]) {
@@ -217,18 +266,33 @@
 
     listen(root, 'click', event => {
       const button = event.target.closest('button');
-      if (!button || drag || !board.contains(button) && button !== reset) return;
+      if (!button || drag || !board.contains(button) && ![reset, faultButton, removeFault].includes(button)) return;
       if (ignoredClick === button && event.detail > 0) { ignoredClick = undefined; return; }
       const keyboard = event.detail === 0;
       if (button === reset) {
         clearDrag(true);
-        placed = cells.map(() => null);
-        connected = 0;
+        placed = cells.map((_, index) => wiringChallenge ? index : null);
+        connected = wiringChallenge ? wires.length - 1 : 0;
         covered = false;
+        fault = undefined;
+        hint = false;
         selected = undefined;
         sync();
-        announce(instructions('cells'));
-        if (keyboard) cells[0].focus();
+        announce(instructions(currentPhase()));
+        if (keyboard) (wiringChallenge ? terminals[wires[connected].from] : cells[0]).focus();
+        return;
+      }
+      if (wiringChallenge && button === faultButton && !fault) {
+        if (currentPhase() === 'done') connected = wires.length - 1;
+        const {from,to} = wires[connected];
+        place(terminals[from], terminals.find((_, index) => index !== from && index !== to), keyboard);
+        return;
+      }
+      if (wiringChallenge && button === removeFault && fault) {
+        fault = undefined;
+        sync();
+        announce(instructions(currentPhase()));
+        if (keyboard) terminals[wires[connected].from].focus();
         return;
       }
       if (terminals.includes(button) && selected && selected !== button) { place(selected, button, keyboard); return; }
@@ -244,7 +308,7 @@
       const source = event.target.closest('[data-solar-cell], [data-solar-terminal], [data-solar-cover]');
       if (!source || source.disabled || source.hidden) return;
       ignoredClick = undefined;
-      if (terminals.includes(source) && source !== terminals[wires[connected].from]) return;
+      if (terminals.includes(source) && (fault || source !== terminals[wires[connected].from])) return;
       const [x, y] = sourcePosition(source);
       drag = {source, pointer:event.pointerId, clientX:event.clientX, clientY:event.clientY, x, y, moved:false};
       source.setPointerCapture?.(event.pointerId);
@@ -300,10 +364,11 @@
     listen(document, 'reading-viewchange', event => {
       if (event.detail.id !== 'lab') clearDrag(true);
     });
+    listen(root, 'labmodechange', event => { if (!event.detail.visible) clearDrag(true); });
     return () => {
       clearDrag(true);
       controller.abort();
-      sessions.set(root, {placed, connected, covered, recorded});
+      sessions.set(root, {placed, connected, covered, recorded, fault, hint});
       delete root.dataset.solarPhase;
       delete root.dataset.solarPlaced;
       delete root.dataset.solarWires;

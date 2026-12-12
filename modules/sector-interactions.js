@@ -477,6 +477,7 @@
     if (state.markup) root.innerHTML = state.markup;
     else if (scene.mode === 'sequence') paintOrder(root, state);
     if (!root.dataset.simBound) {
+      root.addEventListener('labmodechange', event => { if (!event.detail.visible) cancel(root); });
       root.addEventListener('click', event => interact(root, event));
       root.addEventListener('pointerdown', event => startDrag(root, event));
       root.addEventListener('pointermove', event => updateDrag(root, event));

@@ -336,6 +336,7 @@
       origins[0].focus({preventScroll:true});
     }, {signal});
     document.addEventListener('reading-viewchange', event => { if (event.detail.id !== 'lab') suspend(); }, {signal});
+    root.addEventListener('labmodechange', event => { if (!event.detail.visible) suspend(); }, {signal});
     render();
     return () => { suspend(); controller.abort(); };
   }

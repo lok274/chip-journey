@@ -1,0 +1,146 @@
+.challenge-mode-switch {
+  --challenge-accent: var(--studio-blue-text);
+  display: inline-flex;
+  align-self: start;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--studio-border);
+  border-radius: 11px;
+  background: var(--studio-surface);
+}
+
+.challenge-mode-switch button,
+#challenge-lab button:not(.solar-assembly-board button) {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--studio-blue-border);
+  border-radius: 8px;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.challenge-mode-switch button { border-color: transparent; }
+.challenge-mode-switch button[aria-pressed=true] {
+  border-color: var(--studio-blue);
+  background: var(--studio-blue-soft);
+  color: var(--studio-text);
+}
+
+.challenge-mode-switch button:focus-visible,
+#challenge-lab button:focus-visible {
+  outline: 3px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+
+#challenge-lab {
+  --challenge-fault: #a13129;
+  --challenge-pass: #006750;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  color: var(--studio-text);
+}
+
+:root[data-theme=dark] #challenge-lab {
+  --challenge-fault: #ffad9d;
+  --challenge-pass: #77ddbf;
+}
+
+#challenge-lab [hidden], #challenge-lab[hidden],
+.studio-visualized .visual-stage[data-challenge-active] #micro-lab,
+.visual-stage[data-challenge-active] .visual-caption,
+#lab[data-challenge-active] #action-button,
+#lab[data-challenge-active] #quick-next {
+  display: none;
+}
+
+#challenge-lab h4, .challenge-heading p { margin: 0; }
+.challenge-heading h4 { font-size: 19px; }
+.challenge-heading p { margin-top: 4px; color: var(--studio-muted); font-size: 13px; }
+
+.challenge-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(28px, 11%, 56px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px;
+  margin: 12px 0;
+  border: 1px solid var(--stage-border);
+  border-radius: 12px;
+  background: var(--stage-bg);
+}
+
+.challenge-node {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--stage-border);
+  border-radius: 9px;
+  background: var(--studio-surface);
+  overflow-wrap: anywhere;
+}
+
+.challenge-node small { color: var(--studio-muted); font-weight: 800; }
+.challenge-node strong { font-size: 14px; line-height: 1.5; }
+.challenge-node-output { outline: 1px solid transparent; outline-offset: -2px; }
+.challenge-connector {
+  align-self: center;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--studio-blue-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.challenge-connector [data-connection=broken],
+.challenge-flow[data-state=fault] [data-connection=normal] { display: none; }
+.challenge-flow[data-state=fault] [data-connection=broken] { display: initial; stroke: var(--challenge-fault); }
+.challenge-flow[data-state=fault] .challenge-node-output,
+.challenge-flow[data-state=fault] [data-challenge-marker] { color: var(--challenge-fault); outline-color: var(--challenge-fault); }
+.challenge-flow[data-state=fixed] .challenge-connector { stroke: var(--challenge-pass); }
+.challenge-flow[data-state=fixed] .challenge-node-output,
+.challenge-flow[data-state=fixed] [data-challenge-marker] { color: var(--challenge-pass); outline-color: var(--challenge-pass); }
+
+.challenge-choices, .challenge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: start;
+}
+
+.challenge-choices button { flex: 1 1 150px; text-align: start; }
+.challenge-feedback { margin: 9px 0; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.challenge-feedback:empty { margin: 0; }
+#challenge-lab button.challenge-action { color: var(--studio-text); background: var(--studio-blue-soft); }
+
+.solar-wiring-challenge[data-solar-phase] .solar-assembly-viewport { aspect-ratio: 360 / 209; overflow: hidden; }
+.solar-wiring-challenge .solar-power-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--stage-border);
+  border-radius: 8px;
+  background: var(--studio-surface);
+  font-size: 14px;
+}
+.solar-power-result svg { width: 33px; height: 33px; flex: none; fill: var(--stage-bg); stroke: var(--stage-stroke); stroke-width: 2.5; }
+.solar-power-result b { display: block; }
+.solar-wiring-challenge[data-solar-output=fault] .solar-power-result { border-color: var(--challenge-fault); }
+.solar-wiring-challenge[data-solar-output=live] .solar-power-result { border-color: var(--challenge-pass); }
+.solar-wiring-challenge[data-solar-output=live] .solar-power-bulb { fill: #ffc967; }
+.solar-assembly-fault { fill: none; stroke: var(--challenge-fault); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 7 6; }
+
+@media (max-width: 480px) {
+  .challenge-flow { grid-template-columns: minmax(0,1fr); gap: 2px; }
+  .challenge-connector { justify-self: center; height: 24px; width: 32px; transform: rotate(90deg); }
+}

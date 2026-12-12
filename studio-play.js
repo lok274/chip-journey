@@ -161,6 +161,7 @@
     }
     let cleanPractice;
     const caption = $('#visual-caption');
+    const syncChallenge = window.IndustryChallengeLab?.install(stage, micro, chip ? 'chip' : sector.id, steps);
     function refreshLab() {
       shortNav();
       const current = Number($('#step-nav [aria-current="step"]')?.dataset.step || 0);
@@ -175,6 +176,7 @@
       const visual = $('#process-visual');
       if (visual) visual.hidden = !micro.hidden;
       if (!chip) renderSectorExplore(current, done);
+      syncChallenge?.(current);
     }
     function renderSectorExplore(index, done) {
       micro.hidden = false;

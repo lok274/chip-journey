@@ -34,14 +34,15 @@
     });
     clearLithographyMotion();
   }
-  document.addEventListener('reading-viewchange', event => {
-    if (event.detail.id === 'lab') return;
+  function suspend() {
     cancelGesture();
     if (root.dataset.playing !== 'true') return;
     stopPlayback();
     if (root.dataset.mode === 'alignment') lithographyStage(root.dataset.stage, false);
     draw();
-  });
+  }
+  document.addEventListener('reading-viewchange', event => { if (event.detail.id !== 'lab') suspend(); });
+  root.addEventListener('labmodechange', event => { if (!event.detail.visible) suspend(); });
   function showPhases(doneCount) {
     root.querySelectorAll('.micro-phase').forEach((phase, index) => {
       phase.classList.toggle('is-done', index < doneCount);

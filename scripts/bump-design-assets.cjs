@@ -7,16 +7,22 @@ const diagramVersion = 'inline-diagram-20261212';
 const stepsVersion = 'step-diagrams-20261212';
 const motionVersion = 'operation-motion-20261212';
 const practiceVersion = 'hands-on-20261212';
-const diagramDataByIndustry = new Map();
-for (const kind of ['core', 'technical', 'services', 'public']) {
-  const asset = 'data/diagram-' + kind + '.js';
-  const window = {};
-  runInNewContext(fs.readFileSync(path.join(root, asset), 'utf8'), {window});
-  for (const id of Object.keys(window.IndustryDiagrams)) {
-    if (diagramDataByIndustry.has(id)) throw new Error('Duplicate diagram for ' + id);
-    diagramDataByIndustry.set(id, asset);
+const challengeVersion = 'challenge-mode-20261212';
+function assetsByIndustry(basename, registry) {
+  const assets = new Map();
+  for (const kind of ['core', 'technical', 'services', 'public']) {
+    const asset = 'data/' + basename + '-' + kind + '.js';
+    const window = {};
+    runInNewContext(fs.readFileSync(path.join(root, asset), 'utf8'), {window});
+    for (const id of Object.keys(window[registry])) {
+      if (assets.has(id)) throw new Error('Duplicate ' + basename + ' for ' + id);
+      assets.set(id, asset);
+    }
   }
+  return assets;
 }
+const diagramDataByIndustry = assetsByIndustry('diagram', 'IndustryDiagrams');
+const challengeDataByIndustry = assetsByIndustry('challenges', 'IndustryChallenges');
 const files = [path.join(root, 'chip.html'), ...fs.readdirSync(root, { withFileTypes: true })
   .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, entry.name, 'index.html')))
   .map(entry => path.join(root, entry.name, 'index.html'))];
@@ -26,12 +32,12 @@ const versions = {
   'quiz-ui.js': 'review-20261209',
   'studio-shell.js': 'reading-map-20261212b',
   'modules/sector-visuals.js': practiceVersion,
-  'modules/sector-interactions.js': practiceVersion,
+  'modules/sector-interactions.js': challengeVersion,
   'sector-app.js': readingVersion,
   'app.js': 'play-20261207',
-  'modules/chip-micro-lab.js': practiceVersion,
+  'modules/chip-micro-lab.js': challengeVersion,
   'studio-play.css': practiceVersion,
-  'studio-play.js': practiceVersion
+  'studio-play.js': challengeVersion
 };
 const chipVersions = {
   'lessons.js': 'litho-20261210',
@@ -67,10 +73,10 @@ for (const file of files) {
       ['modules/sector-material-motion.js', motionVersion],
       ['modules/sector-physical-motion.js', motionVersion],
       ['sector-scenario-motion.css', practiceVersion],
-      ['modules/sector-practice.js', practiceVersion],
+      ['modules/sector-practice.js', challengeVersion],
       ['sector-practice.css', practiceVersion]
     ];
-    if (id === 'solar') motionAssets.push(['modules/solar-assembly-practice.js', practiceVersion], ['solar-assembly-practice.css', practiceVersion]);
+    if (id === 'solar') motionAssets.push(['modules/solar-assembly-practice.js', challengeVersion], ['solar-assembly-practice.css', practiceVersion]);
     for (const [asset, version] of motionAssets) {
       if (!html.includes('../' + asset + '?v=')) {
         const url = `../${asset}?v=${version}`;
@@ -79,6 +85,16 @@ for (const file of files) {
       }
       html = withVersion(html, asset, version);
     }
+  }
+  const challengeData = challengeDataByIndustry.get(id);
+  if (!challengeData) throw new Error('Missing challenges for ' + id);
+  for (const asset of [challengeData, 'modules/industry-challenge-lab.js', 'industry-challenge.css']) {
+    if (!html.includes(prefix + asset + '?v=')) {
+      const url = `${prefix}${asset}?v=${challengeVersion}`;
+      const tag = asset.endsWith('.css') ? `<link rel="stylesheet" href="${url}">` : `<script defer src="${url}"></script>`;
+      html = html.replace(/<script defer src="(?:\.\.\/)?studio-play\.js\?v=[^"]+"><\/script>/, tag + '$&');
+    }
+    html = withVersion(html, asset, challengeVersion);
   }
   const scripts = chip ? ['modules/chip-packaging-game.js', 'modules/basic-reading-map.js'] : ['modules/basic-reading-map.js'];
   html = addReadingAssets(html, prefix, scripts, chip ? ['chip-packaging-game.css'] : []);

@@ -20,17 +20,25 @@ function boot(id) {
 
 (async () => {
   const diagramVersion = 'hands-on-20261212';
+  const challengeVersion = 'challenge-mode-20261212';
   for (const item of industries) {
     const html = fs.readFileSync(item.id === 'chip' ? 'chip.html' : `${item.id}/index.html`, 'utf8');
     assert.ok(html.includes(`studio-play.css?v=${diagramVersion}`), `${item.id}: visual stylesheet missing`);
-    assert.ok(html.includes(`studio-play.js?v=${diagramVersion}`), `${item.id}: visual module missing`);
+    assert.ok(html.includes(`studio-play.js?v=${challengeVersion}`), `${item.id}: visual module missing`);
+    assert.ok(html.includes(`modules/industry-challenge-lab.js?v=${challengeVersion}`));
     if (item.id !== 'chip') {
-      for (const asset of ['modules/sector-interactions.js', 'modules/sector-practice.js', 'sector-practice.css', 'sector-scenario-motion.css']) {
+      for (const asset of ['sector-practice.css', 'sector-scenario-motion.css']) {
         assert.ok(html.includes(`${asset}?v=${diagramVersion}`), `${item.id}: missing ${asset}`);
+      }
+      for (const asset of ['modules/sector-interactions.js', 'modules/sector-practice.js']) {
+        assert.ok(html.includes(`${asset}?v=${challengeVersion}`), `${item.id}: missing ${asset}`);
       }
       for (const asset of ['modules/sector-physical-motion.js','modules/sector-material-motion.js']) assert.ok(html.includes(`${asset}?v=operation-motion-20261212`));
     }
-    if (item.id === 'solar') for (const asset of ['modules/solar-assembly-practice.js','solar-assembly-practice.css']) assert.ok(html.includes(`${asset}?v=${diagramVersion}`));
+    if (item.id === 'solar') {
+      assert.ok(html.includes(`modules/solar-assembly-practice.js?v=${challengeVersion}`));
+      assert.ok(html.includes(`solar-assembly-practice.css?v=${diagramVersion}`));
+    }
   }
   const chip = boot('chip');
   const { window } = chip;

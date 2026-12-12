@@ -15,6 +15,7 @@
 - `modules/sector-practice.js`、`sector-practice.css`：一般工序可將圖中物件拖到目標，或以按鈕選取物件和目標。操作位置控制圖形變化，放錯位置不記錄完成，演示可獨立播放。
 - `modules/sector-physical-motion.js`、`modules/sector-material-motion.js`、`modules/sector-visuals.js`：繪製工序內的物料、工具和資料變化。
 - `modules/solar-assembly-practice.js`：太陽能第 04 步的裝片、接線與加保護層練習。
+- `data/challenges-*.js`、`modules/industry-challenge-lab.js`、`industry-challenge.css`：每個入門工序的常見錯誤、可觀察後果及修正挑戰。太陽能第 04 步用獨立工作台，以測試燈顯示指定串聯路徑未閉合或接通的結果。
 - `modules/sector-interactions.js`、`sector-scenario-motion.css`：36 個行業的特色情境可在圖上組裝、排序、選路或調整條件。
 - `modules/chip-micro-lab.js`：晶片十步可拖動工具或零件，並提供滑桿、按鈕和示範。光刻在顯影後記錄完成。
 - `modules/development-render.js`：行業發展專題的畫面；`development-app.js` 負責互動。
