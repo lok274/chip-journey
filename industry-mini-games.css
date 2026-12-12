@@ -115,7 +115,8 @@
 
 .mini-game button:focus-visible,
 .mini-game a:focus-visible,
-.mini-game-directory a:focus-visible {
+.mini-game-directory a:focus-visible,
+.mini-game-more summary:focus-visible {
   outline: 3px solid var(--studio-focus);
   outline-offset: 2px;
 }
@@ -185,6 +186,30 @@
 }
 
 .mini-game-directory a:hover { border-color: var(--studio-blue); }
+
+.mini-game-more { margin-top: 10px; }
+
+.mini-game-more summary {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--studio-border);
+  border-radius: 8px;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-game-more[open] ul { margin-top: 8px; }
+
+.mini-game-more a {
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.mini-game-more a small { color: var(--studio-muted); }
 
 @container game-links (min-width: 17rem) {
   .mini-game-directory ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -1,14 +1,4 @@
-const gameForIndustry = {
-  chip: () => import('./chip-packaging-game.mjs').then(module => module.chipPackagingGame),
-  solar: () => import('./solar-shade-game.mjs').then(module => module.solarShadeGame),
-  ev: () => import('./ev-cooling-game.mjs').then(module => module.evCoolingGame),
-  robotics: () => import('./robotics-transfer-game.mjs').then(module => module.roboticsTransferGame),
-  logistics: () => import('./logistics-loading-game.mjs').then(module => module.logisticsLoadingGame),
-  construction: () => import('./construction-bridge-game.mjs').then(module => module.constructionBridgeGame),
-  water: () => import('./water-distribution-game.mjs').then(module => module.waterDistributionGame),
-  fashion: () => import('./fashion-weaving-game.mjs').then(module => module.fashionWeavingGame),
-  media: () => import('./media-framing-game.mjs').then(module => module.mediaFramingGame)
-};
+import {loadIndustryGame} from './industry-game-registry.mjs';
 
 function mountGame(game) {
   const lab = document.getElementById('lab');
@@ -194,7 +184,7 @@ function mountGame(game) {
 
 function initialize() {
   const industry = window.SECTOR_DATA?.id || 'chip';
-  gameForIndustry[industry]?.().then(mountGame);
+  loadIndustryGame(industry).then(game => { if (game) mountGame(game); });
 }
 
 if (document.readyState === 'loading') {
