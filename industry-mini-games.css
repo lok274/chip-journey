@@ -1,0 +1,209 @@
+.mini-game {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  background: var(--studio-surface);
+  color: var(--studio-text);
+  scroll-margin-top: 96px;
+}
+
+.mini-game [hidden],
+.mini-game[hidden] {
+  display: none !important;
+}
+
+.mini-game h4 {
+  margin: 0 0 6px;
+  color: var(--studio-text);
+  font-size: 1rem;
+}
+
+.mini-game p {
+  margin: 0 0 10px;
+  line-height: 1.55;
+  color: var(--studio-muted);
+}
+
+.mini-game-panel {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.mini-game-panel:focus {
+  outline: 2px solid var(--studio-focus);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.mini-game-stage {
+  width: 100%;
+  height: clamp(204px, 46vw, 326px);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--studio-border);
+  border-radius: 9px;
+  background: var(--stage-bg, var(--studio-bg));
+}
+
+.mini-game-stage > * { grid-area: 1 / 1; }
+
+.mini-game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+#packaging-game .mini-game-canvas { touch-action: none; }
+.mini-game-canvas:active { cursor: grabbing; }
+
+.mini-game-diagram {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 100%;
+}
+
+.mini-game-diagram > svg {
+  width: 100%;
+  height: 100%;
+  max-width: 480px;
+}
+
+.mini-game-diagram [data-action] { cursor: pointer; }
+
+.mini-game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.mini-game-actions + .mini-game-panel { margin-top: 10px; }
+.mini-game-panel .mini-game-actions + .mini-game-actions { margin-top: 8px; }
+
+.mini-game button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 11px;
+  border: 1px solid var(--studio-blue-border);
+  border-radius: 7px;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-game button:disabled { opacity: .55; cursor: default; }
+
+.mini-game button.mini-game-primary,
+.mini-game button[aria-pressed="true"] {
+  border-color: var(--studio-blue);
+  background: var(--studio-blue-soft);
+}
+
+.mini-game button:focus-visible,
+.mini-game a:focus-visible,
+.mini-game-directory a:focus-visible {
+  outline: 3px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+
+.mini-game fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mini-game legend {
+  padding: 0;
+  margin-bottom: 5px;
+  font-weight: 700;
+}
+
+.mini-game .mini-game-mode,
+.mini-game .mini-game-source {
+  margin: 0;
+  font-size: .8rem;
+}
+
+.mini-game .mini-game-status {
+  margin: 0;
+  padding: 8px 11px;
+  border-inline-start: 3px solid var(--studio-blue);
+  background: var(--studio-blue-soft);
+  color: var(--studio-text);
+}
+
+.mini-game-footer {
+  padding-top: 6px;
+  border-top: 1px solid var(--studio-border);
+}
+
+.mini-game-directory {
+  margin-block: clamp(14px, 3vw, 24px);
+}
+
+.mini-game-directory h2 {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+}
+
+.mini-game-directory ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-game-directory a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--studio-border);
+  border-radius: 8px;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mini-game-directory a:hover { border-color: var(--studio-blue); }
+
+.mini-game-results {
+  padding: 10px;
+  border: 1px solid var(--studio-border);
+  border-radius: 8px;
+}
+
+.mini-game-results p:last-child { margin-bottom: 0; }
+
+.mini-game-results dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 7px;
+  margin: 0 0 8px;
+}
+
+.mini-game-results dl > div {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--studio-blue-soft);
+}
+
+.mini-game-results dt { font-size: .78rem; }
+.mini-game-results dd { margin: 2px 0 0; font-weight: 700; }

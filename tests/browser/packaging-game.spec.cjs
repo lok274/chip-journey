@@ -1,80 +1,235 @@
-const { test, expect } = require('./local-site.cjs');
+const {test, expect} = require('./local-site.cjs');
 
-test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
+test.use({launchOptions: {args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']}});
 
-test('封裝遊戲按需載入 3D，旋轉及組裝不改變教材進度', async ({ page, siteUrl }) => {
+const entries = [
+  ['晶片封裝', 'chip.html#packaging-game', '#packaging-game', '8'],
+  ['太陽能板遮蔭', 'solar/index.html#solar-shade-game', '#solar-shade-game', '4'],
+  ['電動車電池冷卻', 'ev/index.html#ev-cooling-game', '#ev-cooling-game', '4']
+];
+
+function press(game, action, value) {
+  const choice = value === undefined ? '' : `[data-value="${value}"]`;
+  return game.locator(`button[data-action="${action}"]${choice}`).press('Enter');
+}
+
+async function noOverflow(page, width) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+}
+
+async function canvasPoint(canvas, [x, y]) {
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds = await canvas.boundingBox();
+  return {x: bounds.x + x * bounds.width, y: bounds.y + y * bounds.height};
+}
+
+test('目錄三個遊戲連結開啟正確工序，3D 資源在開始前保持未載入', async ({page, siteUrl}) => {
   const requests = [];
   page.on('request', request => requests.push(request.url()));
-  await page.goto(new URL('chip.html#packaging-game', siteUrl).href);
-  await expect(page.locator('#step-nav [aria-current="step"]')).toHaveAttribute('data-step', '8');
-  const game = page.locator('#packaging-game');
-  const launch = game.getByRole('button', { name: '開始 3D 試玩' });
-  await expect(launch).toBeVisible();
-  expect(requests.some(url => url.includes('chip-packaging-scene.mjs') || url.includes('three-r183'))).toBe(false);
+  for (const [label, path, id, step] of entries) {
+    requests.length = 0;
+    await page.goto(new URL('catalog.html', siteUrl).href);
+    const link = page.getByRole('navigation', {name: '3D 小遊戲'}).getByRole('link', {name: label});
+    await expect(link).toHaveAttribute('href', path);
+    await link.press('Enter');
+    const game = page.locator(id);
+    await expect(game.getByRole('button', {name: '開始 3D 試玩'})).toBeVisible();
+    await expect(page.locator('#step-nav [aria-current="step"]')).toHaveAttribute('data-step', step);
+    expect(requests.some(url => /(?:-scene\.mjs|three-r183)/.test(url))).toBe(false);
+    await noOverflow(page, 390);
+  }
+});
 
-  await launch.click();
+test('晶片錯位、接錯和漏接各有回饋，修正後可通過', async ({page, siteUrl}) => {
+  await page.goto(new URL(entries[0][1], siteUrl).href);
+  const game = page.locator(entries[0][2]);
+  const launch = game.getByRole('button', {name: '開始 3D 試玩'});
+  await launch.press('Enter');
   await expect(game).toHaveAttribute('data-render-mode', '3d');
   const canvas = game.locator('canvas');
   await expect(canvas).toBeVisible();
-  const image = await canvas.screenshot();
-  await game.getByRole('button', { name: '向右轉' }).press('Enter');
-  expect((await canvas.screenshot()).equals(image)).toBe(false);
+  const before = await canvas.screenshot();
+  await game.getByRole('button', {name: '向右轉'}).press('Enter');
+  expect((await canvas.screenshot()).equals(before)).toBe(false);
 
-  const placeDie = game.getByRole('button', { name: '裝上晶粒' });
-  const makeConnections = game.getByRole('button', { name: '建立電連接' });
-  const addCover = game.getByRole('button', { name: '蓋上保護外殼' });
-  const status = game.locator('.packaging-status');
-  await addCover.click();
-  await expect(status).toContainText('先完成「晶粒」');
-  await placeDie.press('Enter');
-  await expect(placeDie).toBeFocused();
-  await game.getByRole('button', { name: '檢查封裝' }).click();
-  await expect(status).toContainText('還欠「電連接」');
-  await makeConnections.click();
-  await addCover.click();
-  await game.getByRole('button', { name: '檢查封裝' }).click();
-  await expect(status).toContainText('封裝完成');
+  const feedback = game.locator('[data-chip-result]');
+  await press(game, 'place-die');
+  await expect(feedback).toContainText('相反的角');
+  await press(game, 'turn-die');
+  await press(game, 'place-die');
+  await expect(game).toHaveAttribute('data-chip-die', 'seated');
+
+  await press(game, 'wire-from', '0');
+  await press(game, 'wire-to', '1');
+  await press(game, 'toggle-lid');
+  await press(game, 'check');
+  await expect(game).toHaveAttribute('data-chip-check', 'failed');
+  await expect(feedback).toContainText('A：接錯');
+  await expect(feedback).toContainText('B：未接線');
+
+  await game.getByRole('button', {name: '切換至 2D'}).press('Enter');
+  await expect(game).toHaveAttribute('data-render-mode', '2d');
+  await expect(game).toHaveAttribute('data-chip-wires', '1,none');
+  await expect(canvas).toHaveCount(0);
+  await press(game, 'toggle-lid');
+  await press(game, 'wire-from', '0');
+  await press(game, 'wire-to', '0');
+  await press(game, 'wire-from', '1');
+  await press(game, 'wire-to', '1');
+  await press(game, 'toggle-lid');
+  await press(game, 'check');
+  await expect(feedback).toContainText('封裝完成');
   await expect(page.locator('#progress-text')).toContainText('0 / 10');
 
-  await game.getByRole('button', { name: '收起遊戲' }).click();
+  await game.getByRole('button', {name: '收起遊戲'}).press('Enter');
   await expect(launch).toBeFocused();
-  await expect(canvas).toBeHidden();
-  await launch.click();
-  await expect(status).toContainText('3 / 3');
-  await game.getByRole('button', { name: '重新開始' }).click();
-  await expect(status).toContainText('0 / 3');
+  await game.getByRole('button', {name: '用 2D 試玩'}).press('Enter');
+  await expect(game).toHaveAttribute('data-chip-check', 'passed');
+  await game.getByRole('button', {name: '重新開始'}).press('Enter');
+  await expect(game).toHaveAttribute('data-chip-wires', 'none,none');
+});
+
+test('太陽能改位置及傾角可改善兩個時段，圖中可追蹤供電', async ({page, siteUrl}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(new URL(entries[1][1], siteUrl).href);
+  const game = page.locator(entries[1][2]);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).click();
   await expect(game).toHaveAttribute('data-render-mode', '3d');
-  await placeDie.click();
+  const canvas = game.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await press(game, 'check');
+  await expect(game.locator('[data-solar-status]')).toContainText('移離煙囪');
+  const before = await canvas.screenshot();
+  const shadedSite = await canvasPoint(canvas, [.419, .394]);
+  const clearSite = await canvasPoint(canvas, [.646, .489]);
+  await page.mouse.move(shadedSite.x, shadedSite.y);
+  await page.mouse.down();
+  await page.mouse.move(clearSite.x, clearSite.y, {steps: 9});
+  await page.mouse.up();
+  await expect(game.getByRole('button', {name: /屋頂空位/})).toHaveAttribute('aria-pressed', 'true');
+  await page.mouse.click(clearSite.x, clearSite.y - 1);
+  await expect(game.getByRole('button', {name: '傾角 20°'})).toHaveAttribute('aria-pressed', 'true');
+  const sun = await canvasPoint(canvas, [.264, .107]);
+  await page.mouse.click(sun.x, sun.y);
+  await expect(game.getByRole('button', {name: '下午'})).toHaveAttribute('aria-pressed', 'true');
+  const after = await canvas.screenshot();
+  expect(after.equals(before)).toBe(false);
+  await press(game, 'trace');
+  await expect(game.locator('[data-solar-route]')).toContainText('交流 AC');
+  await press(game, 'check');
+  await expect(game.locator('[data-solar-status]')).toContainText('挑戰完成');
+  await expect(game.locator('[data-solar-status]')).toContainText(/上午 66.*下午 74/);
+
   await canvas.evaluate(element => {
     element.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
   });
   await expect(game).toHaveAttribute('data-render-mode', '2d');
-  await expect(status).toContainText('1 / 3');
-  await expect(game.locator('.packaging-2d [data-art-part="0"]')).toHaveClass('is-placed');
-  await page.locator('#step-nav [data-step="9"]').click();
+  await expect(game.locator('[data-solar-status]')).toContainText('挑戰完成');
+  await expect(game.locator('.mini-game-diagram svg')).toBeVisible();
+  await page.locator('#step-nav [data-step="3"]').press('Enter');
   await expect(game).toBeHidden();
   await expect(game).toHaveAttribute('data-render-mode', 'closed');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('沒有 WebGL 2 時用 2D 圖解完成同一個封裝遊戲', async ({ page, siteUrl }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+test('冷卻挑戰處理六種組合和耗電限制，320px 及減少動態效果可用', async ({page, siteUrl}) => {
+  await page.setViewportSize({width: 320, height: 790});
+  await page.emulateMedia({reducedMotion: 'reduce'});
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
       return type === 'webgl2' ? null : getContext.call(this, type, ...args);
     };
   });
-  await page.goto(new URL('chip.html#packaging-game', siteUrl).href);
-  const game = page.locator('#packaging-game');
-  await game.getByRole('button', { name: '開始 3D 試玩' }).click();
+  await page.goto(new URL(entries[2][1], siteUrl).href);
+  const game = page.locator(entries[2][2]);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
   await expect(game).toHaveAttribute('data-render-mode', '2d');
-  await expect(game.locator('.packaging-2d')).toBeVisible();
-  await expect(game.locator('canvas')).toBeHidden();
-  for (const name of ['裝上晶粒', '建立電連接', '蓋上保護外殼']) {
-    await game.getByRole('button', { name }).click();
+  for (const [route, pump, highest, spread, energy, result] of [
+    ['near', 'low', 8.5, 4.5, 1, 'fail'],
+    ['near', 'medium', 8, 6, 2, 'fail'],
+    ['near', 'high', 7.5, 7.5, 3, 'fail'],
+    ['balanced', 'low', 7.5, 2.5, 1, 'fail'],
+    ['balanced', 'high', 4.5, 1.5, 3, 'fail'],
+    ['balanced', 'medium', 6, 2, 2, 'pass']
+  ]) {
+    await press(game, 'route', route);
+    await press(game, 'pump', pump);
+    await press(game, 'run');
+    await expect(game).toHaveAttribute('data-ev-result', result);
+    for (const [name, value] of Object.entries({highest, spread, energy})) {
+      await expect(game.locator(`[data-ev-metric="${name}"]`)).toHaveText(new RegExp(`^${value} ·`));
+    }
+    if (route === 'balanced' && pump === 'high') {
+      await expect(game.locator('[data-ev-feedback]')).toContainText('泵耗電超標');
+    }
   }
-  await game.getByRole('button', { name: '檢查封裝' }).click();
-  await expect(game.locator('.packaging-status')).toContainText('封裝完成');
-  await expect(game.locator('.packaging-2d .is-placed')).toHaveCount(3);
+  await expect(game.locator('[data-ev-feedback]')).toContainText('挑戰完成');
+  await expect(game.locator('[data-ev-previous]')).toContainText('高速');
+  await noOverflow(page, 320);
+});
+
+test('載入期間切換工序會取消場景建立', async ({page, siteUrl}) => {
+  let finishLoad;
+  const canLoad = new Promise(resolve => { finishLoad = resolve; });
+  const sceneRoute = '**/chip-packaging-scene.mjs';
+  await page.route(sceneRoute, async route => {
+    await canLoad;
+    await route.continue();
+  });
+  await page.goto(new URL(entries[0][1], siteUrl).href);
+  const game = page.locator(entries[0][2]);
+  const requested = page.waitForRequest(sceneRoute);
+  const loaded = page.waitForResponse(sceneRoute);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).click();
+  await requested;
+  await expect(game).toHaveAttribute('data-render-mode', 'loading');
+  try {
+    await page.locator('#step-nav [data-step="7"]').press('Enter');
+    await expect(game).toBeHidden();
+    await expect(game).toHaveAttribute('data-render-mode', 'closed');
+  } finally {
+    finishLoad();
+  }
+  await loaded;
+  await expect(game.locator('canvas')).toHaveCount(0);
+  await page.locator('#step-nav [data-step="8"]').press('Enter');
+  await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
+  await expect(game).toHaveAttribute('data-render-mode', '3d');
+});
+
+test.describe('觸控模型', () => {
+  test.use({hasTouch: true, reducedMotion: 'reduce'});
+
+  test('用手指喺 3D 對位並拖動晶粒', async ({page, siteUrl}) => {
+    await page.goto(new URL(entries[0][1], siteUrl).href);
+    const game = page.locator(entries[0][2]);
+    await game.getByRole('button', {name: '開始 3D 試玩'}).tap();
+    await expect(game).toHaveAttribute('data-render-mode', '3d');
+    const canvas = game.locator('canvas');
+    const tray = await canvasPoint(canvas, [.205, .456]);
+    const frame = await canvasPoint(canvas, [.491, .479]);
+    await page.touchscreen.tap(tray.x, tray.y);
+    await expect(game.locator('[data-chip-result]')).toContainText('兩個三角記號同向');
+    const touch = await page.context().newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [tray]});
+    await touch.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [frame]});
+    await touch.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+    await expect(game).toHaveAttribute('data-chip-die', 'seated');
+  });
+
+  test('點電池包嘅閥門同水泵可以調校 3D 冷卻', async ({page, siteUrl}) => {
+    await page.goto(new URL(entries[2][1], siteUrl).href);
+    const game = page.locator(entries[2][2]);
+    await game.getByRole('button', {name: '開始 3D 試玩'}).tap();
+    await expect(game).toHaveAttribute('data-render-mode', '3d');
+    const canvas = game.locator('canvas');
+    const valve = await canvasPoint(canvas, [.693, .662]);
+    const pump = await canvasPoint(canvas, [.435, .605]);
+    await page.touchscreen.tap(valve.x, valve.y);
+    await expect(game).toHaveAttribute('data-ev-route', 'balanced');
+    await page.touchscreen.tap(pump.x, pump.y);
+    await expect(game).toHaveAttribute('data-ev-pump', 'medium');
+    await press(game, 'run');
+    await expect(game).toHaveAttribute('data-ev-result', 'pass');
+  });
 });
