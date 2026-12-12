@@ -12,9 +12,11 @@
 - `data/taxonomy.json`：目錄的教學大類與子類；一個行業可列於多個子類。
 - `modules/industry-progress.js`、`learning-path.js`：記錄並顯示三層學習路線的完成狀態。
 - `modules/theme.js`：主題設定和切換；由 `studio-shell.js` 或 `catalog-theme.js` 接入各頁。
-- `modules/sector-visuals.js`、`studio-play.js`、`studio-play.css`：37 個入門頁共用的圖像化介面。一般工序在同一幅圖演示移動、分拆、組合、轉換或檢查。具體機構和物料變化在 `modules/sector-physical-motion.js` 和 `modules/sector-material-motion.js` 定義。
-- `modules/sector-interactions.js`、`sector-scenario-motion.css`：36 個行業的情境圖顯示所選路線、移位、組裝或條件變化。
-- `modules/chip-micro-lab.js`：晶片十步可在圖上操作。每次點擊會播到下一階段，並提供滑桿和完整播放。光刻在顯影後記錄完成。
+- `modules/sector-practice.js`、`sector-practice.css`：一般工序可將圖中物件拖到目標，或以按鈕選取物件和目標。操作位置控制圖形變化，放錯位置不記錄完成，演示可獨立播放。
+- `modules/sector-physical-motion.js`、`modules/sector-material-motion.js`、`modules/sector-visuals.js`：繪製工序內的物料、工具和資料變化。
+- `modules/solar-assembly-practice.js`：太陽能第 04 步的裝片、接線與加保護層練習。
+- `modules/sector-interactions.js`、`sector-scenario-motion.css`：36 個行業的特色情境可在圖上組裝、排序、選路或調整條件。
+- `modules/chip-micro-lab.js`：晶片十步可拖動工具或零件，並提供滑桿、按鈕和示範。光刻在顯影後記錄完成。
 - `modules/development-render.js`：行業發展專題的畫面；`development-app.js` 負責互動。
 - `data/perspectives-first.js`、`data/perspectives-second.js`：各行業商業模式、運作關係和決策情境；`modules/industry-perspectives.js` 與 `perspectives.css` 負責呈現及互動。
 - `data/angles-*.js`：各行業七個觀察角度；`modules/industry-angles.js` 和 `industry-angles.css` 負責呈現，來源連結為相關背景資料。

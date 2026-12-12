@@ -7,7 +7,6 @@
   const $ = selector => document.querySelector(selector);
   const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
   const shortNames = chip ? ['切晶圓','長薄膜','做光刻','刻圖案','植離子','疊多層','量檢查','切晶粒','做封裝','測成品'] : steps.map(step => step.title.replace(/[：:].*$/, '').slice(0, 5));
-  const sectorViews = new Map();
 
   function enhanceHero() {
     const hero = $('#top');
@@ -117,7 +116,7 @@
     const stage = $('.visual-stage');
     const micro = $('#micro-lab');
     if (!stage || !micro) return;
-    $('.lab-heading > div > p').textContent = '選擇步驟，再點圖操作。睇完圖中變化，按「下一個步驟」繼續。';
+    $('.lab-heading > div > p').textContent = '選擇步驟，親手移動圖中嘅物件或使用操作按鈕。完成後可以接住做下一步。';
     stage.insertBefore(micro, stage.querySelector('.visual-caption'));
     const quickNext = $('#quick-next');
     if (!chip && quickNext) stage.append(quickNext);
@@ -160,18 +159,8 @@
         if (label) label.textContent = shortNames[index] || steps[index].title.slice(0, 5);
       });
     }
-    let sectorOperation;
-    let diagramFrame = 0;
+    let cleanPractice;
     const caption = $('#visual-caption');
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    function stopDiagram(reset = false) {
-      if (!diagramFrame) return;
-      window.cancelAnimationFrame(diagramFrame);
-      diagramFrame = 0;
-      if (reset && micro.dataset.mode === 'explore') {
-        paintSectorView(steps[Number(micro.dataset.step)], 'before');
-      }
-    }
     function refreshLab() {
       shortNav();
       const current = Number($('#step-nav [aria-current="step"]')?.dataset.step || 0);
@@ -182,7 +171,7 @@
       action.textContent = done ? (current === steps.length - 1 ? '探索產業地圖 →' : `下一關：${String(current + 2).padStart(2, '0')} ${shortNames[current + 1]} →`) : '自動示範';
       quickNext.hidden = chip || !done;
       $('#action-result').textContent = '';
-      if (chip) caption.textContent = done ? '完成這一關' : '點圖或使用控制項，觀察變化';
+      if (chip) caption.textContent = done ? '完成這一關' : '拖動圖中工具或使用控制項';
       const visual = $('#process-visual');
       if (visual) visual.hidden = !micro.hidden;
       if (!chip) renderSectorExplore(current, done);
@@ -190,79 +179,38 @@
     function renderSectorExplore(index, done) {
       micro.hidden = false;
       $('#process-visual').hidden = true;
-      if (micro.dataset.step !== String(index)) stopDiagram();
-      if (window.SectorInteractions?.render(micro, sector.id, index, done, () => { if (action.dataset.studioDone !== 'true') action.click(); })) {
+      if (micro.dataset.step === String(index)) return;
+      cleanPractice?.();
+      cleanPractice = undefined;
+      for (const state of ['view', 'practiceCount', 'practiceTotal']) delete micro.dataset[state];
+      const complete = () => { if (action.dataset.studioDone !== 'true') action.click(); };
+      if (window.SectorInteractions?.render(micro, sector.id, index, done, complete)) {
         delete micro.dataset.view;
-        caption.textContent = '特色情境 · 點圖操作';
+        caption.textContent = '特色情境 · 親手操作';
         return;
       }
       delete micro.dataset.simKey;
-      if (micro.dataset.step === String(index)) return;
       const step = steps[index];
-      micro.dataset.mode = 'explore';
       micro.dataset.step = String(index);
-      micro.innerHTML = '<button type="button" class="sector-view-art" data-sector-operate aria-describedby="sector-view-label"><span class="sector-view-drawing" aria-hidden="true"></span><span class="sector-view-prompt"></span></button><p class="sector-view-label" id="sector-view-label" role="status"></p><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before">看起點</button><button type="button" data-sector-view="after">看結果</button></div>';
-      sectorOperation = window.SectorMaterialMotion?.scene(sector.id, index)
+      if (sector.id === 'solar' && index === 3 && window.SolarAssemblyPractice) {
+        cleanPractice = window.SolarAssemblyPractice.mount(micro, {done, complete});
+        caption.textContent = '親手組裝太陽能組件';
+        return;
+      }
+      micro.dataset.mode = 'practice';
+      const model = window.SectorMaterialMotion?.scene(sector.id, index)
         || window.SectorPhysicalMotion?.scene(step, sector.id, index)
         || window.SectorVisuals.operation(step, sector.id, index);
-      micro.querySelector('.sector-view-drawing').innerHTML = sectorOperation.scene;
-      paintSectorView(step, sectorViews.get(index) || (done ? 'after' : 'before'));
+      cleanPractice = window.SectorPractice.mount(micro, {model, step, sectorId:sector.id, index, done, complete});
+      caption.textContent = '圖上練習';
     }
-    function paintSectorView(step, view) {
-      const after = view === 'after';
-      micro.dataset.view = view;
-      sectorOperation.draw(micro.querySelector('.sector-view-drawing svg'), Number(after));
-      micro.querySelector('.sector-view-prompt').textContent = after ? '點圖重播' : `點圖 · ${step.action}`;
-      micro.querySelector('.sector-view-label').innerHTML = `<b>${after ? '結果' : '起點'}</b> ${esc(step.visual[view])}`;
-      micro.querySelectorAll('[data-sector-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.sectorView === view)));
-      caption.textContent = after ? '結果示意' : '起點示意';
-    }
-    micro.addEventListener('click', event => {
-      const button = event.target.closest('[data-sector-operate], [data-sector-view]');
-      if (!button) return;
-      const index = Number(micro.dataset.step);
-      const step = steps[index];
-      const wasPlaying = !!diagramFrame;
-      const svg = micro.querySelector('.sector-view-drawing svg');
-      stopDiagram();
-      const finish = () => {
-        diagramFrame = 0;
-        paintSectorView(step, 'after');
-        sectorViews.set(index, 'after');
-        if (action.dataset.studioDone !== 'true') action.click();
-      };
-      if (button.dataset.sectorView === 'after') { finish(); return; }
-      sectorViews.set(index, 'before');
-      paintSectorView(step, 'before');
-      if (button.dataset.sectorView === 'before' || wasPlaying) return;
-      if (reduceMotion?.matches || !window.requestAnimationFrame) { finish(); return; }
-      micro.dataset.view = 'playing';
-      micro.querySelector('.sector-view-prompt').textContent = '點圖停止';
-      micro.querySelector('.sector-view-label').textContent = step.action + '…';
-      caption.textContent = '操作進行中';
-      const draw = sectorOperation.draw;
-      const started = window.performance.now();
-      const duration = sectorOperation.duration || 1460;
-      function tick(now) {
-        const current = Number($('#step-nav [aria-current="step"]')?.dataset.step);
-        if (current !== index || !svg.isConnected || !diagramFrame) { stopDiagram(); return; }
-        const progress = Math.min(1, Math.max(0, (now - started) / duration));
-        if (progress === 1 || reduceMotion?.matches) { finish(); return; }
-        draw(svg, progress);
-        diagramFrame = window.requestAnimationFrame(tick);
-      }
-      diagramFrame = window.requestAnimationFrame(tick);
-    });
-    document.addEventListener('reading-viewchange', event => {
-      if (event.detail.id !== 'lab') stopDiagram(true);
-      if (chip) refreshLab();
-    });
+    if (chip) document.addEventListener('reading-viewchange', refreshLab);
     const nav = $('#step-nav');
     quickNext?.addEventListener('click', () => {
       queueMicrotask(() => {
         refreshLab();
         if (location.hash === '#industry') return;
-        micro.querySelector('[data-sector-operate], [data-sim-graphic], [data-chip-graphic]')?.focus();
+        micro.querySelector('[data-practice-item]:not([hidden]), [data-solar-cell], [data-sim-graphic], [data-chip-graphic]')?.focus();
       });
     });
     new MutationObserver(() => queueMicrotask(refreshLab)).observe(nav, { childList:true });

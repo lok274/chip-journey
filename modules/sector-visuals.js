@@ -275,6 +275,8 @@
     const setVisible = (element, visible) => element.setAttribute('visibility', visible ? 'visible' : 'hidden');
     return {
       scene,
+      mode,
+      parts:fragmented ? count : 0,
       draw(svg, fraction) {
         const running = fraction > 0 && fraction < 1;
         const staged = span(fraction, .05, .82);

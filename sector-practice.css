@@ -1,0 +1,94 @@
+.practice-stage {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--stage-border);
+  border-radius: 12px;
+  background: var(--stage-bg);
+}
+
+.practice-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.practice-hint {
+  margin: 0 0 4px;
+  color: var(--studio-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.practice-status {
+  min-height: 2.7em;
+}
+
+.practice-points {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.practice-points[hidden] { display: none; }
+
+.practice-points button {
+  position: absolute;
+  top: var(--practice-y);
+  left: var(--practice-x);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--studio-text);
+  background: transparent;
+  font: inherit;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.practice-points button[hidden] { display: none; }
+.practice-points .practice-item { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.practice-stage.is-dragging .practice-item { cursor: grabbing; }
+.practice-points .practice-drop { cursor: pointer; }
+
+.practice-points button > span {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 2px solid var(--studio-blue);
+  border-radius: 50%;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.practice-points .practice-drop > span { border-style: dashed; }
+.practice-category-board .practice-item > span {
+  width: max-content;
+  max-width: 65px;
+  min-width: 32px;
+  height: auto;
+  min-height: 22px;
+  padding: 2px 4px;
+  border-radius: 5px;
+  font-size: 11px;
+  text-align: center;
+}
+.practice-points .practice-item[aria-pressed=true] > span,
+.practice-points button:hover > span {
+  color: var(--studio-text);
+  background: var(--studio-blue-soft);
+}
+
+.practice-points button:focus-visible {
+  outline: 3px solid var(--studio-focus);
+  outline-offset: -3px;
+}

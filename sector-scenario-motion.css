@@ -111,3 +111,99 @@
   transform: scaleY(0);
   transform-origin: bottom;
 }
+
+.sector-sim-motion [data-sim-part], .sector-sim-motion [data-sim-order-node], .sector-sim-payload {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sector-sim-motion [data-sim-part][aria-pressed=true] {
+  cursor: default;
+}
+
+.sector-sim-motion [data-sim-part] svg {
+  display: block;
+  width: 100%;
+  height: 29px;
+}
+
+.sector-sim-placement-label {
+  fill: var(--studio-text);
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.sector-sim-motion [data-sim-dragging] {
+  opacity: .48;
+}
+
+.sector-sim-motion button[data-sim-drop-ready] {
+  outline: 2px solid var(--studio-blue-text);
+  outline-offset: 2px;
+  background: var(--studio-blue-soft);
+}
+
+.sector-sim-target-outline[data-sim-drop-ready] {
+  fill: var(--studio-blue-soft);
+  stroke: var(--studio-blue-text);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.sector-sim-payload {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  margin: 3px auto 0;
+  border: 1.5px solid var(--studio-blue-text);
+  border-radius: 8px;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+}
+
+.sector-sim-payload:focus-visible {
+  outline: 2px solid var(--studio-focus);
+  outline-offset: 2px;
+}
+
+.sector-sim-payload svg, .sector-sim-drag-ghost svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sector-sim-drag-ghost {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  max-width: 145px;
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 2px solid var(--studio-blue-text);
+  border-radius: 8px;
+  background: var(--studio-surface);
+  color: var(--studio-text);
+  font-weight: 700;
+  text-align: center;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sector-sim-drag-ghost svg {
+  height: 31px;
+}

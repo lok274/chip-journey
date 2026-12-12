@@ -39,6 +39,8 @@
   };
   const states = new WeakMap();
   const history = new Map();
+  const activeDrags = new WeakMap();
+  const suppressedClicks = new WeakMap();
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const noMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const feedbackSuccess = {software:1, cybersecurity:0, robotics:0, education:1};
@@ -68,20 +70,22 @@
   };
 
   function graphic(scene, id) {
+    const canRoute = scene.choices && scene.mode !== 'tune';
     const nodes = scene.nodes.map((node, i) => {
       const attrs = `class="sector-sim-node" data-sim-node="${i}"`;
       const name = escape(node);
-      if (scene.mode === 'assembly') return `<button type="button" ${attrs} data-sim-graphic="part" data-sim-part="${i}" aria-pressed="false" aria-label="加入${name}">${name}</button>`;
-      if (scene.mode === 'sequence') return `<button type="button" ${attrs} data-sim-graphic="order" data-sim-order-node="${i}" aria-pressed="false">${name}</button>`;
+      if (scene.mode === 'assembly') return `<button type="button" ${attrs} data-sim-graphic="part" data-sim-part="${i}" aria-pressed="false" aria-label="加入${name}"><svg viewBox="95 38 170 75" aria-hidden="true">${assemblyPieces[id][i]}</svg>${name}</button>`;
+      if (scene.mode === 'sequence') return `<button type="button" ${attrs} data-sim-graphic="order" data-sim-order-item="${i}" data-sim-order-node="${i}" aria-pressed="false">${name}</button>`;
       const gauge = scene.mode === 'tune' ? '<span class="sector-sim-gauge" aria-hidden="true"><i data-sim-gauge></i></span>' : '';
-      return `<span ${attrs}>${name}${gauge}</span>`;
+      const payload = canRoute && i === 0 ? `<button type="button" class="sector-sim-payload" data-sim-dispatch aria-label="選擇${name}的去向"><svg viewBox="0 0 24 24" aria-hidden="true">${signals[id] || signals.default}</svg></button>` : '';
+      return `<span ${attrs}>${name}${gauge}${payload}</span>`;
     }).join('');
     const choices = scene.choices ? `<div class="sector-sim-controls" role="group" aria-label="在圖上選擇情境">${scene.choices.map(([label], i) =>
       `<button type="button" ${scene.mode === 'tune' ? 'data-sim-graphic="tune" data-sim-tune' : 'data-sim-graphic="choice" data-sim-choice'}="${i}" aria-pressed="false">${escape(label)}</button>`).join('')}</div>` : '';
     const motion = scene.mode === 'assembly'
-      ? `<svg class="sector-sim-assembly-target" viewBox="0 0 360 132" aria-hidden="true"><rect x="78" y="32" width="204" height="86" rx="14" class="sector-sim-target-outline"/>${assemblyPieces[id].map((piece, i) => `<g data-sim-piece="${i}" visibility="hidden">${piece}</g>`).join('')}</svg>`
+      ? `<svg class="sector-sim-assembly-target" viewBox="0 0 360 132" aria-hidden="true"><rect data-sim-placement x="78" y="32" width="204" height="86" rx="14" class="sector-sim-target-outline"/><text x="180" y="23" class="sector-sim-placement-label">放置區</text>${assemblyPieces[id].map((piece, i) => `<g data-sim-piece="${i}" visibility="hidden">${piece}</g>`).join('')}</svg>`
       : '';
-    const route = scene.choices && scene.mode !== 'tune'
+    const route = canRoute
       ? `<svg class="sector-sim-route" preserveAspectRatio="none" aria-hidden="true"><path data-sim-route/></svg><span class="sector-sim-marker" aria-hidden="true" hidden><svg viewBox="0 0 24 24">${signals[id] || signals.default}</svg></span>`
       : '<span class="sector-sim-marker" aria-hidden="true" hidden></span>';
     return `<div class="sector-sim-stage sector-sim-${scene.mode} sector-sim-motion"><div class="sector-sim-track">${nodes}${route}</div>${motion}${choices}</div>`;
@@ -94,13 +98,15 @@
   }
 
   function cancel(root) {
+    clearDrag(root);
     root.querySelector('.sector-sim-motion')?.getAnimations?.({subtree:true}).forEach(animation => animation.cancel());
   }
 
-  function joinPart(root, source, index) {
+  function joinPart(root, source, index, byHand) {
     const part = root.querySelector(`[data-sim-piece="${index}"]`);
     part.getAnimations?.().forEach(animation => animation.cancel());
     part.setAttribute('visibility', 'visible');
+    if (byHand) return;
     const destination = part.getBoundingClientRect();
     const start = source.getBoundingClientRect();
     const scale = part.ownerSVGElement.getBoundingClientRect().width / 360;
@@ -127,14 +133,14 @@
     }
   }
 
-  function tuneLevels(root, option) {
+  function tuneLevels(root, option, animated = true) {
     root.querySelectorAll('[data-sim-gauge]').forEach((fill, index) => {
       const before = Number(fill.dataset.level || 0);
       const after = Number(index <= option);
       fill.style.transform = `scaleY(${after})`;
       fill.dataset.level = String(after);
       const start = before && after ? .2 : before;
-      move(fill, [{transform:`scaleY(${start})`}, {transform:`scaleY(${after})`}], 350 + index * 130);
+      if (animated) move(fill, [{transform:`scaleY(${start})`}, {transform:`scaleY(${after})`}], 350 + index * 130);
     });
   }
 
@@ -189,19 +195,44 @@
     move(marker, frames, route.length === 1 ? 465 : Math.min(1500, 380 + distance * 2), 'linear');
   }
   function controls(scene) {
-    if (scene.mode === 'sequence') return '<p class="sector-sim-question">點選兩格交換位置，再檢查次序。</p><ol class="sector-sim-order" aria-label="可用上下移鍵調整工作次序"></ol><button type="button" data-sim-check>檢查次序</button>';
+    if (scene.mode === 'sequence') {
+      const rows = scene.nodes.map((name, i) => `<li data-sim-order-item="${i}"><span>${escape(name)}</span><span class="sector-sim-moves"><button type="button" data-sim-move="${i}:-1" aria-label="${escape(name)}上移">↑</button><button type="button" data-sim-move="${i}:1" aria-label="${escape(name)}下移">↓</button></span></li>`).join('');
+      return `<p class="sector-sim-question">拖一格到另一格，或點選兩格交換位置，再檢查次序。</p><ol class="sector-sim-order" aria-label="可用上下移鍵調整工作次序">${rows}</ol><button type="button" data-sim-check>檢查次序</button>`;
+    }
     if (scene.mode === 'tune') return `<label class="sector-sim-range-label">選擇做法<input type="range" min="0" max="2" step="1" value="1" aria-valuetext="${escape(scene.choices[1][0])}"></label><div class="sector-sim-scale" aria-hidden="true">${scene.choices.map(choice => `<span>${escape(choice[0])}</span>`).join('')}</div><button type="button" data-sim-apply>查看影響</button>`;
-    return '';
+    if (scene.mode === 'assembly') return '<p class="sector-sim-question">按次序把零件拖入放置區。亦可以點選零件放入。</p>';
+    return '<p class="sector-sim-question">把圖中標記拖到一個做法，或直接點選做法。</p>';
   }
   function paintOrder(root, state, focusId) {
-    root.querySelector('.sector-sim-order').innerHTML = state.order.map((item, index) => `<li><span>${index + 1}. ${escape(state.scene.nodes[item])}</span><span class="sector-sim-moves"><button type="button" data-sim-move="${item}:-1" ${index === 0 ? 'disabled' : ''} aria-label="${escape(state.scene.nodes[item])}上移">↑</button><button type="button" data-sim-move="${item}:1" ${index === 2 ? 'disabled' : ''} aria-label="${escape(state.scene.nodes[item])}下移">↓</button></span></li>`).join('');
+    const focus = document.activeElement;
+    const track = root.querySelector('.sector-sim-track');
+    const list = root.querySelector('.sector-sim-order');
+    for (const [container, sentinel] of [[track, track.querySelector('.sector-sim-marker')], [list, null]]) {
+      const items = new Map([...container.querySelectorAll('[data-sim-order-item]')].map(node => [Number(node.dataset.simOrderItem), node]));
+      let position = sentinel;
+      for (const item of [...state.order].reverse()) {
+        const node = items.get(item);
+        if (node.nextElementSibling !== position) {
+          if (container.moveBefore) container.moveBefore(node, position);
+          else container.insertBefore(node, position);
+        }
+        position = node;
+      }
+    }
+    [...list.children].forEach((row, index) => {
+      row.querySelector('span').textContent = `${index + 1}. ${state.scene.nodes[state.order[index]]}`;
+      const [up, down] = row.querySelectorAll('button');
+      up.disabled = index === 0;
+      down.disabled = index === state.order.length - 1;
+    });
     if (focusId) {
       const item = focusId.split(':')[0];
       (root.querySelector(`[data-sim-move="${focusId}"]:not(:disabled)`) || root.querySelector(`[data-sim-move^="${item}:"]:not(:disabled)`))?.focus();
-    }
+    } else if (focus?.matches('[data-sim-order-node]') && root.contains(focus) && document.activeElement !== focus) focus.focus({preventScroll:true});
     root.querySelectorAll('[data-sim-order-node]').forEach((node, index) => {
       const label = state.scene.nodes[state.order[index]];
-      node.textContent = label;
+      node.dataset.simNode = String(index);
+      node.dataset.simOrderNode = String(index);
       node.setAttribute('aria-label', `第 ${index + 1} 格：${label}`);
       node.setAttribute('aria-pressed', String(state.selected === index));
     });
@@ -239,22 +270,140 @@
     if (state.scene.mode === 'sequence') paintOrder(root, state);
     if (state.scene.mode === 'tune') { const range = root.querySelector('input[type=range]'); range.value = '1'; range.setAttribute('aria-valuetext', state.scene.choices[1][0]); }
     if (state.done) remember(root, state);
+    else {
+      delete state.markup;
+      history.delete(state.key);
+    }
   }
+
+  function placePart(root, state, source, byHand = false) {
+    const index = Number(source.dataset.simPart);
+    const status = root.querySelector('.sector-sim-result');
+    if (state.parts.has(index)) return;
+    if (index !== state.parts.size) {
+      status.textContent = `請先放入「${state.scene.nodes[state.parts.size]}」。`;
+      return;
+    }
+    state.parts.add(index);
+    source.setAttribute('aria-pressed', 'true');
+    source.classList.add('is-chosen');
+    joinPart(root, source, index, byHand);
+    status.textContent = `已加入 ${state.scene.nodes[index]}（${state.parts.size} / 3）。`;
+    if (state.parts.size === 3) finish(root, state, state.scene.result);
+    remember(root, state);
+  }
+
+  function swapOrder(root, state, from, to) {
+    state.selected = undefined;
+    root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.remove('is-chosen'));
+    [state.order[from], state.order[to]] = [state.order[to], state.order[from]];
+    paintOrder(root, state);
+    if (from === to) root.querySelector('.sector-sim-result').textContent = '已取消選擇。';
+    else {
+      reorder(root, from, to);
+      root.querySelector('.sector-sim-result').textContent = `「${state.scene.nodes[state.order[to]]}」已移到第 ${to + 1} 格，可以檢查次序。`;
+    }
+    remember(root, state);
+  }
+
+  function startDrag(root, event) {
+    const source = event.target.closest('[data-sim-part], [data-sim-order-node], [data-sim-dispatch]');
+    const state = states.get(root);
+    if (!source || root.dataset.simKey !== state?.key || event.button !== 0 || event.isPrimary === false || activeDrags.has(root)) return;
+    if (source.matches('[data-sim-part][aria-pressed=true]')) return;
+    suppressedClicks.delete(root);
+    activeDrags.set(root, {source, state, pointerId:event.pointerId, x:event.clientX, y:event.clientY});
+    source.setPointerCapture?.(event.pointerId);
+  }
+
+  function dropTarget(root, drag, x, y) {
+    if (drag.source.hasAttribute('data-sim-part')) {
+      const zone = root.querySelector('[data-sim-placement]');
+      const box = zone?.getBoundingClientRect();
+      return box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom ? zone : null;
+    }
+    if (drag.source.hasAttribute('data-sim-order-node')) {
+      const track = drag.source.parentElement;
+      const bounds = track.getBoundingClientRect();
+      const column = x - bounds.left - track.clientLeft;
+      const row = y - bounds.top - track.clientTop;
+      return [...track.querySelectorAll('[data-sim-order-node]')].find(card => (
+        card !== drag.source && column >= card.offsetLeft && column <= card.offsetLeft + card.offsetWidth
+        && row >= card.offsetTop && row <= card.offsetTop + card.offsetHeight
+      )) || null;
+    }
+    const target = document.elementFromPoint(x, y)?.closest('[data-sim-choice]');
+    return target && target !== drag.source && root.contains(target) ? target : null;
+  }
+
+  function updateDrag(root, event) {
+    const drag = activeDrags.get(root);
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag.ghost) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+      const ghost = document.createElement('span');
+      ghost.className = 'sector-sim-drag-ghost';
+      ghost.setAttribute('aria-hidden', 'true');
+      const illustration = drag.source.querySelector('svg');
+      if (illustration) ghost.append(illustration.cloneNode(true));
+      else ghost.textContent = drag.source.textContent;
+      const width = drag.source.getBoundingClientRect().width;
+      ghost.style.width = `${Math.max(48, width)}px`;
+      document.body.append(ghost);
+      drag.ghost = ghost;
+      drag.source.setAttribute('data-sim-dragging', '');
+    }
+    drag.ghost.style.transform = `translate(${event.clientX}px, ${event.clientY}px) translate(-50%, -50%)`;
+    const target = dropTarget(root, drag, event.clientX, event.clientY);
+    if (target !== drag.target) {
+      drag.target?.removeAttribute('data-sim-drop-ready');
+      target?.setAttribute('data-sim-drop-ready', '');
+      drag.target = target;
+    }
+  }
+
+  function clearDrag(root, pointerId) {
+    const drag = activeDrags.get(root);
+    if (!drag || (pointerId !== undefined && drag.pointerId !== pointerId)) return;
+    activeDrags.delete(root);
+    drag.ghost?.remove();
+    drag.target?.removeAttribute('data-sim-drop-ready');
+    drag.source.removeAttribute('data-sim-dragging');
+    if (drag.source.hasPointerCapture?.(drag.pointerId)) drag.source.releasePointerCapture(drag.pointerId);
+    return drag;
+  }
+
+  function finishDrag(root, event) {
+    const drag = clearDrag(root, event.pointerId);
+    if (!drag?.ghost || root.dataset.simKey !== drag.state.key) return;
+    suppressedClicks.set(root, drag.source);
+    const landing = dropTarget(root, drag, event.clientX, event.clientY);
+    if (!landing) {
+      root.querySelector('.sector-sim-result').textContent = '物件已返回起點。請拖入指定位置。';
+      return;
+    }
+    if (drag.source.hasAttribute('data-sim-part')) placePart(root, drag.state, drag.source, true);
+    else if (drag.source.hasAttribute('data-sim-order-node')) swapOrder(root, drag.state, Number(drag.source.dataset.simOrderNode), Number(landing.dataset.simOrderNode));
+    else landing.click();
+  }
+
   function interact(root, event) {
     const state = states.get(root);
-    if (!state) return;
+    if (!state || root.dataset.simKey !== state.key) return;
     const target = event.target.closest('button');
     if (!target) return;
+    if (event.detail > 0 && suppressedClicks.get(root) === target) {
+      suppressedClicks.delete(root);
+      return;
+    }
     if (target.hasAttribute('data-sim-reset')) { reset(root, state); return; }
-    if (target.hasAttribute('data-sim-part')) {
-      const index = Number(target.dataset.simPart);
-      state.parts.add(index);
-      target.setAttribute('aria-pressed', 'true');
-      root.querySelector(`[data-sim-node="${index}"]`).classList.add('is-chosen');
-      joinPart(root, target, index);
-      root.querySelector('.sector-sim-result').textContent = `已加入 ${state.scene.nodes[index]}（${state.parts.size} / 3）。`;
-      if (state.parts.size === 3) finish(root, state, state.scene.result);
-    } else if (target.hasAttribute('data-sim-choice')) {
+    if (target.hasAttribute('data-sim-part')) { placePart(root, state, target); return; }
+    if (target.hasAttribute('data-sim-dispatch')) {
+      root.querySelector('.sector-sim-result').textContent = '選擇一個做法，將標記送往目的地。';
+      root.querySelector('[data-sim-choice]')?.focus();
+      return;
+    }
+    if (target.hasAttribute('data-sim-choice')) {
       const index = Number(target.dataset.simChoice);
       root.querySelectorAll('[data-sim-choice]').forEach(button => button.setAttribute('aria-pressed', String(button === target)));
       const stage = root.querySelector('.sector-sim-stage');
@@ -275,20 +424,18 @@
       if (selected === undefined) {
         state.selected = position;
         root.querySelector('.sector-sim-result').textContent = '已選一格。再點另一格交換位置。';
+        paintOrder(root, state);
       } else {
-        state.selected = undefined;
-        [state.order[selected], state.order[position]] = [state.order[position], state.order[selected]];
-        root.querySelector('.sector-sim-result').textContent = selected === position ? '已取消選擇。' : '位置已交換，可以檢查次序。';
+        swapOrder(root, state, selected, position);
+        return;
       }
-      paintOrder(root, state);
-      if (selected !== undefined) reorder(root, selected, position);
     } else if (target.hasAttribute('data-sim-move')) {
       const [item, direction] = target.dataset.simMove.split(':').map(Number);
       const position = state.order.indexOf(item), next = position + direction;
       if (next < 0 || next >= state.order.length) return;
       state.selected = undefined;
-      root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.remove('is-chosen'));
       [state.order[position], state.order[next]] = [state.order[next], state.order[position]];
+      root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.remove('is-chosen'));
       paintOrder(root, state, `${item}:${direction}`);
       reorder(root, position, next);
       root.querySelector('.sector-sim-result').textContent = `${state.scene.nodes[item]}現在排第 ${next + 1}。`;
@@ -310,7 +457,7 @@
       tuneLevels(root, index);
       finish(root, state, `${state.scene.choices[index][0]}：${state.scene.choices[index][1]}`);
     }
-    if (state.done) remember(root, state);
+    remember(root, state);
   }
   function render(root, id, index, done, complete) {
     const scene = scenes[id];
@@ -327,14 +474,27 @@
     root.dataset.mode = scene.mode;
     root.hidden = false;
     root.innerHTML = `<strong>${escape(scene.title)} · 特色實驗</strong><p class="sector-sim-question">${escape(scene.question)}</p>${graphic(scene, id)}${controls(scene)}<p class="sector-sim-result" role="status" aria-live="polite">選擇或調整後，再查看結果。</p><button type="button" class="sector-sim-reset" data-sim-reset>重新嘗試</button><p class="micro-note">教學情境只顯示概念與取捨；圖像、選項及結果不代表真實系統的全部條件。</p>`;
-    if (done && state.markup) root.innerHTML = state.markup;
+    if (state.markup) root.innerHTML = state.markup;
     else if (scene.mode === 'sequence') paintOrder(root, state);
     if (!root.dataset.simBound) {
       root.addEventListener('click', event => interact(root, event));
+      root.addEventListener('pointerdown', event => startDrag(root, event));
+      root.addEventListener('pointermove', event => updateDrag(root, event));
+      root.addEventListener('pointerup', event => finishDrag(root, event));
+      for (const type of ['pointercancel', 'lostpointercapture']) root.addEventListener(type, event => clearDrag(root, event.pointerId));
+      root.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && activeDrags.get(root)?.ghost) {
+          const drag = clearDrag(root);
+          suppressedClicks.set(root, drag.source);
+          root.querySelector('.sector-sim-result').textContent = '已取消拖放。';
+        }
+      });
       root.addEventListener('input', event => {
-        if (!event.target.matches('.sector-sim-range-label input')) return;
+        if (!event.target.matches('.sector-sim-range-label input') || !root.dataset.simKey) return;
         const active = states.get(root);
-        const choice = active.scene.choices[Number(event.target.value)];
+        const value = Number(event.target.value);
+        const choice = active.scene.choices[value];
+        tuneLevels(root, value, false);
         event.target.setAttribute('aria-valuetext', choice[0]);
         root.querySelector('.sector-sim-result').textContent = `已選：${choice[0]}。按「查看影響」看解說。`;
       });
@@ -350,5 +510,5 @@
     const root = document.getElementById('micro-lab');
     if (root && event.matches) cancel(root);
   });
-  window.SectorInteractions = Object.freeze({scenes, render});
+  window.SectorInteractions = Object.freeze({scenes, render, cancel});
 })();

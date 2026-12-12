@@ -53,11 +53,12 @@ for (let i = 2; i < 10; i++) {
     const toggle = find('#micro-lab input[type=checkbox]');
     toggle.checked = true;
     toggle.dispatchEvent(new window.Event('change', { bubbles:true }));
-    assert.match(find('#micro-lab output').textContent, /29 \/ 50.*58%/);
+    assert.match(find('#micro-lab output').textContent, /已測試 0 \/ 50/);
     assert.match(find('#micro-lab').textContent, /假設/);
   }
   if (i === 8) assert.equal(find('#micro-lab').dataset.mode, 'package');
   if (i !== 2) click('#action-button');
+  if (i === 9) assert.match(find('#micro-lab output').textContent, /29 \/ 50.*58%/);
   assert.match(find(`[data-step="${i}"]`).getAttribute('aria-label'), /已完成/);
 }
 assert.match(find('#progress-text').textContent, /10 \/ 10/);

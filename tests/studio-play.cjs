@@ -13,22 +13,24 @@ function boot(id) {
   window.HTMLElement.prototype.scrollIntoView = function () {};
   const scripts = id === 'chip'
     ? ['modules/industry-progress.js','lessons.js','industry.js','industry-ui.js','quiz-ui.js','modules/theme.js','studio-shell.js','modules/chip-micro-lab.js','app.js','industry-nav.js','learning-path.js','studio-play.js']
-    : ['modules/industry-progress.js',`${id}/data.js`,'quiz-ui.js','modules/theme.js','studio-shell.js','modules/sector-visuals.js','sector-app.js','industry-nav.js','learning-path.js','modules/sector-interactions.js','studio-play.js'];
+    : ['modules/industry-progress.js',`${id}/data.js`,'quiz-ui.js','modules/theme.js','studio-shell.js','modules/sector-visuals.js','sector-app.js','industry-nav.js','learning-path.js','modules/sector-interactions.js','modules/sector-practice.js','studio-play.js'];
   for (const script of scripts) window.eval(fs.readFileSync(script, 'utf8'));
   return dom;
 }
 
 (async () => {
-  const diagramVersion = 'operation-motion-20261212';
+  const diagramVersion = 'hands-on-20261212';
   for (const item of industries) {
     const html = fs.readFileSync(item.id === 'chip' ? 'chip.html' : `${item.id}/index.html`, 'utf8');
-    assert.ok(html.includes('studio-play.css?v=step-diagrams-20261212'), `${item.id}: visual stylesheet missing`);
+    assert.ok(html.includes(`studio-play.css?v=${diagramVersion}`), `${item.id}: visual stylesheet missing`);
     assert.ok(html.includes(`studio-play.js?v=${diagramVersion}`), `${item.id}: visual module missing`);
     if (item.id !== 'chip') {
-      for (const asset of ['modules/sector-interactions.js', 'modules/sector-physical-motion.js', 'modules/sector-material-motion.js', 'sector-scenario-motion.css']) {
+      for (const asset of ['modules/sector-interactions.js', 'modules/sector-practice.js', 'sector-practice.css', 'sector-scenario-motion.css']) {
         assert.ok(html.includes(`${asset}?v=${diagramVersion}`), `${item.id}: missing ${asset}`);
       }
+      for (const asset of ['modules/sector-physical-motion.js','modules/sector-material-motion.js']) assert.ok(html.includes(`${asset}?v=operation-motion-20261212`));
     }
+    if (item.id === 'solar') for (const asset of ['modules/solar-assembly-practice.js','solar-assembly-practice.css']) assert.ok(html.includes(`${asset}?v=${diagramVersion}`));
   }
   const chip = boot('chip');
   const { window } = chip;
@@ -103,7 +105,7 @@ function boot(id) {
       toggle.dispatchEvent(new window.Event('change', { bubbles:true }));
     }
     const range = $('#micro-lab input[type=range]');
-    range.value = i === 5 ? '7' : '100';
+    range.value = i === 5 ? '8' : '100';
     range.dispatchEvent(new window.Event('input', { bubbles:true }));
     await Promise.resolve(); await Promise.resolve();
     assert.match($('#progress-text').textContent, new RegExp(`${i + 1} \\/ 10`));
@@ -115,7 +117,7 @@ function boot(id) {
     const dom = boot(id);
     const w = dom.window, d = w.document;
     const find = selector => d.querySelector(selector);
-    assert.match(find('#lab .lab-heading').textContent, /點圖操作/, `${id}: instructions match the controls`);
+    assert.match(find('#lab .lab-heading').textContent, /親手移動/, `${id}: instructions match the controls`);
     assert.equal(d.querySelectorAll('.exploded-layer').length, 0, `${id}: unrelated steps are not object layers`);
     assert.equal(d.querySelectorAll('.sector-overview-option').length, 4, `${id}: four introductory steps`);
     assert.equal(find('#exploded-range'), null, `${id}: no object disassembly slider`);
@@ -123,26 +125,31 @@ function boot(id) {
     assert.equal(d.querySelectorAll('.concept-options button').length, 3, `${id}: concept explorer`);
     assert.equal(d.querySelectorAll('#industry-flow .flow-node').length, 6, `${id}: industry flow`);
     assert.equal(d.querySelectorAll('#glossary-list .flashcard-symbol').length, w.SECTOR_DATA.glossary.length, `${id}: glossary cards`);
-    assert.equal(find('#micro-lab').dataset.mode, 'explore', `${id}: two-state explorer`);
+    assert.equal(find('#micro-lab').dataset.mode, 'practice', `${id}: hands-on exercise`);
     assert.equal(find('#micro-lab input[type=range]'), null, `${id}: no misleading percentage slider`);
-    assert.equal(find('#micro-lab .sector-view-art svg').querySelectorAll('text[y="31"]').length, 0, `${id}: label stays outside drawing`);
-    assert.equal(find('#micro-lab .sector-view-art').querySelectorAll('svg').length, 1, `${id}: only one diagram is visible`);
+    assert.equal(find('#micro-lab .practice-stage').querySelectorAll('svg').length, 1, `${id}: only one diagram is visible`);
     assert.equal(find('#action-button').hidden, true, `${id}: no duplicate action button`);
-    const graphic = find('button[data-sector-operate]');
+    const graphic = find('.practice-stage');
     const before = graphic.querySelector('[data-scene]').innerHTML;
     assert.equal(find('#micro-lab').dataset.view, 'before', `${id}: starts before the operation`);
-    graphic.focus();
-    graphic.click();
+    find('[data-practice-demo]').click();
+    assert.match(find('#progress-text').textContent, /0 \/ /, `${id}: demonstration does not record practice`);
+    find('[data-practice-demo]').click();
+    for (let i = 0; i < Number(find('#micro-lab').dataset.practiceTotal); i++) {
+      const item = find('[data-practice-item]:not([hidden])');
+      const target = find(`[data-practice-drop="${item.dataset.practiceGoal}"]:not([hidden])`);
+      item.focus();
+      item.click();
+      target.click();
+    }
     await Promise.resolve(); await Promise.resolve();
-    assert.equal(d.activeElement, graphic, `${id}: keyboard focus remains on the diagram`);
+    assert.equal(d.activeElement, find('[data-practice-reset]'), `${id}: focused action after completion`);
     assert.notEqual(graphic.querySelector('[data-scene]').innerHTML, before, `${id}: main drawing changes`);
     assert.equal(find('#micro-lab').dataset.view, 'after', `${id}: displays result state`);
     assert.match(find('#progress-text').textContent, /1 \/ /, `${id}: direct interaction completion`);
-    assert.equal(find('[data-sector-view="after"]').getAttribute('aria-pressed'), 'true', `${id}: result selected`);
-    assert.match(find('.sector-view-label').textContent, /結果/, `${id}: result label visible`);
-    find('[data-sector-view="before"]').click();
-    assert.equal(find('[data-sector-view="before"]').getAttribute('aria-pressed'), 'true', `${id}: can revisit starting state`);
-    assert.match(find('.sector-view-label').textContent, /起點/, `${id}: starting label visible`);
+    assert.equal(find('.sector-view-label').textContent, w.SECTOR_DATA.steps[0].visual.after, `${id}: result label visible`);
+    find('[data-practice-reset]').click();
+    assert.equal(find('#micro-lab').dataset.view, 'before', `${id}: can revisit starting state`);
     assert.match(find('#progress-text').textContent, /1 \/ /, `${id}: revisiting does not erase completion`);
     assert.equal(!!find('.order-challenge'), w.SECTOR_DATA.flowMode !== 'topics', `${id}: order only for sequences`);
     const scene = w.SectorInteractions.scenes[id];

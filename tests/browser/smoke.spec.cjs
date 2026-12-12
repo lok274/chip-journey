@@ -45,12 +45,13 @@ test('37 個入門頁在手機寬度不裁切操作', async ({page}) => {
   }
 });
 
-test('鍵盤操作結果後仍留在按鈕上', async ({page}) => {
+test('鍵盤完成手動操作後焦點移到可用按鈕', async ({page}) => {
   await page.goto(pageUrl('renewable'));
-  const result = page.locator('[data-sector-view="after"]');
-  await result.focus();
-  await page.keyboard.press('Enter');
-  await expect(result).toBeFocused();
+  await page.locator('[data-practice-item="0"]').press('Enter');
+  const target = page.locator('[data-practice-drop="0"]');
+  await expect(target).toBeFocused();
+  await target.press('Enter');
+  await expect(page.locator('[data-practice-reset]')).toBeFocused();
   await expect(page.locator('#progress-text')).toContainText('1 /');
 });
 

@@ -6,6 +6,7 @@ const readingVersion = 'visual-map-20261212';
 const diagramVersion = 'inline-diagram-20261212';
 const stepsVersion = 'step-diagrams-20261212';
 const motionVersion = 'operation-motion-20261212';
+const practiceVersion = 'hands-on-20261212';
 const diagramDataByIndustry = new Map();
 for (const kind of ['core', 'technical', 'services', 'public']) {
   const asset = 'data/diagram-' + kind + '.js';
@@ -24,13 +25,13 @@ const versions = {
   'studio-theme.css': 'design-final3-20261207',
   'quiz-ui.js': 'review-20261209',
   'studio-shell.js': 'reading-map-20261212b',
-  'modules/sector-visuals.js': motionVersion,
-  'modules/sector-interactions.js': motionVersion,
+  'modules/sector-visuals.js': practiceVersion,
+  'modules/sector-interactions.js': practiceVersion,
   'sector-app.js': readingVersion,
   'app.js': 'play-20261207',
-  'modules/chip-micro-lab.js': motionVersion,
-  'studio-play.css': stepsVersion,
-  'studio-play.js': motionVersion
+  'modules/chip-micro-lab.js': practiceVersion,
+  'studio-play.css': practiceVersion,
+  'studio-play.js': practiceVersion
 };
 const chipVersions = {
   'lessons.js': 'litho-20261210',
@@ -60,22 +61,27 @@ for (const file of files) {
   if (!html.includes('studio-play.css')) html = html.replace('</head>', `<link rel="stylesheet" href="${prefix}studio-play.css?v=${file === path.join(root, 'chip.html') ? chipVersions['studio-play.css'] : versions['studio-play.css']}"><script defer src="${prefix}studio-play.js?v=${file === path.join(root, 'chip.html') ? chipVersions['studio-play.js'] : versions['studio-play.js']}"></script></head>`);
   if (file !== path.join(root, 'chip.html') && !html.includes('sector-interactions.js')) html = html.replace(/<script defer src="\.\.\/studio-play\.js\?v=[^"]+"><\/script>/, `<script defer src="../modules/sector-interactions.js?v=${versions['modules/sector-interactions.js']}"></script>$&`);
   const chip = file === path.join(root, 'chip.html');
+  const id = chip ? 'chip' : path.basename(path.dirname(file));
   if (!chip) {
     const motionAssets = [
-      ['modules/sector-material-motion.js', asset => `<script defer src="../${asset}?v=${motionVersion}"></script>`],
-      ['modules/sector-physical-motion.js', asset => `<script defer src="../${asset}?v=${motionVersion}"></script>`],
-      ['sector-scenario-motion.css', asset => `<link rel="stylesheet" href="../${asset}?v=${motionVersion}">`]
+      ['modules/sector-material-motion.js', motionVersion],
+      ['modules/sector-physical-motion.js', motionVersion],
+      ['sector-scenario-motion.css', practiceVersion],
+      ['modules/sector-practice.js', practiceVersion],
+      ['sector-practice.css', practiceVersion]
     ];
-    for (const [asset, tag] of motionAssets) {
+    if (id === 'solar') motionAssets.push(['modules/solar-assembly-practice.js', practiceVersion], ['solar-assembly-practice.css', practiceVersion]);
+    for (const [asset, version] of motionAssets) {
       if (!html.includes('../' + asset + '?v=')) {
-        html = html.replace(/<script defer src="\.\.\/studio-play\.js\?v=[^"]+"><\/script>/, tag(asset) + '$&');
+        const url = `../${asset}?v=${version}`;
+        const tag = asset.endsWith('.css') ? `<link rel="stylesheet" href="${url}">` : `<script defer src="${url}"></script>`;
+        html = html.replace(/<script defer src="\.\.\/studio-play\.js\?v=[^"]+"><\/script>/, tag + '$&');
       }
-      html = withVersion(html, asset, motionVersion);
+      html = withVersion(html, asset, version);
     }
   }
   const scripts = chip ? ['modules/chip-packaging-game.js', 'modules/basic-reading-map.js'] : ['modules/basic-reading-map.js'];
   html = addReadingAssets(html, prefix, scripts, chip ? ['chip-packaging-game.css'] : []);
-  const id = chip ? 'chip' : path.basename(path.dirname(file));
   if (['chemicals', 'environment', 'legal', 'tourism'].includes(id)) html = withVersion(html, 'data.js', stepsVersion);
   const diagramData = diagramDataByIndustry.get(id);
   if (!diagramData) throw new Error('Missing diagram for ' + id);

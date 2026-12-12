@@ -1,0 +1,317 @@
+.solar-assembly {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: var(--studio-text);
+}
+
+.solar-assembly > strong { font-size: 15px; }
+
+.solar-assembly-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solar-assembly-steps li {
+  padding: 5px 4px;
+  border: 1px solid var(--stage-border);
+  border-radius: 7px;
+  color: var(--studio-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.solar-assembly-steps li[aria-current="step"] {
+  border-color: var(--studio-blue);
+  background: var(--studio-blue-soft);
+  color: var(--studio-blue-text);
+}
+
+.solar-assembly-steps li.is-done {
+  border-color: var(--studio-success);
+  background: var(--studio-success-soft);
+  color: var(--studio-success);
+}
+
+.solar-assembly-help,
+.solar-assembly-status {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.solar-assembly-status {
+  min-height: 3em;
+  font-weight: 800;
+}
+
+.solar-assembly-status[data-invalid] { color: var(--studio-error, var(--studio-text)); }
+.solar-assembly-status:focus { outline: 2px solid var(--studio-focus); outline-offset: 2px; border-radius: 4px; }
+
+.solar-assembly-viewport {
+  width: min(100%, 520px);
+  margin-inline: auto;
+  border-radius: 10px;
+  background: var(--stage-bg);
+}
+
+[data-solar-phase="wires"] .solar-assembly-viewport,
+[data-solar-phase="done"] .solar-assembly-viewport {
+  aspect-ratio: 360 / 263;
+  overflow: hidden;
+}
+
+.solar-assembly-board {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 360 / 356;
+  margin-inline: auto;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--stage-bg);
+}
+
+.solar-assembly-board-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.solar-assembly-frame {
+  fill: var(--stage-wafer);
+  stroke: var(--stage-stroke);
+  stroke-width: 3;
+}
+
+.solar-assembly-frame-inner {
+  fill: var(--studio-surface);
+  stroke: var(--stage-border);
+  stroke-width: 2;
+}
+
+.solar-assembly-tray {
+  fill: var(--studio-blue-soft);
+  stroke: var(--studio-blue-border);
+  stroke-width: 1.5;
+}
+
+[data-solar-phase="wires"] .solar-assembly-tray,
+[data-solar-phase="done"] .solar-assembly-tray { display: none; }
+
+.solar-assembly-lead {
+  fill: #fbb047;
+  stroke: #fbb047;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.solar-assembly-lead path { fill: none; }
+
+.solar-assembly-wire-preview {
+  fill: none;
+  stroke: var(--studio-blue-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 5 3;
+}
+
+.solar-assembly-label,
+.solar-assembly-board button,
+.solar-assembly-cover-fitted {
+  position: absolute;
+  left: var(--solar-x);
+  top: var(--solar-y);
+  transform: translate(-50%, -50%);
+}
+
+.solar-assembly-label,
+.solar-assembly-board-note {
+  color: var(--studio-text);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.solar-assembly-board-note {
+  position: absolute;
+  inset: 65% 5% auto;
+  color: var(--studio-blue-text);
+  text-align: center;
+}
+
+.solar-assembly-board button,
+.solar-assembly-actions button {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--studio-blue-border);
+  border-radius: 8px;
+  padding: 0;
+  background: var(--studio-surface);
+  color: var(--studio-blue-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.solar-assembly-board button[hidden],
+.solar-assembly-label[hidden],
+.solar-assembly-cover-fitted[hidden] { display: none; }
+
+.solar-assembly-board button:focus-visible,
+.solar-assembly-actions button:focus-visible {
+  outline: 3px solid var(--studio-focus);
+  outline-offset: 2px;
+  z-index: 5;
+}
+
+.solar-assembly-board button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--studio-focus);
+  z-index: 5;
+}
+
+.solar-assembly-board .solar-assembly-slot {
+  z-index: 1;
+  width: 20%;
+  height: 13%;
+  border: 2px dashed var(--stage-border);
+  background: var(--studio-blue-soft);
+  font-size: 19px;
+}
+
+.solar-assembly-board .solar-assembly-slot:hover,
+.solar-assembly-board .solar-assembly-cover-target:hover {
+  border-color: var(--studio-blue);
+}
+
+.solar-assembly-board .solar-assembly-cell {
+  z-index: 2;
+  display: grid;
+  width: 19%;
+  height: 13%;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  cursor: grab;
+}
+
+.solar-assembly-cell span {
+  position: relative;
+  width: 94%;
+  height: 88%;
+  border: 1px solid #23658e;
+  border-radius: 6px;
+  background:
+    linear-gradient(0deg, transparent 44%, #d5efff 44% 50%, transparent 50%),
+    repeating-linear-gradient(90deg, transparent 0 28%, #93d4fa 29% 32%, transparent 33%),
+    linear-gradient(135deg, #1c76a2, #104571);
+  box-shadow: inset 0 0 0 2px #0d3559;
+  pointer-events: none;
+}
+
+.solar-assembly-cell[data-placed] {
+  pointer-events: none;
+  opacity: 1;
+}
+
+.solar-assembly-board .solar-assembly-terminal {
+  z-index: 3;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  touch-action: none;
+}
+
+.solar-assembly-terminal span {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 2px solid var(--studio-blue-border);
+  border-radius: 50%;
+  background: var(--studio-surface);
+  color: var(--studio-text);
+  pointer-events: none;
+}
+
+.solar-assembly-terminal[data-origin] { cursor: grab; }
+.solar-assembly-terminal[data-origin] span { border-color: var(--studio-blue-text); }
+.solar-assembly-terminal[data-next] span { border: 2px dashed var(--studio-success); }
+
+.solar-assembly-board .solar-assembly-cover,
+.solar-assembly-board .solar-assembly-cover-target,
+.solar-assembly-cover-fitted {
+  display: grid;
+  width: 88%;
+  height: 39%;
+  place-items: center;
+  box-sizing: border-box;
+}
+
+.solar-assembly-board .solar-assembly-cover {
+  z-index: 4;
+  height: 29%;
+  border: 2px solid #5fa7c5;
+  background: linear-gradient(142deg, transparent 28%, #bcebf79c 28% 34%, transparent 34% 41%, #bcebf77d 41% 44%, transparent 44%), #c8eff72b;
+  color: var(--studio-text);
+  touch-action: none;
+  cursor: grab;
+}
+
+.solar-assembly-cover span,
+.solar-assembly-cover-target {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--studio-surface);
+  font-weight: 800;
+}
+
+.solar-assembly-board .solar-assembly-cover-target {
+  z-index: 3;
+  height: 18%;
+  width: 54%;
+  border: 2px dashed var(--studio-success);
+  background: var(--studio-success-soft);
+  color: var(--studio-text);
+}
+
+.solar-assembly-cover-fitted {
+  z-index: 3;
+  border: 3px solid #73b7d1;
+  border-radius: 10px;
+  background: linear-gradient(142deg, transparent 27%, #bcebf75c 27% 32%, transparent 32% 42%, #bcebf747 42% 46%, transparent 46%), #a8def42b;
+  pointer-events: none;
+}
+
+.solar-assembly-board .is-dragging {
+  z-index: 7;
+  cursor: grabbing;
+}
+
+.solar-assembly-actions button { padding: 7px 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .solar-assembly-board .solar-assembly-cell,
+  .solar-assembly-board .solar-assembly-cover-target,
+  .solar-assembly-board .solar-assembly-slot {
+    transition: box-shadow .15s ease, border-color .15s ease;
+  }
+}

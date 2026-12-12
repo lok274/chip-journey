@@ -2,20 +2,22 @@
   const root = document.getElementById('micro-lab');
   if (!root) return;
   const setups = [
-    { mode:'cut', title:'切出晶圓', graphic:'推動線鋸', prompt:'拖動線鋸，切出薄片。', note:'切片及研磨在此合成一個教學步驟。', start:0, target:95, phases:['晶錠待切','線鋸切片','薄片出現'] },
-    { mode:'film', title:'沉積薄膜', graphic:'增加薄膜厚度', prompt:'調整薄膜厚度。', note:'厚度過薄或過厚都可能不符合設計要求；區間僅示意。', start:0, target:55, phases:['表面待沉積','薄膜漸厚','進入目標區間'] },
-    { mode:'alignment', title:'塗光阻與光刻', prompt:'塗光阻、對準光罩、曝光，再顯影。', note:'示意以旋轉方式把正性光阻鋪開。實際流程可能包括烘烤。顯影移除受光的光阻，下方薄膜留待下一步蝕刻。', phases:['塗光阻','對準光罩','UV 曝光','顯影'] },
-    { mode:'etch', title:'蝕刻出圖案', graphic:'移除暴露薄膜', prompt:'拖動滑桿，看材料被移除。', note:'圖示只表示選擇性移除材料，並非真實蝕刻速度。', start:0, target:100, phases:['光阻圖案保護','移除暴露薄膜','留下材料圖案'] },
-    { mode:'implant', title:'離子植入', graphic:'掃過植入區域', prompt:'掃過指定區域。', note:'離子種類與分布要按設計控制；顏色只作區分。', start:0, target:100, phases:['指定植入區','離子束掃過','局部性質改變'] },
-    { mode:'layers', title:'堆疊多層結構', graphic:'加入導線與絕緣層', prompt:'增加導線與絕緣層。', note:'這是 1–10 層的教學剖面，不代表真實晶片層數。', start:3, target:8, phases:['已有底層','逐層加入材料','多層連線'] },
-    { mode:'scan', title:'量測與檢查', graphic:'移動量測探針', prompt:'拖動探針掃描晶圓。', note:'實際檢測有多種方法；此圖不代表完整測試。', start:0, target:100, phases:['準備量測','逐區掃描','記錄已檢區域'] },
-    { mode:'dice', title:'晶圓測試與切割', graphic:'沿切割道分開晶粒', prompt:'先看探針測試，再沿切割道分開晶粒。', note:'晶圓上的晶粒先經測試，再按切割道分開；圖中數量與間距僅作示意。', start:0, target:100, phases:['晶圓探針測試','沿切割道分開','獨立晶粒'] },
-    { mode:'package', title:'封裝晶粒', graphic:'蓋上保護外殼', prompt:'讓保護外殼覆蓋晶粒。', note:'封裝也要建立電連接，外殼比例不是真實尺寸。', start:0, target:100, phases:['晶粒與連接','外殼漸覆蓋','封裝保護'] },
-    { mode:'yield', title:'成品測試與良率', graphic:'測試成品晶片', prompt:'測試 50 顆已封裝晶片（示意）。', note:'假設前段污染令 17 顆額外失效，封裝後測試發現：46/50（92%）變 29/50（58%）。這是算術練習；一顆灰塵不會固定造成這個跌幅。', start:0, target:100, phases:['待測成品','逐顆測試','示意良率'] }
+    { mode:'cut', title:'切出晶圓', graphic:'推動線鋸', prompt:'線鋸和薄片位置', note:'切片及研磨在此合成一個教學步驟。', start:0, target:95, phases:['晶錠待切','線鋸切片','薄片出現'] },
+    { mode:'film', title:'沉積薄膜', graphic:'增加薄膜厚度', prompt:'薄膜厚度', note:'厚度過薄或過厚都可能不符合設計要求；區間僅示意。', start:0, target:55, phases:['表面待沉積','薄膜漸厚','進入目標區間'] },
+    { mode:'alignment', title:'塗光阻與光刻', prompt:'光罩對位偏移', note:'示意以旋轉方式把正性光阻鋪開。實際流程可能包括烘烤。顯影移除受光的光阻，下方薄膜留待下一步蝕刻。', phases:['塗光阻','對準光罩','UV 曝光','顯影'] },
+    { mode:'etch', title:'蝕刻出圖案', graphic:'移除暴露薄膜', prompt:'移除薄膜的程度', note:'圖示只表示選擇性移除材料，並非真實蝕刻速度。', start:0, target:100, phases:['光阻圖案保護','移除暴露薄膜','留下材料圖案'] },
+    { mode:'implant', title:'離子植入', graphic:'掃過植入區域', prompt:'離子束位置', note:'離子種類與分布要按設計控制；顏色只作區分。', start:0, target:100, phases:['指定植入區','離子束掃過','局部性質改變'] },
+    { mode:'layers', title:'堆疊多層結構', graphic:'加入導線與絕緣層', prompt:'目前材料層數', note:'這是 1–10 層的教學剖面，不代表真實晶片層數。', start:3, target:8, phases:['已有底層','逐層加入材料','多層連線'] },
+    { mode:'scan', title:'量測與檢查', graphic:'移動量測探針', prompt:'量測探針位置', note:'實際檢測有多種方法；此圖不代表完整測試。', start:0, target:100, phases:['準備量測','逐區掃描','記錄已檢區域'] },
+    { mode:'dice', title:'晶圓測試與切割', graphic:'沿切割道分開晶粒', prompt:'探針測試及切割進度', note:'晶圓上的晶粒先經測試，再按切割道分開；圖中數量與間距僅作示意。', start:0, target:100, phases:['晶圓探針測試','沿切割道分開','獨立晶粒'] },
+    { mode:'package', title:'封裝晶粒', graphic:'蓋上保護外殼', prompt:'保護外殼位置', note:'封裝也要建立電連接，外殼比例不是真實尺寸。', start:0, target:100, phases:['晶粒與連接','外殼漸覆蓋','封裝保護'] },
+    { mode:'yield', title:'成品測試與良率', graphic:'測試成品晶片', prompt:'探針測試進度', note:'假設前段污染令 17 顆額外失效，封裝後測試發現：46/50（92%）變 29/50（58%）。這是算術練習；一顆灰塵不會固定造成這個跌幅。', start:0, target:100, phases:['待測成品','逐顆測試','示意良率'] }
   ];
   let contaminated = false;
   let playbackToken = 0;
   let animationFrame = 0;
+  let gesture;
+  let suppressGraphicClick = false;
   function stopPlayback() {
     playbackToken++;
     if (animationFrame) window.cancelAnimationFrame(animationFrame);
@@ -33,7 +35,9 @@
     clearLithographyMotion();
   }
   document.addEventListener('reading-viewchange', event => {
-    if (event.detail.id === 'lab' || root.dataset.playing !== 'true') return;
+    if (event.detail.id === 'lab') return;
+    cancelGesture();
+    if (root.dataset.playing !== 'true') return;
     stopPlayback();
     if (root.dataset.mode === 'alignment') lithographyStage(root.dataset.stage, false);
     draw();
@@ -53,14 +57,20 @@
     root.dispatchEvent(new CustomEvent('chip-micro-complete', { bubbles:true, detail:{index:Number(root.dataset.microStep), mode:root.dataset.mode} }));
   }
   function reachedTarget(mode, value) {
-    return mode === 'film' ? value >= 40 && value <= 70 : mode === 'layers' ? value >= 7 : value >= 90;
+    return mode === 'film' ? value >= 40 && value <= 70 : value >= setups[Number(root.dataset.microStep)].target;
   }
   function updateGraphicLabel(action) {
     const graphic = root.querySelector('[data-chip-graphic]');
     const playing = root.dataset.playing === 'true';
     if (playing) graphic.setAttribute('aria-disabled', 'true');
     else graphic.removeAttribute('aria-disabled');
-    graphic.querySelector('.micro-preview-action').textContent = playing ? '正在操作' : `點圖 · ${action}`;
+    const art = graphic.querySelector('.micro-preview-art');
+    const slider = root.querySelector('input[type=range]');
+    const operation = playing || slider.disabled ? null : gestureSpec(root.dataset.mode, Number(slider.value));
+    if (operation) art.dataset.chipDrag = operation.axis;
+    else delete art.dataset.chipDrag;
+    graphic.querySelector('.micro-preview-action').textContent = playing ? '正在操作' :
+      operation ? operation.label : `點圖 · ${action}`;
   }
   function lithographyPicture() {
     return `<svg class="litho-diagram" viewBox="0 0 360 190" role="img" aria-label="光罩、正性光阻、薄膜與晶圓的剖面示意">
@@ -69,6 +79,7 @@
       <rect class="litho-resist-full" style="transition:none" x="55" y="94" width="250" height="18" fill="var(--stage-photoresist)"/>
       <path class="litho-resist-pattern" style="transition:none" d="M55 94h25v18H55zm55 0h55v18h-55zm85 0h55v18h-55zm85 0h25v18h-25z" fill="var(--stage-photoresist)"/>
       <g class="litho-exposed" style="transition:none" fill="var(--stage-uv)"><rect x="80" y="94" width="30" height="18"/><rect x="165" y="94" width="30" height="18"/><rect x="250" y="94" width="30" height="18"/></g>
+      <path data-litho-guide d="M95 62v24M180 62v24M265 62v24" stroke="var(--stage-stroke)" stroke-width="2" stroke-dasharray="3 3" opacity="0"/>
       <g class="litho-rays" style="animation:none" stroke="var(--stage-uv)" stroke-width="5" stroke-linecap="round"><path d="M95 55v36M180 55v36M265 55v36"/></g>
       <g data-chip-part="coating-head" opacity="0" transform="translate(125 0)"><path d="M48 70h14l-3 13h-8z" fill="var(--stage-stroke)"/><path d="M55 84q-8 10 0 10t0-10" fill="var(--stage-photoresist)"/></g>
       <g data-chip-part="resist-fragments" opacity="0" fill="var(--stage-photoresist)"><circle cx="88" cy="99" r="3"/><circle cx="102" cy="91" r="2"/><circle cx="176" cy="98" r="3"/><circle cx="187" cy="92" r="2"/><circle cx="260" cy="100" r="3"/><circle cx="274" cy="94" r="2"/></g>
@@ -91,6 +102,7 @@
       button.disabled = root.dataset.playing === 'true' || (stage === 'developed' && !['develop','reset','replay'].includes(button.dataset.microAction));
     });
     const offset = Number(slider.value);
+    root.querySelector('[data-litho-guide]').setAttribute('opacity', stage === 'coated' ? '.55' : '0');
     updateGraphicLabel({uncoated:'塗上光阻', coated:offset ? '對準光罩' : 'UV 曝光', exposed:'顯影', developed:'重新操作'}[stage]);
     showPhases(stage === 'uncoated' ? 0 : stage === 'coated' ? (offset === 0 ? 2 : 1) : stage === 'exposed' ? 3 : 4);
     if (stage === 'developed' && notify) completeStep();
@@ -204,10 +216,11 @@
       }).join('');
       return `<svg viewBox="0 0 360 190" role="img" aria-label="物料沉積並增加薄膜厚度示意">
         <path d="M53 31h254" stroke="var(--stage-stroke)" stroke-width="7" stroke-linecap="round"/>
+        <rect x="46" y="69.5" width="268" height="19.5" fill="var(--studio-success)" opacity=".18"/>
         <g data-chip-part="deposition" fill="var(--stage-photoresist)">${particles}</g>
         <rect x="46" y="115" width="268" height="42" rx="4" fill="var(--stage-wafer)"/>
         <rect data-chip-part="film" x="46" y="${115 - thickness}" width="268" height="${thickness}" fill="${value >= 40 && value <= 70 ? 'var(--studio-success)' : 'var(--stage-accent)'}"/>
-        <path d="M46 89h268" stroke="var(--studio-success)" stroke-width="2" stroke-dasharray="6 5"/><text x="180" y="179" text-anchor="middle" fill="var(--stage-stroke)" font-size="13">${value < 40 ? '過薄' : value <= 70 ? '示意最佳區間' : '過厚'}</text>
+        <path d="M46 69.5h268M46 89h268" stroke="var(--studio-success)" stroke-width="2" stroke-dasharray="6 5"/><text x="180" y="179" text-anchor="middle" fill="var(--stage-stroke)" font-size="13">${value < 40 ? '過薄' : value <= 70 ? '示意最佳區間' : '過厚'}</text>
       </svg>`;
     }
     if (mode === 'etch') {
@@ -235,12 +248,13 @@
       const fixed = Math.floor(value);
       const arriving = value - fixed;
       const layers = Array.from({length:Math.ceil(value)}, (_, i) => {
-        const descent = i === fixed ? (1 - arriving) * 26 : 0;
         const ink = i % 2 ? 'var(--stage-photoresist)' : 'var(--stage-accent)';
-        const y = 146 - i * 11 - descent;
+        const resting = 146 - i * 11;
+        const y = i === fixed ? 23 + (resting - 23) * arriving : resting;
         return `<rect data-layer-part="${i}" x="59" y="${y}" width="242" height="10" rx="2" fill="${ink}"/>`;
       }).join('');
-      return `<svg viewBox="0 0 360 190" role="img" aria-label="導線及絕緣材料一層一層落到晶圓"><rect x="53" y="157" width="254" height="18" rx="3" fill="var(--stage-wafer)"/>${layers}</svg>`;
+      const next = value < 8 && !arriving ? `<rect data-chip-part="loose-layer" x="59" y="23" width="242" height="10" rx="2" fill="${fixed % 2 ? 'var(--stage-photoresist)' : 'var(--stage-accent)'}"/><rect x="59" y="${146 - fixed * 11}" width="242" height="10" rx="2" fill="none" stroke="var(--stage-stroke)" stroke-dasharray="4 4"/>` : '';
+      return `<svg viewBox="0 0 360 190" role="img" aria-label="導線及絕緣材料一層一層落到晶圓"><rect x="53" y="157" width="254" height="18" rx="3" fill="var(--stage-wafer)"/>${layers}${next}</svg>`;
     }
     if (mode === 'scan') {
       const probeX = 60 + value * 2.4;
@@ -296,7 +310,7 @@
       cut:`已切入 ${value}%（示意）`, film:`厚度 ${value}% · ${value < 40 ? '過薄' : value <= 70 ? '示意最佳區間' : '過厚'}`,
       etch:`已顯露 ${value}% 的圖案`,
       implant:`已掃過 ${value}%`, layers:`${value} 層（教學示意）`, scan:`已掃描 ${value}%`, dice:value < 35 ? `晶圓探針測試示意 ${Math.round(value / 35 * 100)}%` : `已分開 ${Math.round((value - 35) / 65 * 100)}% 的晶粒（示意）`, package:`外殼覆蓋 ${value}%（示意）`,
-      yield:`已測試 ${value}% · 假設良率 ${contaminated ? '29 / 50＝58%' : '46 / 50＝92%'}`
+      yield:value < 100 ? `已測試 ${Math.floor(value / 2)} / 50 顆` : `已測試 50 顆 · 假設良率 ${contaminated ? '29 / 50＝58%' : '46 / 50＝92%'}`
     };
     root.querySelector('output').textContent = descriptions[mode];
     slider.setAttribute('aria-valuetext', descriptions[mode]);
@@ -313,6 +327,99 @@
   function changeSlider(slider) {
     draw();
     if (root.dataset.mode !== 'alignment' && root.dataset.playing !== 'true' && reachedTarget(root.dataset.mode, Number(slider.value))) completeStep();
+  }
+  function gestureSpec(mode, value) {
+    if (mode === 'alignment') return root.dataset.stage === 'coated'
+      ? {axis:'horizontal', gain:1 / 3, min:-10, max:10, label:'左右拖動光罩，對準下方標記'} : null;
+    if (mode === 'film') return {axis:'vertical', gain:1, min:0, max:100, label:'上下拖動，將薄膜調到目標厚度'};
+    const setup = setups[Number(root.dataset.microStep)];
+    if (value >= setup.target) return null;
+    const vertical = (gain, max, label) => ({axis:'vertical', gain, min:value, max, label});
+    const horizontal = (gain, max, label) => ({axis:'horizontal', gain, min:value, max, label});
+    switch (mode) {
+      case 'cut':
+        return value < 67 ? vertical(67 / 110, 67, '向下拖線鋸，切入晶錠')
+          : horizontal(28 / 53, 95, '向右拖切開的薄片');
+      case 'etch': return vertical(100 / 80, 100, '向下拖，移除暴露的薄膜');
+      case 'implant': return horizontal(100 / 234, 100, '向右拖離子束，掃過晶圓');
+      case 'layers': return { ...vertical(1 / (123 - value * 11), value + 1, '拖下最上方的材料，放入虛線位置'), snap:true };
+      case 'scan': return horizontal(100 / 240, 100, '向右拖量測探針，掃過圖案');
+      case 'dice':
+        return value < 35 ? horizontal(35 / 199.5, 35, '向右拖探針，先測試晶粒')
+          : horizontal(65 / 204, 100, '向右拖切割工具，分開晶粒');
+      case 'package': return vertical(100 / 46, 100, '向下拖保護外殼，蓋住晶粒');
+      case 'yield': {
+        const row = Math.floor(value / 20);
+        const reversed = row % 2 === 1;
+        return horizontal((reversed ? -1 : 1) * 20 / 216, (row + 1) * 20, `${reversed ? '向左' : '向右'}拖探針，掃過這一排晶片`);
+      }
+      default: return null;
+    }
+  }
+  function endGesture() {
+    const active = gesture;
+    if (!active) return null;
+    gesture = null;
+    delete active.art.dataset.chipDragging;
+    active.art.querySelector('.litho-mask')?.style.removeProperty('transition');
+    if (active.art.hasPointerCapture?.(active.pointer)) active.art.releasePointerCapture(active.pointer);
+    root.querySelector('output').setAttribute('aria-live', 'polite');
+    return active;
+  }
+  function cancelGesture() {
+    const active = endGesture();
+    if (!active?.moved) return;
+    root.querySelector('input[type=range]').value = String(active.start);
+    draw();
+  }
+  function moveGesture(event) {
+    if (!gesture || event.pointerId !== gesture.pointer) return;
+    const {spec, originX, originY, bounds, start} = gesture;
+    const dx = (event.clientX - originX) * 360 / bounds.width;
+    const dy = (event.clientY - originY) * 190 / bounds.height;
+    if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
+    gesture.moved = true;
+    gesture.art.dataset.chipDragging = 'true';
+    gesture.art.querySelector('.litho-mask')?.style.setProperty('transition', 'none');
+    root.querySelector('output').setAttribute('aria-live', 'off');
+    const delta = spec.axis === 'horizontal' ? dx : dy;
+    const value = Math.max(spec.min, Math.min(spec.max, start + delta * spec.gain));
+    gesture.value = value;
+    const slider = root.querySelector('input[type=range]');
+    // Keep a loose layer in the user's hand until it reaches its slot.
+    slider.value = String(spec.snap ? start : Math.round(value));
+    draw(spec.snap ? value : undefined);
+  }
+  root.addEventListener('pointerdown', event => {
+    if (!gesture && event.target.closest('[data-chip-graphic]')) suppressGraphicClick = false;
+    const art = event.target.closest('.micro-preview-art[data-chip-drag]');
+    if (!art || !event.isPrimary || event.button !== 0 || gesture) return;
+    const slider = root.querySelector('input[type=range]');
+    if (slider.disabled || root.dataset.playing === 'true') return;
+    const start = Number(slider.value);
+    const spec = gestureSpec(root.dataset.mode, start);
+    if (!spec) return;
+    const bounds = art.querySelector('svg').getBoundingClientRect();
+    if (!bounds.width || !bounds.height || event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
+    gesture = {art, start, bounds, spec, value:start, pointer:event.pointerId, originX:event.clientX, originY:event.clientY};
+    art.setPointerCapture?.(event.pointerId);
+  });
+  root.addEventListener('pointermove', moveGesture);
+  root.addEventListener('pointerup', event => {
+    if (event.pointerId !== gesture?.pointer) return;
+    moveGesture(event);
+    const active = endGesture();
+    if (!active.moved) return;
+    suppressGraphicClick = true;
+    const value = active.spec.snap && active.value < active.spec.max - .08 ? active.start : Math.round(active.value);
+    const slider = root.querySelector('input[type=range]');
+    slider.value = String(value);
+    changeSlider(slider);
+  });
+  for (const eventName of ['pointercancel', 'lostpointercapture']) {
+    root.addEventListener(eventName, event => {
+      if (event.pointerId === gesture?.pointer) cancelGesture();
+    });
   }
   function animateSlider(target, duration) {
     const mode = root.dataset.mode;
@@ -331,6 +438,7 @@
     });
   }
   function resetGraphic() {
+    cancelGesture();
     stopPlayback();
     const slider = root.querySelector('input[type=range]');
     const { mode, start } = setups[Number(root.dataset.microStep)];
@@ -363,11 +471,23 @@
     animateSlider(stops.find(stop => stop > value) ?? target, 750);
   }
   root.addEventListener('input', event => {
-    if (event.target.matches('input[type=range]')) changeSlider(event.target);
+    if (!event.target.matches('input[type=range]')) return;
+    const value = event.target.value;
+    cancelGesture();
+    event.target.value = value;
+    changeSlider(event.target);
   });
   root.addEventListener('change', event => { if (event.target.matches('input[type=checkbox]')) contaminated = event.target.checked; draw(); });
   root.addEventListener('click', event => {
-    if (event.target.closest('[data-chip-graphic]')) { advanceGraphic(); return; }
+    if (event.target.closest('[data-chip-graphic]')) {
+      if (suppressGraphicClick && event.detail > 0) {
+        suppressGraphicClick = false;
+        event.preventDefault();
+        return;
+      }
+      advanceGraphic();
+      return;
+    }
     const action = event.target.closest('[data-micro-action]')?.dataset.microAction;
     if (!action) return;
     if (action === 'reset') { resetGraphic(); return; }
@@ -390,6 +510,7 @@
       const setup = setups[index];
       if (!setup) return;
       if (done && root.dataset.microStep === String(index) && root.dataset.completed === 'true' && root.dataset.playing !== 'true') return;
+      cancelGesture();
       stopPlayback();
       root.hidden = false;
       root.dataset.microStep = String(index);

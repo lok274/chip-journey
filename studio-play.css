@@ -102,12 +102,14 @@ section[id] { scroll-margin-top: 84px; }
 .studio-visualized .visual-stage .micro-lab[hidden] { display: none; }
 .studio-visualized .micro-lab > strong { color: var(--studio-text); font-size: 14px; }
 .studio-visualized .micro-preview { min-height: 225px; padding: 12px; }
-.studio-visualized .micro-preview, .studio-visualized .sector-view-art { max-width: 100%; }
+.studio-visualized .micro-preview { max-width: 100%; }
 .studio-visualized .micro-preview svg { max-width: 360px; }
 .studio-visualized .micro-preview[data-chip-graphic] { display: grid; justify-items: center; gap: 5px; width: 100%; background: var(--stage-bg); border: 1px solid var(--stage-border); font: inherit; cursor: pointer; }
 .micro-preview-art { display: grid; place-items: center; width: 100%; min-width: 0; }
 .micro-preview-action { color: var(--studio-blue-text); font-size: 13px; font-weight: 800; }
 .micro-preview[data-chip-graphic][aria-disabled=true] { cursor: wait; }
+.micro-preview-art[data-chip-drag] { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.micro-preview-art[data-chip-dragging=true] { cursor: grabbing; }
 .micro-phases { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .micro-phase { padding: 4px 7px; border: 1px solid var(--studio-border); border-radius: 7px; background: var(--studio-surface); color: var(--studio-muted); font-size: 11px; font-weight: 700; }
 .micro-phase.is-done { border-color: var(--studio-blue-border); background: var(--studio-blue-soft); color: var(--studio-blue-text); }
@@ -157,12 +159,8 @@ section[id] { scroll-margin-top: 84px; }
 .sector-view-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .sector-view-controls button { min-height: 44px; min-width: 96px; padding: 8px 14px; border: 1px solid var(--studio-blue-border); border-radius: 9px; background: var(--studio-surface); color: var(--studio-blue-text); font: inherit; font-weight: 800; cursor: pointer; }
 .sector-view-controls button[aria-pressed=true] { border-color: var(--studio-blue); background: var(--studio-blue-soft); color: var(--studio-text); }
-.sector-view-controls button:focus-visible, .sector-view-art:focus-visible, .micro-preview[data-chip-graphic]:focus-visible { outline: 3px solid var(--studio-focus); outline-offset: 2px; }
-.sector-view-art { display: grid; justify-items: center; align-content: center; gap: 2px; width: 100%; min-width: 0; min-height: 225px; padding: 8px 10px 12px; border: 1px solid var(--studio-blue-border); border-radius: 10px; background: var(--stage-bg); color: var(--studio-text); font: inherit; cursor: pointer; }
-.sector-view-art:hover, .micro-preview[data-chip-graphic]:hover { border-color: var(--studio-blue); }
-.sector-view-drawing { display: grid; justify-items: center; width: 100%; }
-.sector-view-art svg { display: block; width: min(380px, 100%); height: auto; }
-.sector-view-prompt { color: var(--studio-blue-text); font-weight: 800; overflow-wrap: anywhere; }
+.sector-view-controls button:focus-visible, .micro-preview[data-chip-graphic]:focus-visible { outline: 3px solid var(--studio-focus); outline-offset: 2px; }
+.micro-preview[data-chip-graphic]:hover { border-color: var(--studio-blue); }
 .sector-view-label { margin: 0; color: var(--studio-text); font-weight: 700; overflow-wrap: break-word; }
 .sector-view-label b { display: inline-block; margin-right: 8px; color: var(--studio-blue-text); }
 
@@ -301,7 +299,7 @@ button.sector-sim-node:focus-visible { outline: 3px solid var(--studio-focus); o
   .concept-options small { font-size: 9px; }
   .studio-visualized .step-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .studio-visualized .visual-stage { min-height: 330px; padding: 10px; }
-  .studio-visualized .micro-preview, .sector-view-art { min-height: 176px; }
+  .studio-visualized .micro-preview { min-height: 176px; }
   .studio-visualized .process-detail { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .studio-visualized .lab-disclosure summary { padding: 9px 5px; text-align: center; font-size: 11px; }
   .industry-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
