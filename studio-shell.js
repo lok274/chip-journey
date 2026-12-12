@@ -130,7 +130,7 @@ window.StudioGlossary = function mountStudioGlossary(items) {
   });
   document.addEventListener('pointerout', event => {
     const term = event.target.closest?.('[data-term]');
-    if (term === active && !term.contains(event.relatedTarget) && document.activeElement !== term) hide();
+    if (term && term === active && !term.contains(event.relatedTarget) && document.activeElement !== term) hide();
   });
   document.addEventListener('focusin', event => {
     const term = event.target.closest?.('[data-term]');

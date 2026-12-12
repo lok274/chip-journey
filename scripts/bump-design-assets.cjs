@@ -9,7 +9,7 @@ const versions = {
   'lessons.js': 'industries-20261203',
   'studio-theme.css': 'design-final3-20261207',
   'quiz-ui.js': 'review-20261209',
-  'studio-shell.js': readingVersion,
+  'studio-shell.js': 'reading-map-20261212b',
   'modules/sector-visuals.js': 'explore-20261208',
   'modules/sector-interactions.js': 'scenarios-20261210',
   'sector-app.js': readingVersion,

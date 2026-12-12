@@ -22,6 +22,8 @@ test('目錄只開一個分類，返回與直接網址定位一致', async ({pag
 });
 
 test('術語和測驗分開，切換章節保留答案與術語搜尋', async ({page, siteUrl}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
   await page.goto(new URL('chip.html#quiz', siteUrl).href);
   const answer = page.locator('input[name="final-quiz-answer"]').first();
   await answer.check();
@@ -36,6 +38,7 @@ test('術語和測驗分開，切換章節保留答案與術語搜尋', async ({
   await page.goBack();
   await expect(search).toHaveValue('晶片');
   await expect(selected(page)).toHaveCount(1);
+  expect(errors).toEqual([]);
 });
 
 test('舊專題引用、深入圖解與學科程度能直接定位', async ({page, siteUrl}) => {
