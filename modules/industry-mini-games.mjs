@@ -1,7 +1,10 @@
 const gameForIndustry = {
   chip: () => import('./chip-packaging-game.mjs').then(module => module.chipPackagingGame),
   solar: () => import('./solar-shade-game.mjs').then(module => module.solarShadeGame),
-  ev: () => import('./ev-cooling-game.mjs').then(module => module.evCoolingGame)
+  ev: () => import('./ev-cooling-game.mjs').then(module => module.evCoolingGame),
+  robotics: () => import('./robotics-transfer-game.mjs').then(module => module.roboticsTransferGame),
+  logistics: () => import('./logistics-loading-game.mjs').then(module => module.logisticsLoadingGame),
+  construction: () => import('./construction-bridge-game.mjs').then(module => module.constructionBridgeGame)
 };
 
 function mountGame(game) {

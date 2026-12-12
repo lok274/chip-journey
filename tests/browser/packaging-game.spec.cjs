@@ -5,7 +5,10 @@ test.use({launchOptions: {args: ['--use-angle=swiftshader', '--enable-unsafe-swi
 const entries = [
   ['晶片封裝', 'chip.html#packaging-game', '#packaging-game', '8'],
   ['太陽能板遮蔭', 'solar/index.html#solar-shade-game', '#solar-shade-game', '4'],
-  ['電動車電池冷卻', 'ev/index.html#ev-cooling-game', '#ev-cooling-game', '4']
+  ['電動車電池冷卻', 'ev/index.html#ev-cooling-game', '#ev-cooling-game', '4'],
+  ['機械臂避障', 'robotics/index.html#robotics-transfer-game', '#robotics-transfer-game', '3'],
+  ['物流裝車', 'logistics/index.html#logistics-loading-game', '#logistics-loading-game', '5'],
+  ['橋面支撐', 'construction/index.html#construction-bridge-game', '#construction-bridge-game', '3']
 ];
 
 function press(game, action, value) {
@@ -23,7 +26,7 @@ async function canvasPoint(canvas, [x, y]) {
   return {x: bounds.x + x * bounds.width, y: bounds.y + y * bounds.height};
 }
 
-test('目錄三個遊戲連結開啟正確工序，3D 資源在開始前保持未載入', async ({page, siteUrl}) => {
+test('目錄六個遊戲連結開啟正確工序，3D 資源在開始前保持未載入', async ({page, siteUrl}) => {
   const requests = [];
   page.on('request', request => requests.push(request.url()));
   for (const [label, path, id, step] of entries) {
@@ -38,6 +41,10 @@ test('目錄三個遊戲連結開啟正確工序，3D 資源在開始前保持�
     expect(requests.some(url => /(?:-scene\.mjs|three-r183)/.test(url))).toBe(false);
     await noOverflow(page, 390);
   }
+  await page.setViewportSize({width: 320, height: 790});
+  await page.goto(new URL('catalog.html', siteUrl).href);
+  await expect(page.getByRole('navigation', {name: '3D 小遊戲'}).getByRole('link')).toHaveCount(6);
+  await noOverflow(page, 320);
 });
 
 test('晶片錯位、接錯和漏接各有回饋，修正後可通過', async ({page, siteUrl}) => {
@@ -195,6 +202,106 @@ test('載入期間切換工序會取消場景建立', async ({page, siteUrl}) =>
   await page.locator('#step-nav [data-step="8"]').press('Enter');
   await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
   await expect(game).toHaveAttribute('data-render-mode', '3d');
+});
+
+test('機械臂遇障停低，改路線或抬高後成功搬運', async ({page, siteUrl}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(new URL(entries[3][1], siteUrl).href);
+  const game = page.locator(entries[3][2]);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
+  await expect(game).toHaveAttribute('data-render-mode', '3d');
+  const canvas = game.locator('canvas');
+  const ready = await canvas.screenshot();
+  await press(game, 'run');
+  await expect(game).toHaveAttribute('data-robot-result', 'blocked');
+  await expect(game.locator('[data-robot-feedback]')).toContainText(/障礙/);
+  expect((await canvas.screenshot()).equals(ready)).toBe(false);
+  const around = await canvasPoint(canvas, [.356, .785]);
+  await page.mouse.click(around.x, around.y);
+  await expect(game.locator('button[data-action="route"][data-value="around"]')).toHaveAttribute('aria-pressed', 'true');
+  await press(game, 'run');
+  await expect(game).toHaveAttribute('data-robot-result', 'delivered');
+
+  await game.getByRole('button', {name: '切換至 2D'}).press('Enter');
+  await expect(game).toHaveAttribute('data-robot-result', 'delivered');
+  await press(game, 'route', 'straight');
+  await press(game, 'height', 'high');
+  await press(game, 'run');
+  await expect(game).toHaveAttribute('data-robot-result', 'delivered');
+});
+
+test('物流裝車分辨遮擋同偏重，調位後按站卸貨', async ({page, siteUrl}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(new URL(entries[4][1], siteUrl).href);
+  const game = page.locator(entries[4][2]);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
+  await expect(game).toHaveAttribute('data-render-mode', '3d');
+  const place = async (cargo, slot) => {
+    await press(game, 'cargo', cargo);
+    await press(game, 'slot', slot);
+  };
+  const canvas = game.locator('canvas');
+  const parcel = await canvasPoint(canvas, [.3244, .3183]);
+  const slot = await canvasPoint(canvas, [.4361, .5338]);
+  await page.mouse.move(parcel.x, parcel.y);
+  await page.mouse.down();
+  await page.mouse.move(slot.x, slot.y, {steps: 10});
+  await page.mouse.up();
+  await expect(game.locator('[data-logistics-left]')).toHaveText('3');
+  await place('B', 'front-right');
+  await place('C', 'door-right');
+  await press(game, 'check');
+  await expect(game).toHaveAttribute('data-logistics-result', 'blocked');
+  await expect(game.locator('[data-logistics-status]')).toContainText(/B.*C|C.*B/);
+  await place('C', 'front-right');
+  await press(game, 'check');
+  await expect(game).toHaveAttribute('data-logistics-result', 'pass');
+
+  await game.getByRole('button', {name: '切換至 2D'}).press('Enter');
+  await expect(game).toHaveAttribute('data-logistics-result', 'pass');
+  await game.getByRole('button', {name: '重新開始'}).press('Enter');
+  await place('A', 'door-left');
+  await place('B', 'front-left');
+  await place('C', 'door-right');
+  await press(game, 'check');
+  await expect(game).toHaveAttribute('data-logistics-result', 'unbalanced');
+  await expect(game.locator('[data-logistics-left]')).toContainText('5');
+  await expect(game.locator('[data-logistics-right]')).toContainText('1');
+});
+
+test('橋面受壓下彎，3D 中斷後可用 2D 加支撐並重測三點', async ({page, siteUrl}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(new URL(entries[5][1], siteUrl).href);
+  const game = page.locator(entries[5][2]);
+  await game.getByRole('button', {name: '開始 3D 試玩'}).press('Enter');
+  await expect(game).toHaveAttribute('data-render-mode', '3d');
+  const canvas = game.locator('canvas');
+  const before = await canvas.screenshot();
+  await press(game, 'test');
+  await expect(game).toHaveAttribute('data-bridge-result', 'fail');
+  expect((await canvas.screenshot()).equals(before)).toBe(false);
+  const centerPier = await canvasPoint(canvas, [.458, .67]);
+  await page.mouse.click(centerPier.x, centerPier.y);
+  await expect(game).toHaveAttribute('data-bridge-support', 'center');
+  await expect(game).toHaveAttribute('data-bridge-result', 'ready');
+  await game.getByRole('button', {name: '重新開始'}).press('Enter');
+  await press(game, 'test');
+  await expect(game).toHaveAttribute('data-bridge-result', 'fail');
+  await canvas.evaluate(element => {
+    element.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+  });
+  await expect(game).toHaveAttribute('data-render-mode', '2d');
+  await expect(game).toHaveAttribute('data-bridge-result', 'fail');
+  await page.setViewportSize({width: 320, height: 790});
+  await press(game, 'support', 'center');
+  await expect(game).toHaveAttribute('data-bridge-result', 'ready');
+  for (const point of ['left', 'center', 'right']) {
+    await press(game, 'load', point);
+    await press(game, 'test');
+  }
+  await expect(game).toHaveAttribute('data-bridge-result', 'pass');
+  await expect(game.locator('[data-bridge-feedback]')).toContainText(/達標|過關|完成/);
+  await noOverflow(page, 320);
 });
 
 test.describe('觸控模型', () => {

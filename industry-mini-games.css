@@ -62,7 +62,8 @@
   touch-action: pan-y;
 }
 
-#packaging-game .mini-game-canvas { touch-action: none; }
+#packaging-game .mini-game-canvas,
+#logistics-loading-game .mini-game-canvas { touch-action: none; }
 .mini-game-canvas:active { cursor: grabbing; }
 
 .mini-game-diagram {
@@ -153,6 +154,7 @@
 
 .mini-game-directory {
   margin-block: clamp(14px, 3vw, 24px);
+  container: game-links / inline-size;
 }
 
 .mini-game-directory h2 {
@@ -162,7 +164,7 @@
 
 .mini-game-directory ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -183,6 +185,10 @@
 }
 
 .mini-game-directory a:hover { border-color: var(--studio-blue); }
+
+@container game-links (min-width: 37rem) {
+  .mini-game-directory ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 .mini-game-results {
   padding: 10px;
