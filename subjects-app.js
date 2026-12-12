@@ -92,7 +92,7 @@
     return null;
   }
 
-  function renderDeepDive(record) {
+  function renderDeepDive(record, professionalTopic, subjectId) {
     const details = element('details', null, 'subject-deep-dive');
     details.append(element('summary', `再深入一步：${record.title}`));
     const content = element('div', null, 'subject-deep-dive-content');
@@ -113,7 +113,7 @@
     model.append(element('p', record.model.explanation));
     content.append(model);
     const application = element('p', null, 'subject-deep-dive-application');
-    application.append(element('strong', '產業工程連結：'), document.createTextNode(record.application));
+    application.append(element('strong', '實務應用：'), document.createTextNode(record.application));
     content.append(application);
     const misconception = element('p', null, 'subject-deep-dive-misconception');
     misconception.append(element('strong', '常見誤解：'), document.createTextNode(record.misconception.claim + ' ' + record.misconception.correction));
@@ -124,7 +124,7 @@
     answer.append(element('summary', '查看答案與推理'));
     answer.append(element('p', record.answer));
     content.append(answer);
-    content.append(element('h4', '院校及標準機構參考資料'));
+    content.append(element('h4', '參考資料'));
     const sources = element('ul', null, 'subject-deep-dive-sources');
     for (const source of record.sources) {
       const item = element('li');
@@ -135,7 +135,10 @@
       sources.append(item);
     }
     content.append(sources);
-    if (record.nextStep) content.append(link(record.nextStep.label, record.nextStep.href, 'subject-deep-dive-next'));
+    if (professionalTopic) {
+      const target = new URLSearchParams({industry:industryId, level:'professional'});
+      content.append(link(`接續專業實務：${professionalTopic}`, `subjects.html?${target}#${subjectId}`, 'subject-deep-dive-next'));
+    }
     details.append(content);
     return details;
   }
@@ -154,7 +157,9 @@
       content.replaceChildren();
       const intro = element('section', null, 'subject-intro');
       intro.append(element('h1', `${industry.name}：學科知識`));
-      intro.append(element('p', '選擇程度和學科，先睇圖理解關係，再看行業應用、影片和練習。'));
+      intro.append(element('p', selected.id === 'university'
+        ? '選一門學科。睇完基本概念，可以展開「再深入一步」，用例題練習點樣作判斷。'
+        : '選擇程度和學科，先睇圖理解關係，再看行業應用、影片和練習。'));
       const experiment = selected.id === 'basic' ? window.SubjectExperiments?.[industryId] : null;
       const experimentProgress = window.SubjectExperimentUI?.progress;
       let stampCount;
@@ -243,13 +248,13 @@
         card.append(points);
         card.append(element('h4', '行業怎樣用'));
         card.append(element('p', item.lesson.application));
+        const deepDive = window.SubjectDeepDives?.[`${industryId}:${selected.id}:${index}`];
+        if (deepDive) card.append(renderDeepDive(deepDive, data.subjects[index].levels.professional?.topic, card.id));
         const videoRecord = window.SubjectMedia?.videoFor(industryId, selected.id, index);
         if (videoRecord) {
           const video = window.SubjectMedia?.video(videoRecord, visualData);
           if (video) card.append(video);
         }
-        const deepDive = window.SubjectDeepDives?.[`${industryId}:${selected.id}:${index}`];
-        if (deepDive) card.append(renderDeepDive(deepDive));
         const example = element('div', null, 'subject-example');
         example.append(element('h4', '一步一步看例子'));
         const visual = workedVisual(item.lesson.topic);

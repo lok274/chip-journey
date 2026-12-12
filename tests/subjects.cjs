@@ -152,6 +152,14 @@ for (const el of parsedPage.querySelectorAll('script[src],link[rel="stylesheet"]
 for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js','data/subjects-extra.js','data/subject-visuals-tech.js','data/subject-visuals-services.js','data/subject-visuals-public.js','data/subject-videos.js','data/subject-videos-extended.js','data/subject-experiments-tech.js','data/subject-experiments-services.js','data/subject-experiments-public.js','modules/subject-media.js','modules/subject-experiments.js','modules/subject-exploration.js']) {
   assert.ok(pageScripts.indexOf(asset) >= 0 && pageScripts.indexOf(asset) < pageScripts.indexOf('subjects-app.js'), `學科資料載入次序不正確：${asset}`);
 }
+for (const file of pageScripts.slice(0, pageScripts.indexOf('subjects-app.js'))) {
+  if (file.startsWith('data/subject-deep-dives')) {
+    vm.runInNewContext(fs.readFileSync(file, 'utf8'), context, {filename:file});
+  }
+}
+const deepDives = context.window.SubjectDeepDives;
+const universityLessons = manifest.flatMap(({id}) => subjects[id].subjects.map((_, index) => `${id}:university:${index}`));
+assert.deepEqual(Object.keys(deepDives).sort(), universityLessons.sort(), '每節大學課程須有一個進階單元');
 parser.window.close();
 async function view(industry, level, failFetch = false) {
   const dom = new JSDOM(page,{url:`https://example.org/chip-journey/subjects.html?industry=${industry}&level=${level}`,runScripts:'outside-only'});
@@ -160,6 +168,7 @@ async function view(industry, level, failFetch = false) {
   dom.window.SubjectVideos = videos;
   dom.window.SubjectVideosByLesson = extendedVideos;
   dom.window.SubjectExperiments = experiments;
+  dom.window.SubjectDeepDives = deepDives;
   dom.window.fetch = async () => failFetch ? {ok:false} : {ok:true,json:async () => manifest};
   dom.window.eval(readingMap);
   dom.window.eval(subjectMedia);
@@ -238,6 +247,29 @@ async function view(industry, level, failFetch = false) {
         assert.ok(card.querySelector('.subject-concept-caption')?.textContent.includes(visuals[industry.id][level][index].caption),`${industry.id}/${level}: 缺少讀圖重點`);
         for (const field of fields) assert.ok(card.textContent.includes(lesson[field]),`${industry.id}/${level}: ${field} 沒有呈現`);
         assert.equal(card.querySelectorAll('.subject-video').length,1,`${industry.id}/${level}/${index}: 缺少課節影片`);
+        const deepDive = card.querySelector('.subject-deep-dive');
+        if (level === 'university') {
+          const record = deepDives[`${industry.id}:${level}:${index}`];
+          assert.ok(deepDive && !deepDive.open, `${industry.id}/${index}: 進階內容應可按需展開`);
+          deepDive.querySelector('summary').click();
+          assert.equal(deepDive.open, true);
+          assert.ok(deepDive.textContent.includes(record.question));
+          const answer = deepDive.querySelector('.subject-deep-dive-answer');
+          assert.equal(answer.open, false);
+          answer.querySelector('summary').click();
+          assert.equal(answer.open, true);
+          assert.ok(answer.textContent.includes(record.answer));
+          const sources = [...deepDive.querySelectorAll('.subject-deep-dive-sources a')];
+          assert.ok(sources.length && sources.every(source => source.protocol === 'https:' && source.textContent.trim()));
+          const next = deepDive.querySelector('.subject-deep-dive-next');
+          assert.ok(next.textContent.includes(item.levels.professional.topic));
+          const nextUrl = new URL(next.href);
+          assert.equal(nextUrl.searchParams.get('industry'), industry.id);
+          assert.equal(nextUrl.searchParams.get('level'), 'professional');
+          assert.equal(nextUrl.hash, `#${card.id}`);
+        } else {
+          assert.equal(deepDive, null);
+        }
         const details = card.querySelector('.subject-exercise details');
         assert.equal(details.open,false);
         details.querySelector('summary').click();

@@ -1,4 +1,4 @@
-window.SubjectDeepDives = {
+Object.assign(window.SubjectDeepDives = window.SubjectDeepDives || {}, {
   'chip:university:0': {
     title: '載子濃度、遷移率與導電率',
     goal: '能說明摻雜如何改變可移動載子，並指出為何載子增加不代表導電率必然按同一比例上升。',
@@ -22,8 +22,7 @@ window.SubjectDeepDives = {
     sources: [
       {label: 'MIT OpenCourseWare：Introduction to Semiconductors（講義）', url: 'https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/resources/mit6_012f09_lec01/'},
       {label: 'NPTEL：Fundamentals of Semiconductor Devices（課程大綱）', url: 'https://nptel.ac.in/courses/108108122?tab=lessons'}
-    ],
-    nextStep: {label: '接續專業實務：熱阻與結溫', href: 'subjects.html?industry=chip&level=professional#subject-1'}
+    ]
   },
   'chip:university:1': {
     title: '從反應速率到蝕刻結果',
@@ -43,39 +42,37 @@ window.SubjectDeepDives = {
       claim: '「升溫會令整個蝕刻流程按同一比例加快，而且品質會更好。」',
       correction: 'Arrhenius 式描述的是指定反應步驟的速率常數。整個電漿流程還受離子、自由基、傳輸、表面反應與副產物移除影響；升溫亦可能改變選擇性和表面結果。'
     },
-    question: '模型估計某表面反應的 k 增加 1.55 倍，能否據此斷定整片晶圓的蝕刻率也增加 1.55 倍，而且側壁更直？',
+    question: '模型估計某表面反應的 k 變成原來的 1.55 倍。整片晶圓的蝕刻率會變成原來的 1.55 倍，側壁也會更直嗎？',
     answer: '不能。先要確認該表面反應是限制步驟，並檢查離子／自由基通量、傳輸、遮罩、晶圓位置及副產物移除；側壁形狀還取決於方向性和化學反應的比例。這個數值只是假設機理不變時的速率常數比。',
     sources: [
       {label: 'OpenStax Chemistry：Collision Theory and the Arrhenius Equation', url: 'https://openstax.org/books/chemistry-atoms-first/pages/17-5-collision-theory'},
       {label: 'MIT OpenCourseWare：Considerations in Dry Etching（講義）', url: 'https://ocw.mit.edu/courses/6-772-compound-semiconductor-devices-spring-2003/4d9d298eafa44c9daad1b57d9bda90a5_lec8_insert3.pdf'},
       {label: 'University of Texas at Austin：Introduction to Plasma Etching（講義）', url: 'https://willson.cm.utexas.edu/Teaching/LithoClass2017/Files/Introduction%20to%20Plasma%20Etching_Lecture_101917_Day1_Sntzd.pdf'}
-    ],
-    nextStep: {label: '接續專業實務：製程實驗設計', href: 'subjects.html?industry=chip&level=professional#subject-2'}
+    ]
   },
   'chip:university:2': {
-    title: '由讀數估計結果的不確定度',
-    goal: '能從量測模型找出主要誤差來源，並在獨立、小幅不確定度的條件下估算合成標準不確定度。',
+    title: '為甚麼晶圓尺寸合格仍要查製程',
+    goal: '能分辨製程管制界限和產品規格，並在製程穩定的假設下解讀製程能力。',
     steps: [
-      {label: '先寫出量度模型', text: '不要只對一個讀數計算誤差。先寫出欲報告的量 Y 如何由輸入量 X₁、X₂ 等計算，例如電阻率 ρ = RA/L。'},
-      {label: '看每個輸入對結果有多敏感', text: '對模型各輸入量的偏導數是靈敏係數；同樣的讀數誤差，對結果的影響會因公式及工作點而不同。'},
-      {label: '處理相關性並說清楚近似', text: '一階傳播公式可包括輸入量之間的共變異數。只有輸入量獨立時，協方差項才可略去；模型高度非線性或輸入相關時，簡單平方和不夠。'}
+      {label: '用規格判斷產品', text: '設計部門會定出尺寸上限和下限。工程師用這些界限判斷量得的尺寸是否符合要求。'},
+      {label: '用管制圖判斷製程', text: '管制圖亦稱控制圖，按時間排列同一種量度，例如每批抽樣的線寬。以穩定基準建立管制界限，再觀察越界或持續偏移等訊號。'},
+      {label: '確認穩定才估算製程能力', text: '穩定表示波動可用同一基準描述。製程能力再問平均值離規格有多遠，而波動有多大。量測系統若有明顯漂移或誤差，應先釐清讀數的可信度。'}
     ],
     model: {
-      label: '獨立且小幅不確定度時，ρ = RA/L 的相對標準不確定度近似',
-      expression: 'uᵣ(ρ) ≈ √[(u(R)/R)² + (u(A)/A)² + (u(L)/L)²]',
-      explanation: '假設 R = 100 ± 1 Ω、A = 4.0 ± 0.1 mm²、L = 2.00 ± 0.04 mm，且三個標準不確定度互相獨立。估計 ρ = 200 Ω·mm，相對合成標準不確定度約 3.35%，即 u(ρ) 約 6.7 Ω·mm。數值是教學假設，不是晶圓量測結果。'
+      label: '假設製程穩定、數據接近常態分布，而且有雙邊規格',
+      expression: 'Cpk = min[(USL − μ)/(3σ), (μ − LSL)/(3σ)]',
+      explanation: 'USL 和 LSL 是規格上、下限，μ 是製程平均，σ 是製程標準差。假設線寬規格是 48 至 52 nm，平均 51 nm，標準差 0.5 nm。上側距離是 1 nm，下側是 3 nm。各除以 1.5 nm，取較小值，得到 Cpk 約 0.67。先靠近上限的一側限制了製程能力。'
     },
-    application: '量測薄膜或測試結構時，儀器校準、探針位置、試片尺寸、接觸狀況和環境都可能影響報告值。工程師要先定義量度方式，再判斷哪些不確定度可忽略、哪些需要改善或納入報告。',
+    application: '晶圓廠可按批次追蹤線寬。看到異常訊號時，工程師先對照設備維護、材料批次及量測校準紀錄，逐步縮小可能原因。',
     misconception: {
-      claim: '「所有百分比誤差直接相加，就是結果誤差。」',
-      correction: '對獨立且小幅的標準不確定度，通常以靈敏係數加權後合併變異數；若有相關性，就要加入協方差項。合成標準不確定度也不自動等於 95% 範圍。'
+      claim: '「所有抽查尺寸都合格，製程就一定穩定。」',
+      correction: '規格回答這批量得的尺寸是否合格。即使全部合格，持續偏移仍值得調查，因為未來製程未必維持原來的波動模式。'
     },
-    question: '兩個獨立量測的相對標準不確定度分別為 3% 和 4%。若結果是兩者的乘積或商，且不確定度夠小，合成相對標準不確定度約多少？',
-    answer: '約 √(3² + 4²)% = 5%。這是假設兩個輸入獨立並使用一階近似；如兩項共用同一校準來源，可能相關，須考慮協方差。',
+    question: '假設產品規格是 48 至 52 nm，基準管制界限為 49 至 51 nm。一件抽樣量得 51.3 nm。它符合產品規格嗎？管制圖又提示甚麼？',
+    answer: '51.3 nm 落在規格內，因此符合這項尺寸要求。但它超過管制上限 51 nm，是查找製程變化的訊號。單靠這個讀數還無法分辨原因。',
     sources: [
-      {label: 'NIST Technical Note 1297：Law of Propagation of Uncertainty', url: 'https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty'},
-      {label: 'NIST/SEMATECH e-Handbook：Propagation of Error Considerations', url: 'https://www.itl.nist.gov/div898/handbook/mpc/section5/mpc55.htm'}
-    ],
-    nextStep: {label: '接續專業實務：統計製程控制', href: 'subjects.html?industry=chip&level=professional#subject-3'}
+      {label: 'NIST／SEMATECH 工程統計手冊：管制圖', url: 'https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm'},
+      {label: 'NIST／SEMATECH 工程統計手冊：製程能力', url: 'https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm'}
+    ]
   }
-};
+});

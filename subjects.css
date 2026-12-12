@@ -214,6 +214,7 @@
 .subject-references p,.subject-references li { line-height:1.6; }
 .subject-references a { color:var(--studio-blue-text); }
 .subject-levels a:focus-visible,.subject-exercise summary:focus-visible,.subject-return:focus-visible,.subject-video-play:focus-visible,.subject-video-link:focus-visible,.subject-video summary:focus-visible,.subject-deep-dive summary:focus-visible,.subject-deep-dive-next:focus-visible { outline:3px solid var(--studio-blue); outline-offset:3px; }
+.subject-deep-dive > summary:focus-visible { outline-offset:-4px; }
 @media(max-width:650px) { .subject-card { padding:18px; } }
 @media(max-width:650px) { .subject-deep-dive-content { padding:13px; } .subject-deep-dive-model { padding:11px; } }
 @media(prefers-reduced-motion:reduce) {
