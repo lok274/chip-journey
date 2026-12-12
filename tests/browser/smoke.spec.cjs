@@ -54,7 +54,7 @@ test('鍵盤操作結果後仍留在按鈕上', async ({page}) => {
   await expect(page.locator('#progress-text')).toContainText('1 /');
 });
 
-test('36 個行業的特色情境可操作、可解釋且手機不裁切', async ({page}) => {
+test('36 個行業的特色情境可點圖操作、可解釋且手機不裁切', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const {id} of industries.filter(item => item.id !== 'chip')) {
     await test.step(id, async () => {
@@ -64,16 +64,22 @@ test('36 個行業的特色情境可操作、可解釋且手機不裁切', async
       const lab = page.locator('#micro-lab');
       await expect(lab).toHaveAttribute('data-mode', scene.mode);
       if (scene.mode === 'assembly') {
-        for (const button of await lab.locator('[data-sim-part]').all()) await button.click();
+        const parts = lab.locator('button[data-sim-graphic="part"]');
+        await expect(parts).toHaveCount(3);
+        await parts.nth(0).click();
+        await parts.nth(1).click();
+        await expect(page.locator('#progress-text')).toContainText('0 /');
+        await parts.nth(2).click();
       } else if (scene.mode === 'sequence') {
-        await lab.locator('[data-sim-move="1:1"]').click();
+        const nodes = lab.locator('button[data-sim-graphic="order"]');
+        await nodes.nth(0).click();
+        await nodes.nth(1).click();
+        await expect(page.locator('#progress-text')).toContainText('0 /');
         await lab.locator('[data-sim-check]').click();
       } else if (scene.mode === 'tune') {
-        await lab.locator('input[type=range]').focus();
-        await lab.locator('input[type=range]').press('End');
-        await lab.locator('[data-sim-apply]').click();
+        await lab.locator('button[data-sim-graphic="tune"][data-sim-tune="2"]').click();
       } else {
-        const choice = lab.locator('[data-sim-choice="1"]');
+        const choice = lab.locator('button[data-sim-graphic="choice"][data-sim-choice="1"]');
         await choice.focus();
         await choice.press('Enter');
         await expect(choice).toBeFocused();
@@ -192,19 +198,27 @@ test('減少動態效果時可立即完成示範，切換工序會停止播放',
   await expect(page.locator('#progress-text')).toContainText('1 / 10');
 });
 
-test('十個晶片工序都有可播放的階段與可見結果', async ({page}) => {
+test('十個晶片工序都可逐階段點圖並顯示可見結果', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(pageUrl('chip'));
   for (let index = 0; index < 10; index++) {
     await page.locator(`[data-step="${index}"]`).click();
     const lab = page.locator('#micro-lab');
     await expect(lab.locator('.micro-phase')).toHaveCount(index === 2 ? 4 : 3);
-    const before = await lab.locator('.micro-preview').innerHTML();
-    await page.locator('#action-button').click();
+    const before = await lab.locator('.micro-preview-art').innerHTML();
+    const graphic = lab.getByRole('button').and(lab.locator('[data-chip-graphic]'));
+    await graphic.focus();
+    const presses = index === 2 ? 4 : index === 7 ? 3 : 2;
+    for (let press = 1; press <= presses; press++) {
+      await graphic.press('Enter');
+      if (press < presses) await expect(page.locator('#progress-text')).toContainText(`${index} / 10`);
+    }
+    await expect(graphic).toBeFocused();
     await expect(page.locator('#progress-text')).toContainText(`${index + 1} / 10`);
     await expect(lab.locator('output')).toHaveAttribute('aria-live', 'polite');
     await expect(lab.locator('.micro-phase.is-done')).toHaveCount(index === 2 ? 4 : 3);
-    if (index !== 2) expect(await lab.locator('.micro-preview').innerHTML(), `step ${index + 1} must change`).not.toBe(before);
+    if (index === 2) await expect(lab.locator('.litho-resist-pattern')).toHaveCSS('opacity', '1');
+    else expect(await lab.locator('.micro-preview-art').innerHTML(), `step ${index + 1} must change`).not.toBe(before);
     const gap = await page.evaluate(() => document.querySelector('.visual-caption').getBoundingClientRect().top - document.querySelector('.micro-note').getBoundingClientRect().bottom);
     expect(gap, `step ${index + 1} caption overlaps`).toBeGreaterThanOrEqual(8);
   }

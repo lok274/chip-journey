@@ -151,7 +151,7 @@ window.SECTOR_DATA = {
       "title": "目的地體驗",
       "subtitle": "探索目的地體驗",
       "summary": "旅客可使用導賞、餐飲、文化活動及交通服務。",
-      "action": "檢視目的地體驗",
+      "action": "到訪行程景點",
       "detail": [
         "旅遊體驗涉及居民和小商戶；接待大量遊客也可能增加環境及社區壓力。",
         "旅客可使用導賞、餐飲、文化活動及交通服務。",
@@ -171,9 +171,9 @@ window.SECTOR_DATA = {
       "visual": {
         "kind": "custom",
         "before": "旅客行程",
-        "after": "目的地體驗",
+        "after": "到訪景點和參加活動",
         "beforeSvg": "<g fill=\"#eef6fb\" stroke=\"#9b79b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(85 58)\"><circle cx=\"12\" cy=\"17\" r=\"6\"/><circle cx=\"52\" cy=\"50\" r=\"6\"/><path d=\"M18 17h16c15 0 14 19 2 19H25c-10 0-10 14 1 14h20\"/></g><text x=\"117\" y=\"145\" text-anchor=\"middle\" font-size=\"16\" fill=\"#354d65\">旅客行程</text><path d=\"M165 90h55m-10-9 10 9-10 9\" fill=\"none\" stroke=\"#b9c9d6\" stroke-width=\"4\"/><g fill=\"#f3f6fa\" stroke=\"#b9c9d6\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(245 58)\"><circle cx=\"32\" cy=\"34\" r=\"25\"/><path d=\"M27 28c0-9 14-9 14 0 0 5-9 6-9 12M32 49v1\"/></g><text x=\"277\" y=\"145\" text-anchor=\"middle\" font-size=\"16\" fill=\"#354d65\">等待操作</text>",
-        "afterSvg": "<g fill=\"#eef6fb\" stroke=\"#9b79b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(85 58)\"><circle cx=\"12\" cy=\"17\" r=\"6\"/><circle cx=\"52\" cy=\"50\" r=\"6\"/><path d=\"M18 17h16c15 0 14 19 2 19H25c-10 0-10 14 1 14h20\"/></g><text x=\"117\" y=\"145\" text-anchor=\"middle\" font-size=\"16\" fill=\"#354d65\">旅客行程</text><path d=\"M165 90h55m-10-9 10 9-10 9\" fill=\"none\" stroke=\"#9b79b8\" stroke-width=\"4\"/><g fill=\"#e1f4ec\" stroke=\"#9b79b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(245 58)\"><path d=\"M7 56h50M14 55V22l18-13 18 13v33M24 55V37h16v18M26 25h12\"/></g><text x=\"277\" y=\"145\" text-anchor=\"middle\" font-size=\"16\" fill=\"#354d65\">目的地體驗</text>"
+        "afterSvg": "<g fill=\"#eef6fb\" stroke=\"#9b79b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(85 58)\"><circle cx=\"12\" cy=\"17\" r=\"6\"/><circle cx=\"52\" cy=\"50\" r=\"6\"/><path d=\"M18 17h16c15 0 14 19 2 19H25c-10 0-10 14 1 14h20\"/></g><text x=\"117\" y=\"145\" text-anchor=\"middle\" font-size=\"16\" fill=\"#354d65\">旅客行程</text><path d=\"M165 90h55m-10-9 10 9-10 9\" fill=\"none\" stroke=\"#9b79b8\" stroke-width=\"4\"/><g fill=\"#e1f4ec\" stroke=\"#9b79b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"translate(245 58)\"><path d=\"M7 56h50M14 55V22l18-13 18 13v33M24 55V37h16v18M26 25h12\"/></g><text x=\"277\" y=\"145\" text-anchor=\"middle\" font-size=\"16\" fill=\"#354d65\">到訪景點</text>"
       }
     },
     {

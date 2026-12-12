@@ -117,8 +117,10 @@
     const stage = $('.visual-stage');
     const micro = $('#micro-lab');
     if (!stage || !micro) return;
-    if (!chip) $('.lab-heading > div > p').textContent = '選擇步驟觀察圖像變化；特色實驗可調整條件，查看結果。';
+    $('.lab-heading > div > p').textContent = '選擇步驟，再點圖操作。睇完圖中變化，按「下一個步驟」繼續。';
     stage.insertBefore(micro, stage.querySelector('.visual-caption'));
+    const quickNext = $('#quick-next');
+    if (!chip && quickNext) stage.append(quickNext);
     const copy = $('.process-copy');
     const heading = copy?.querySelector('h4');
     const summary = $('#step-summary');
@@ -147,7 +149,7 @@
     action?.addEventListener('click', event => {
       if (action.dataset.studioDone === 'true') {
         event.stopImmediatePropagation();
-        $('#quick-next')?.click();
+        quickNext?.click();
         queueMicrotask(refreshLab);
       }
     }, true);
@@ -158,6 +160,9 @@
         if (label) label.textContent = shortNames[index] || steps[index].title.slice(0, 5);
       });
     }
+    let diagramAnimation;
+    const caption = $('#visual-caption');
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     function refreshLab() {
       shortNav();
       const current = Number($('#step-nav [aria-current="step"]')?.dataset.step || 0);
@@ -166,48 +171,81 @@
       action.disabled = false;
       action.hidden = !chip;
       action.textContent = done ? (current === steps.length - 1 ? '探索產業地圖 →' : `下一關：${String(current + 2).padStart(2, '0')} ${shortNames[current + 1]} →`) : '自動示範';
-      $('#quick-next').hidden = true;
+      quickNext.hidden = chip || !done;
       $('#action-result').textContent = '';
-      $('#visual-caption').textContent = done ? '完成這一關' : '拖動控制項，觀察變化';
+      if (chip) caption.textContent = done ? '完成這一關' : '點圖或使用控制項，觀察變化';
       const visual = $('#process-visual');
       if (visual) visual.hidden = !micro.hidden;
       if (!chip) renderSectorExplore(current, done);
     }
     function renderSectorExplore(index, done) {
-      const step = steps[index];
-      const view = sectorViews.get(index) || (done ? 'after' : 'before');
-      const label = view === 'after' ? step.visual.after : step.visual.before;
       micro.hidden = false;
       $('#process-visual').hidden = true;
+      if (micro.dataset.step !== String(index)) diagramAnimation?.cancel();
       if (window.SectorInteractions?.render(micro, sector.id, index, done, () => { if (action.dataset.studioDone !== 'true') action.click(); })) {
-        $('#visual-caption').textContent = '特色情境 · 教學示意';
+        delete micro.dataset.view;
+        caption.textContent = '特色情境 · 點圖操作';
         return;
       }
       delete micro.dataset.simKey;
-      micro.dataset.mode = 'explore';
-      $('#visual-caption').textContent = view === 'after' ? '結果示意' : '起點示意';
       if (micro.dataset.step === String(index)) return;
-      micro.dataset.step = String(index);
-      micro.innerHTML = `<strong>${esc(step.title)} · 觀察變化</strong><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before" aria-pressed="${view === 'before'}">看起點</button><button type="button" data-sector-view="after" aria-pressed="${view === 'after'}">看結果</button></div><div class="sector-view-art" role="img" aria-label="${esc(label)}示意圖">${window.SectorVisuals.picture(step, view === 'after')}</div><p class="sector-view-label" aria-live="polite"><b>${view === 'after' ? '結果' : '起點'}</b> ${esc(label)}</p><p class="micro-note">點選兩個狀態觀察差異；圖像是簡化示意，不代表實際尺寸或成效比例。</p>`;
-    }
-    micro.addEventListener('click', event => {
-      if (chip) return;
-      const button = event.target.closest('[data-sector-view]');
-      if (!button) return;
-      const index = Number($('#step-nav [aria-current="step"]')?.dataset.step || 0);
-      const view = button.dataset.sectorView;
       const step = steps[index];
-      sectorViews.set(index, view);
-      micro.querySelectorAll('[data-sector-view]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      micro.querySelector('.sector-view-art').innerHTML = window.SectorVisuals.picture(step, view === 'after');
-      micro.querySelector('.sector-view-art').setAttribute('aria-label', `${view === 'after' ? step.visual.after : step.visual.before}示意圖`);
-      micro.querySelector('.sector-view-label').innerHTML = `<b>${view === 'after' ? '結果' : '起點'}</b> ${esc(view === 'after' ? step.visual.after : step.visual.before)}`;
-      $('#visual-caption').textContent = view === 'after' ? '結果示意' : '起點示意';
-      if (view === 'after' && action.dataset.studioDone !== 'true') action.click();
+      micro.dataset.mode = 'explore';
+      micro.dataset.step = String(index);
+      micro.innerHTML = '<button type="button" class="sector-view-art" data-sector-operate aria-describedby="sector-view-label"><span class="sector-view-drawing" aria-hidden="true"></span><span class="sector-view-prompt"></span></button><p class="sector-view-label" id="sector-view-label" role="status"></p><div class="sector-view-controls" role="group" aria-label="選擇圖解狀態"><button type="button" data-sector-view="before">看起點</button><button type="button" data-sector-view="after">看結果</button></div>';
+      paintSectorView(step, sectorViews.get(index) || (done ? 'after' : 'before'));
+    }
+    function paintSectorView(step, view) {
+      const after = view === 'after';
+      micro.dataset.view = view;
+      const render = window.SectorVisuals.process || window.SectorVisuals.picture;
+      micro.querySelector('.sector-view-drawing').innerHTML = render(step, after);
+      micro.querySelector('.sector-view-prompt').textContent = after ? '點圖重播' : `點圖 · ${step.action}`;
+      micro.querySelector('.sector-view-label').innerHTML = `<b>${after ? '結果' : '起點'}</b> ${esc(step.visual[view])}`;
+      micro.querySelectorAll('[data-sector-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.sectorView === view)));
+      caption.textContent = after ? '結果示意' : '起點示意';
+    }
+    micro.addEventListener('click', async event => {
+      const button = event.target.closest('[data-sector-operate], [data-sector-view]');
+      if (!button) return;
+      const index = Number(micro.dataset.step);
+      const step = steps[index];
+      const drawing = micro.querySelector('.sector-view-drawing');
+      diagramAnimation?.cancel();
+      sectorViews.set(index, 'before');
+      paintSectorView(step, 'before');
+      if (button.dataset.sectorView === 'before') return;
+
+      if (drawing.animate && !reduceMotion?.matches) {
+        diagramAnimation = drawing.animate([{opacity:1}, {opacity:.35}], {duration:170, fill:'forwards'});
+        try { await diagramAnimation.finished; } catch { return; }
+        if (!drawing.isConnected || Number($('#step-nav [aria-current="step"]')?.dataset.step) !== index) return;
+        diagramAnimation.cancel();
+      }
+      paintSectorView(step, 'after');
+      sectorViews.set(index, 'after');
+      if (drawing.animate && !reduceMotion?.matches) {
+        const change = drawing.querySelector('[data-sector-change]');
+        const frames = change ? [{opacity:0, transform:'translateX(-14px)'}, {opacity:1, transform:'translateX(0)'}]
+          : [{opacity:.35}, {opacity:1}];
+        diagramAnimation = (change || drawing).animate(frames, {duration:320, easing:'ease-out'});
+      }
+      if (action.dataset.studioDone !== 'true') action.click();
+    });
+    document.addEventListener('reading-viewchange', event => {
+      if (event.detail.id !== 'lab') diagramAnimation?.cancel();
+      if (chip) refreshLab();
     });
     const nav = $('#step-nav');
+    quickNext?.addEventListener('click', () => {
+      queueMicrotask(() => {
+        refreshLab();
+        if (location.hash === '#industry') return;
+        micro.querySelector('[data-sector-operate], [data-sim-graphic], [data-chip-graphic]')?.focus();
+      });
+    });
     new MutationObserver(() => queueMicrotask(refreshLab)).observe(nav, { childList:true });
-    ['#action-button','#previous-step','#next-step','#quick-next'].forEach(selector => $(selector)?.addEventListener('click', () => queueMicrotask(refreshLab)));
+    ['#action-button','#previous-step','#next-step'].forEach(selector => $(selector)?.addEventListener('click', () => queueMicrotask(refreshLab)));
     $('#industry-grid')?.addEventListener('click', event => { if (event.target.closest('[data-related-step]')) queueMicrotask(refreshLab); });
     $('.journey-line')?.addEventListener('click', () => queueMicrotask(refreshLab));
     refreshLab();

@@ -59,8 +59,8 @@ window.SECTOR_DATA = {
         "explanation": "代表不同人士時，責任可能出現衝突並影響獨立判斷；應按適用專業規則處理。"
       },
       "visual": {
-        "before": "問題：準備了解",
-        "after": "委託：已探索",
+        "before": "當事人提出待處理的問題",
+        "after": "整理問題與可委託範圍",
         "beforeSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">問題</text><path d=\"M170 112h58\" fill=\"none\" stroke=\"#a5b7c6\" stroke-width=\"3\" stroke-dasharray=\"6 6\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#a5b7c6\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">？</text>",
         "afterSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">問題</text><path d=\"M169 112h60m-10-8 10 8-10 8\" fill=\"none\" stroke=\"#ad8860\" stroke-width=\"4\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e2f3ed\" stroke=\"#ad8860\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">委託</text>"
       }
@@ -87,8 +87,8 @@ window.SECTOR_DATA = {
         "explanation": "未核實的資料可能有遺漏或錯誤，標明狀態並查證可避免把推測當成事實。"
       },
       "visual": {
-        "before": "資料：準備了解",
-        "after": "事實：已探索",
+        "before": "文件和陳述仍未整理",
+        "after": "分清已知事實和待核實資料",
         "beforeSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">資料</text><path d=\"M170 112h58\" fill=\"none\" stroke=\"#a5b7c6\" stroke-width=\"3\" stroke-dasharray=\"6 6\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#a5b7c6\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">？</text>",
         "afterSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">資料</text><path d=\"M169 112h60m-10-8 10 8-10 8\" fill=\"none\" stroke=\"#ad8860\" stroke-width=\"4\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e2f3ed\" stroke=\"#ad8860\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">事實</text>"
       }
@@ -115,8 +115,8 @@ window.SECTOR_DATA = {
         "explanation": "判例可能已被推翻、只適用其他地區，或與個案事實不同；需要核實後才可判斷其相關性。"
       },
       "visual": {
-        "before": "事實：準備了解",
-        "after": "法律：已探索",
+        "before": "已整理的事實與地區",
+        "after": "找出須核對的條例或判例",
         "beforeSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">事實</text><path d=\"M170 112h58\" fill=\"none\" stroke=\"#a5b7c6\" stroke-width=\"3\" stroke-dasharray=\"6 6\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#a5b7c6\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">？</text>",
         "afterSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">事實</text><path d=\"M169 112h60m-10-8 10 8-10 8\" fill=\"none\" stroke=\"#ad8860\" stroke-width=\"4\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e2f3ed\" stroke=\"#ad8860\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">法律</text>"
       }
@@ -143,8 +143,8 @@ window.SECTOR_DATA = {
         "explanation": "法律結果取決於事實、證據及適用法律；解釋不同選項與限制有助客戶作出知情決定。"
       },
       "visual": {
-        "before": "分析：準備了解",
-        "after": "文件：已探索",
+        "before": "已整理的分析和風險",
+        "after": "形成可比較的選項或文件草稿",
         "beforeSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">分析</text><path d=\"M170 112h58\" fill=\"none\" stroke=\"#a5b7c6\" stroke-width=\"3\" stroke-dasharray=\"6 6\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#a5b7c6\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">？</text>",
         "afterSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">分析</text><path d=\"M169 112h60m-10-8 10 8-10 8\" fill=\"none\" stroke=\"#ad8860\" stroke-width=\"4\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e2f3ed\" stroke=\"#ad8860\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">文件</text>"
       }
@@ -171,8 +171,8 @@ window.SECTOR_DATA = {
         "explanation": "爭議可按情況透過協商、調解、仲裁或訴訟處理；是否適用及效力須按個案確認。"
       },
       "visual": {
-        "before": "爭議：準備了解",
-        "after": "方式：已探索",
+        "before": "雙方爭議尚未解決",
+        "after": "列出可比較的爭議處理方式",
         "beforeSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">爭議</text><path d=\"M170 112h58\" fill=\"none\" stroke=\"#a5b7c6\" stroke-width=\"3\" stroke-dasharray=\"6 6\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#a5b7c6\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">？</text>",
         "afterSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">爭議</text><path d=\"M169 112h60m-10-8 10 8-10 8\" fill=\"none\" stroke=\"#ad8860\" stroke-width=\"4\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e2f3ed\" stroke=\"#ad8860\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">方式</text>"
       }
@@ -199,8 +199,8 @@ window.SECTOR_DATA = {
         "explanation": "協議可能包含付款、交付或其他期限，簽署後仍需跟進，才能履行約定的義務。"
       },
       "visual": {
-        "before": "結果：準備了解",
-        "after": "跟進：已探索",
+        "before": "已有協議、決定或合規要求",
+        "after": "整理要跟進的工作和期限",
         "beforeSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">結果</text><path d=\"M170 112h58\" fill=\"none\" stroke=\"#a5b7c6\" stroke-width=\"3\" stroke-dasharray=\"6 6\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#f8fafc\" stroke=\"#a5b7c6\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">？</text>",
         "afterSvg": "<rect x=\"55\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e5eef7\" stroke=\"#8772aa\" stroke-width=\"3\"/><text x=\"112\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">結果</text><path d=\"M169 112h60m-10-8 10 8-10 8\" fill=\"none\" stroke=\"#ad8860\" stroke-width=\"4\"/><rect x=\"230\" y=\"78\" width=\"114\" height=\"68\" rx=\"14\" fill=\"#e2f3ed\" stroke=\"#ad8860\" stroke-width=\"3\"/><text x=\"287\" y=\"119\" text-anchor=\"middle\" font-size=\"16\" fill=\"#38566f\">跟進</text>"
       }

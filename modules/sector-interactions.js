@@ -42,13 +42,21 @@
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
   function graphic(scene) {
-    return `<div class="sector-sim-stage sector-sim-${scene.mode}" aria-hidden="true"><div class="sector-sim-track">${scene.nodes.map((node, i) => `<span class="sector-sim-node" data-sim-node="${i}">${escape(node)}</span>`).join('')}</div><span class="sector-sim-marker"></span></div>`;
+    const nodes = scene.nodes.map((node, i) => {
+      const attrs = `class="sector-sim-node" data-sim-node="${i}"`;
+      const name = escape(node);
+      if (scene.mode === 'assembly') return `<button type="button" ${attrs} data-sim-graphic="part" data-sim-part="${i}" aria-pressed="false" aria-label="加入${name}">${name}</button>`;
+      if (scene.mode === 'sequence') return `<button type="button" ${attrs} data-sim-graphic="order" data-sim-order-node="${i}" aria-pressed="false">${name}</button>`;
+      return `<span ${attrs}>${name}</span>`;
+    }).join('');
+    const choices = scene.choices ? `<div class="sector-sim-controls" role="group" aria-label="在圖上選擇情境">${scene.choices.map(([label], i) =>
+      `<button type="button" ${scene.mode === 'tune' ? 'data-sim-graphic="tune" data-sim-tune' : 'data-sim-graphic="choice" data-sim-choice'}="${i}" aria-pressed="false">${escape(label)}</button>`).join('')}</div>` : '';
+    return `<div class="sector-sim-stage sector-sim-${scene.mode}"><div class="sector-sim-track">${nodes}<span class="sector-sim-marker" aria-hidden="true"></span></div>${choices}</div>`;
   }
   function controls(scene) {
-    if (scene.mode === 'assembly') return `<div class="sector-sim-controls" role="group" aria-label="選擇組成部分">${scene.nodes.map((node, i) => `<button type="button" data-sim-part="${i}" aria-pressed="false">加入${escape(node)}</button>`).join('')}</div>`;
-    if (scene.mode === 'sequence') return '<ol class="sector-sim-order" aria-label="可調整先後的工作"></ol><button type="button" data-sim-check>檢查次序</button>';
+    if (scene.mode === 'sequence') return '<p class="sector-sim-question">點選兩格交換位置，再檢查次序。</p><ol class="sector-sim-order" aria-label="可用上下移鍵調整工作次序"></ol><button type="button" data-sim-check>檢查次序</button>';
     if (scene.mode === 'tune') return `<label class="sector-sim-range-label">選擇做法<input type="range" min="0" max="2" step="1" value="1" aria-valuetext="${escape(scene.choices[1][0])}"></label><div class="sector-sim-scale" aria-hidden="true">${scene.choices.map(choice => `<span>${escape(choice[0])}</span>`).join('')}</div><button type="button" data-sim-apply>查看影響</button>`;
-    return `<div class="sector-sim-controls" role="group" aria-label="選擇情境">${scene.choices.map(([label], i) => `<button type="button" data-sim-choice="${i}" aria-pressed="false">${escape(label)}</button>`).join('')}</div>`;
+    return '';
   }
   function paintOrder(root, state, focusId) {
     root.querySelector('.sector-sim-order').innerHTML = state.order.map((item, index) => `<li><span>${index + 1}. ${escape(state.scene.nodes[item])}</span><span class="sector-sim-moves"><button type="button" data-sim-move="${item}:-1" ${index === 0 ? 'disabled' : ''} aria-label="${escape(state.scene.nodes[item])}上移">↑</button><button type="button" data-sim-move="${item}:1" ${index === 2 ? 'disabled' : ''} aria-label="${escape(state.scene.nodes[item])}下移">↓</button></span></li>`).join('');
@@ -56,7 +64,12 @@
       const item = focusId.split(':')[0];
       (root.querySelector(`[data-sim-move="${focusId}"]:not(:disabled)`) || root.querySelector(`[data-sim-move^="${item}:"]:not(:disabled)`))?.focus();
     }
-    root.querySelectorAll('[data-sim-node]').forEach((node, index) => { node.textContent = state.scene.nodes[state.order[index]]; });
+    root.querySelectorAll('[data-sim-order-node]').forEach((node, index) => {
+      const label = state.scene.nodes[state.order[index]];
+      node.textContent = label;
+      node.setAttribute('aria-label', `第 ${index + 1} 格：${label}`);
+      node.setAttribute('aria-pressed', String(state.selected === index));
+    });
   }
   function finish(root, state, message) {
     root.querySelector('.sector-sim-result').textContent = message;
@@ -78,7 +91,8 @@
   function reset(root, state) {
     state.parts.clear();
     state.order = [1, 0, 2];
-    root.querySelectorAll('[data-sim-part], [data-sim-choice]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    state.selected = undefined;
+    root.querySelectorAll('[data-sim-graphic]').forEach(button => button.setAttribute('aria-pressed', 'false'));
     root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.remove('is-chosen'));
     const stage = root.querySelector('.sector-sim-stage');
     stage.classList.remove('is-active');
@@ -113,18 +127,42 @@
       stage.dataset.bypass = String(!route.includes(1) && route.includes(2));
       stage.style.setProperty('--reach', route.includes(2) ? 1 : route.includes(1) ? .5 : .1);
       finish(root, state, state.scene.choices[index][1]);
+    } else if (target.hasAttribute('data-sim-order-node')) {
+      const position = Number(target.dataset.simOrderNode);
+      const selected = state.selected;
+      root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.remove('is-chosen'));
+      if (selected === undefined) {
+        state.selected = position;
+        root.querySelector('.sector-sim-result').textContent = '已選一格。再點另一格交換位置。';
+      } else {
+        state.selected = undefined;
+        [state.order[selected], state.order[position]] = [state.order[position], state.order[selected]];
+        root.querySelector('.sector-sim-result').textContent = selected === position ? '已取消選擇。' : '位置已交換，可以檢查次序。';
+      }
+      paintOrder(root, state);
     } else if (target.hasAttribute('data-sim-move')) {
       const [item, direction] = target.dataset.simMove.split(':').map(Number);
       const position = state.order.indexOf(item), next = position + direction;
       if (next < 0 || next >= state.order.length) return;
+      state.selected = undefined;
+      root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.remove('is-chosen'));
       [state.order[position], state.order[next]] = [state.order[next], state.order[position]];
       paintOrder(root, state, `${item}:${direction}`);
       root.querySelector('.sector-sim-result').textContent = `${state.scene.nodes[item]}現在排第 ${next + 1}。`;
     } else if (target.hasAttribute('data-sim-check')) {
-      if (state.order.every((item, i) => item === i)) finish(root, state, state.scene.result);
+      if (state.order.every((item, i) => item === i)) {
+        state.selected = undefined;
+        paintOrder(root, state);
+        root.querySelectorAll('[data-sim-node]').forEach(node => node.classList.add('is-chosen'));
+        finish(root, state, state.scene.result);
+      }
       else root.querySelector('.sector-sim-result').textContent = '次序未合適：先想想哪項工作是下一項的前提。';
-    } else if (target.hasAttribute('data-sim-apply')) {
-      const index = Number(root.querySelector('input[type=range]').value);
+    } else if (target.hasAttribute('data-sim-tune') || target.hasAttribute('data-sim-apply')) {
+      const range = root.querySelector('input[type=range]');
+      const index = Number(target.dataset.simTune ?? range.value);
+      range.value = String(index);
+      range.setAttribute('aria-valuetext', state.scene.choices[index][0]);
+      root.querySelectorAll('[data-sim-tune]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.simTune) === index)));
       root.querySelectorAll('[data-sim-node]').forEach((node, i) => node.classList.toggle('is-chosen', i <= index));
       finish(root, state, `${state.scene.choices[index][0]}：${state.scene.choices[index][1]}`);
     }

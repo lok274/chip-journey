@@ -35,7 +35,7 @@ window.SECTOR_DATA = {
       "title": "原料從哪裏來",
       "subtitle": "來源與供應",
       "summary": "化工可使用天然氣、石油餾分、鹽、礦物或其他原料，來源因產品而異。",
-      "action": "查看示意",
+      "action": "比對原料用途",
       "detail": [
         "化工可使用天然氣、石油餾分、鹽、礦物或其他原料，來源因產品而異。",
         "實際產品路線、設備、危害和監管各有差異；此圖只用來理解概念。"
@@ -63,7 +63,7 @@ window.SECTOR_DATA = {
       "title": "基礎化學品",
       "subtitle": "轉換與分工",
       "summary": "部分石化廠將烴類轉換成乙烯或丙烯等基礎化學品，供下游進一步使用。",
-      "action": "查看示意",
+      "action": "模擬原料轉換",
       "detail": [
         "部分石化廠將烴類轉換成乙烯或丙烯等基礎化學品，供下游進一步使用。",
         "實際產品路線、設備、危害和監管各有差異；此圖只用來理解概念。"
@@ -82,9 +82,9 @@ window.SECTOR_DATA = {
       "visual": {
         "kind": "material",
         "before": "烴類原料",
-        "after": "基礎化學品",
+        "after": "產出乙烯或丙烯等下游原料",
         "beforeSvg": "<rect x=\"35\" y=\"65\" width=\"130\" height=\"90\" rx=\"16\" fill=\"#9ab3c5\"/><text x=\"100\" y=\"116\" text-anchor=\"middle\" fill=\"white\" font-size=\"13\">烴類原料</text><path d=\"M180 110h35m-10-10 10 10-10 10\" stroke=\"#9ab3c5\" stroke-width=\"4\" fill=\"none\"/><rect x=\"230\" y=\"65\" width=\"135\" height=\"90\" rx=\"16\" fill=\"#315e75\"/><text x=\"298\" y=\"116\" text-anchor=\"middle\" fill=\"white\" font-size=\"13\">等待探索</text>",
-        "afterSvg": "<rect x=\"35\" y=\"65\" width=\"130\" height=\"90\" rx=\"16\" fill=\"#45b98e\"/><text x=\"100\" y=\"116\" text-anchor=\"middle\" fill=\"white\" font-size=\"13\">基礎化學品</text><path d=\"M180 110h35m-10-10 10 10-10 10\" stroke=\"#45b98e\" stroke-width=\"4\" fill=\"none\"/><rect x=\"230\" y=\"65\" width=\"135\" height=\"90\" rx=\"16\" fill=\"#315e75\"/><text x=\"298\" y=\"116\" text-anchor=\"middle\" fill=\"white\" font-size=\"13\">已展示</text>"
+        "afterSvg": "<rect x=\"35\" y=\"65\" width=\"130\" height=\"90\" rx=\"16\" fill=\"#45b98e\"/><text x=\"100\" y=\"116\" text-anchor=\"middle\" fill=\"white\" font-size=\"13\">乙烯或丙烯</text><path d=\"M180 110h35m-10-10 10 10-10 10\" stroke=\"#45b98e\" stroke-width=\"4\" fill=\"none\"/><rect x=\"230\" y=\"65\" width=\"135\" height=\"90\" rx=\"16\" fill=\"#315e75\"/><text x=\"298\" y=\"116\" text-anchor=\"middle\" fill=\"white\" font-size=\"13\">已展示</text>"
       }
     },
     {

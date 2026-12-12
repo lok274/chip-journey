@@ -72,5 +72,127 @@
     const accent = done && showBadge ? '<circle cx="330" cy="170" r="18" fill="#2c9d85"/><path d="M320 170l7 7 12-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>' : '';
     return `<svg viewBox="0 0 400 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g data-scene>${shape}</g>${accent}</svg>`;
   }
-  window.SectorVisuals = Object.freeze({ picture });
+
+  const processShapes = {
+    person: '<circle cx="16" cy="9" r="5"/><path d="M6 28v-2a10 10 0 0 1 20 0v2z"/>',
+    group: '<circle cx="16" cy="8" r="4"/><circle cx="5" cy="12" r="2.5"/><circle cx="27" cy="12" r="2.5"/><path d="M9 28v-5a7 7 0 0 1 14 0v5zM2 25v-4a4 4 0 0 1 5-4m23 8v-4a4 4 0 0 0-5-4"/>',
+    chat: '<path d="M3 5h26v17H16l-7 6v-6H3zM9 11h14M9 16h10"/>',
+    file: '<path d="M7 3h12l6 6v20H7zM19 3v7h6M11 15h10m-10 5h10m-10 5h7"/>',
+    list: '<rect x="5" y="4" width="22" height="24" rx="2"/><path d="M9 10h2m3 0h9M9 16h2m3 0h9M9 22h2m3 0h9"/>',
+    checked: '<rect x="5" y="4" width="22" height="24" rx="2"/><path d="m9 17 4 4 10-10"/>',
+    report: '<path d="M5 3h15l7 7v19H5zM20 3v8h7M9 23v2m6-6v6m6-9v9"/>',
+    chart: '<path d="M4 4v24h24M8 22l6-7 5 3 9-10M23 8h5v5"/>',
+    compare: '<path d="M4 28h24M7 24V14h6v10M19 24V6h6v18"/>',
+    target: '<circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/>',
+    code: '<rect x="3" y="5" width="26" height="22" rx="2"/><path d="m10 12-4 4 4 4m12-8 4 4-4 4m-4-9-4 10"/>',
+    screen: '<rect x="3" y="4" width="26" height="18" rx="2"/><path d="M16 22v6m-7 0h14M8 9h16M8 13h9"/>',
+    table: '<rect x="3" y="5" width="26" height="22" rx="2"/><path d="M3 12h26M3 19h26M12 5v22m8-22v22"/>',
+    data: '<path d="M4 8h7m6-3h10m-6 10h8M4 16h10m-5 9h13m4 2h3M3 24h2m24-14h1"/>',
+    model: '<path d="M7 7l10 8-10 10m10-10 9-8m-9 8 9 10"/><circle cx="6" cy="6" r="3" fill="#e7f2fc"/><circle cx="6" cy="26" r="3" fill="#e7f2fc"/><circle cx="17" cy="15" r="3" fill="#e7f2fc"/><circle cx="26" cy="6" r="3" fill="#e7f2fc"/><circle cx="26" cy="26" r="3" fill="#e7f2fc"/>',
+    shield: '<path d="M16 3l11 4v8c0 8-5 12-11 15C10 27 5 23 5 15V7z"/><path d="m10 16 4 4 8-9"/>',
+    lock: '<rect x="6" y="14" width="20" height="14" rx="3"/><path d="M10 14V9a6 6 0 0 1 12 0v5m-6 5v4"/>',
+    alert: '<path d="M16 4l13 23H3zM16 12v7m0 4v1"/>',
+    key: '<circle cx="9" cy="10" r="6"/><path d="m14 14 13 13m-5-5 4-4m-1 7 4-4"/>',
+    phone: '<rect x="9" y="2" width="14" height="28" rx="3"/><path d="M13 6h6m-4 19h2"/>',
+    router: '<rect x="3" y="16" width="26" height="9" rx="2"/><path d="M8 16V8m16 8V8M7 21h1m4 0h1m4 0h1M11 7q5-4 10 0m-13-3q8-6 16 0"/>',
+    packets: '<rect x="3" y="6" width="11" height="8" rx="2"/><rect x="18" y="6" width="11" height="8" rx="2"/><rect x="3" y="18" width="11" height="8" rx="2"/><rect x="18" y="18" width="11" height="8" rx="2"/>',
+    signal: '<path d="M3 16h6l3-8 5 16 5-13 3 5h4"/>',
+    route: '<circle cx="6" cy="6" r="3"/><circle cx="26" cy="26" r="3"/><path d="M9 6h12a5 5 0 0 1 0 10H10a5 5 0 0 0 0 10h13"/>',
+    dispatch: '<path d="M2 16h10m0 0 11-10m-11 10 11 10m-3-20h7v7m-7 13h7v-7"/>',
+    circuit: '<rect x="4" y="4" width="24" height="24" rx="3"/><path d="M8 11h6l3 5h7M8 21h5l3-4"/><circle cx="8" cy="11" r="1.7" fill="#e7f2fc"/><circle cx="8" cy="21" r="1.7" fill="#e7f2fc"/><circle cx="24" cy="16" r="1.7" fill="#e7f2fc"/>',
+    chip: '<rect x="8" y="8" width="16" height="16" rx="2"/><path d="M12 4v4m8-4v4m-8 16v4m8-4v4M4 12h4m-4 8h4m16-8h4m-4 8h4m-16-9h6v6h-6z"/>',
+    tools: '<path d="M25 4a7 7 0 0 0-9 9L4 25l3 3 12-12a7 7 0 0 0 9-9l-4 4-3-3z"/>',
+    robot: '<path d="M5 28h22M9 28v-7l8-12 7 6m-2-3 4-4m-1 7 4 2"/><circle cx="17" cy="9" r="3" fill="#e7f2fc"/>',
+    position: '<path d="M16 27s9-10 9-16A9 9 0 0 0 7 11c0 6 9 16 9 16z"/><circle cx="16" cy="11" r="3"/>',
+    plane: '<path d="m16 3 3 9 10 5v3l-10-2v6l4 3v2l-7-2-7 2v-2l4-3v-6L3 20v-3l10-5z"/>',
+    orbit: '<circle cx="16" cy="16" r="7"/><ellipse cx="16" cy="16" rx="14" ry="10" transform="rotate(-38 16 16)"/><circle cx="27" cy="10" r="2.8" fill="#e7f2fc"/>',
+    satellite: '<path d="m5 9 7-6 4 5-7 6zm15 15 7-6 4 5-7 6zM14 12l5-4 5 6-5 4zM10 13l5 5m5-2 4 4M12 27q6-1 7-7m-10 3q4-1 5-5"/>',
+    dish: '<path d="M4 5a17 17 0 0 0 23 23zM13 15l10-9m-3-3q7 0 8 7m-1-9q5 1 6 6M15 26l-3 4m-3 0h9"/>',
+    particles: '<circle cx="7" cy="8" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="25" cy="15" r="3"/><circle cx="14" cy="19" r="3"/><circle cx="6" cy="24" r="3"/><circle cx="24" cy="26" r="3"/>',
+    molecules: '<path d="m9 11 7 5 8-7m-8 7 1 9"/><circle cx="6" cy="9" r="3.5" fill="#e7f2fc"/><circle cx="16" cy="16" r="4.5" fill="#e7f2fc"/><circle cx="26" cy="7" r="3.5" fill="#e7f2fc"/><circle cx="17" cy="26" r="3.5" fill="#e7f2fc"/>',
+    layers: '<path d="m3 11 13-6 13 6-13 6zM3 17l13 6 13-6M3 23l13 6 13-6"/>',
+    meter: '<path d="M3 24v-3a13 13 0 0 1 26 0v3zM8 19l1-3m7-6v3m7 3 1 3m-8 2 6-8"/><circle cx="16" cy="21" r="1.4"/>',
+    drop: '<path d="M16 3C12 10 5 16 5 21a11 11 0 0 0 22 0c0-5-7-11-11-18zM9 21a7 7 0 0 0 5 5"/>',
+    rawWater: '<path d="M16 3C12 10 5 16 5 21a11 11 0 0 0 22 0c0-5-7-11-11-18zM13 14h1m4 3h1m-9 4h1m4 4h1m5-4h1"/>',
+    reservoir: '<path d="M4 9h24v18H4zM6 17q5-4 10 0t10 0M6 22q5-4 10 0t10 0M10 9V4h12v5"/>',
+    pipe: '<path d="M3 9h16v7h10v7H12v-7H3zM5 7v11m22-4v10"/>',
+    tap: '<path d="M3 17h6v-5h12a7 7 0 0 1 7 7v3h-6v-2a2 2 0 0 0-2-2h-7v5H3zM15 7v5m-4-5h8m5 18v3"/>',
+    filter: '<path d="M3 6h26L19 17v8l-6 4V17zM8 11h16m-12 4h8"/>',
+    power: '<path d="M18 2 6 18h9l-1 12 12-17h-9z"/>',
+    tower: '<path d="M6 29 12 4h8l6 25M8 16h16M10 9h12M8 19l17 7m-1-7-17 7M5 16h22"/>',
+    building: '<path d="M4 28V12l8-6v6l8-6v6l8-6v22zM8 23v-4m6 4v-4m6 4v-4m5 4v-4"/>',
+    house: '<path d="m2 15 14-11 14 11M6 13v15h20V13M13 28v-9h6v9"/>',
+    coil: '<path d="M4 4v24m24-24v24M10 4v24m12-24v24M10 8q-7 0-7 4t7 4q-7 0-7 4t7 4m12-16q7 0 7 4t-7 4q7 0 7 4t-7 4M14 4v24m4-24v24"/>',
+    flask: '<path d="M11 3h10m-8 0v9L6 24a3 3 0 0 0 3 5h14a3 3 0 0 0 3-5l-7-12V3M10 21h12"/>',
+    bottles: '<path d="M5 8h8v4l2 3v14H3V15l2-3zm14-5h8v8l2 3v15H17V14l2-3zM4 20h10m4-2h10"/>',
+    box: '<path d="M4 8h24v20H4zM4 8l4-4h16l4 4M13 8v8h6V8"/>',
+    truck: '<path d="M3 8h16v14H3zM19 12h6l5 6v4H19"/><circle cx="9" cy="24" r="3" fill="#e7f2fc"/><circle cx="25" cy="24" r="3" fill="#e7f2fc"/>',
+    bin: '<path d="M8 9l2 19h12l2-19M5 9h22M12 9V5h8v4m-4 4v11"/>',
+    bins: '<path d="M4 11l1 16h8l1-16m-12 0h14M18 11l1 16h8l1-16m-12 0h14M8 7h3m10 0h5m-17 8v7m14-7v7"/>',
+    reuse: '<path d="M5 15a11 11 0 0 1 19-7l3 4m-6-1 6 1 1-6m-1 11a11 11 0 0 1-19 7l-3-4m6 1-6-1-1 6"/>',
+    leaf: '<path d="M6 25C4 11 14 5 29 4c-1 15-7 26-21 23m-4 2L23 10"/>',
+    coins: '<circle cx="12" cy="13" r="8"/><circle cx="21" cy="21" r="8"/><path d="M12 9v7m9 1v8"/>',
+    card: '<rect x="3" y="6" width="26" height="20" rx="3"/><path d="M3 12h26m-21 8h7"/>',
+    book: '<path d="M16 8C12 5 8 4 3 5v21c5-1 9 0 13 3 4-3 8-4 13-3V5c-5-1-9 0-13 3zm0 0v21M7 10l5 1m8 0 5-1m-18 7 5 1m8 0 5-1"/>',
+    scale: '<path d="M16 3v24m-7 1h14M5 8h22M7 8 2 20h10L7 8zm18 0-5 12h10L25 8z"/>',
+    clinic: '<path d="M5 28V7h22v21M2 28h28M16 10v9m-4.5-4.5h9M13 28v-5h6v5"/>',
+    field: '<path d="M3 8h26v16H3zM16 8v16M3 14h5v4H3m26-4h-5v4h5"/><circle cx="16" cy="16" r="3"/>',
+    ball: '<circle cx="16" cy="16" r="12"/><path d="m16 10 5 4-2 6h-6l-2-6zm0 0V4m5 10 7-2m-9 8 4 5m-10-5-4 5m2-11-7-2"/>',
+    megaphone: '<path d="M4 12h6l15-8v24l-15-8H4zm6 8 4 9h5l-4-7m12-7h3"/>',
+    flag: '<path d="M7 29V4h18l-4 5 4 5H7"/>'
+  };
+
+  const processPairs = {
+    software: ['chat:list', 'file:code', 'data:table', 'table:model', 'model:report', 'screen:chart'],
+    cybersecurity: ['target:shield', 'screen:list', 'person:lock', 'signal:alert', 'alert:shield', 'alert:screen'],
+    networks: ['phone:router', 'file:packets', 'packets:route', 'router:signal', 'packets:chat', 'signal:report'],
+    electronics: ['chat:list', 'list:circuit', 'circuit:layers', 'layers:chip', 'chip:code', 'chip:meter'],
+    robotics: ['box:list', 'position:signal', 'signal:screen', 'screen:robot', 'robot:target', 'alert:shield'],
+    aerospace: ['signal:plane', 'plane:target', 'list:satellite', 'satellite:orbit', 'satellite:dish', 'satellite:report'],
+    materials: ['chat:list', 'particles:layers', 'file:layers', 'layers:meter', 'layers:report', 'layers:box'],
+    sensors: ['chat:target', 'meter:signal', 'signal:screen', 'meter:compare', 'meter:report', 'report:screen'],
+    education: ['person:list', 'list:target', 'target:book', 'book:group', 'file:report', 'report:book'],
+    healthcare: ['group:shield', 'person:clinic', 'file:report', 'list:chat', 'clinic:person', 'clinic:checked'],
+    fintech: ['chat:screen', 'person:lock', 'card:file', 'file:checked', 'signal:alert', 'screen:report'],
+    legal: ['chat:file', 'data:list', 'file:book', 'book:file', 'chat:scale', 'file:checked'],
+    accounting: ['coins:file', 'file:table', 'table:compare', 'table:report', 'report:checked', 'report:chart'],
+    insurance: ['group:shield', 'shield:file', 'file:checked', 'alert:shield', 'shield:dispatch', 'list:shield'],
+    property: ['person:house', 'position:file', 'list:coins', 'file:building', 'file:key', 'building:tools'],
+    electricity: ['building:power', 'coil:tower', 'tower:house', 'chart:compare', 'alert:tools', 'power:meter'],
+    water: ['rawWater:reservoir', 'rawWater:drop', 'reservoir:tap', 'drop:pipe', 'rawWater:filter', 'meter:report'],
+    chemicals: ['bottles:list', 'bottles:flask', 'particles:molecules', 'flask:filter', 'bottles:truck', 'box:bins'],
+    waste: ['box:reuse', 'bin:bins', 'truck:bins', 'bins:box', 'bin:leaf', 'bin:truck'],
+    sports: ['group:field', 'field:shield', 'person:ball', 'ball:flag', 'ball:screen', 'table:group'],
+    advertising: ['group:list', 'list:target', 'target:chat', 'chat:dispatch', 'megaphone:chart', 'table:report']
+  };
+
+  const escapeLabel = value => String(value).replace(/[&<>]/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'}[char]));
+
+  function processLabel(x, text, ink) {
+    const characters = [...text];
+    const split = characters.length > 8 ? Math.ceil(characters.length / 2) : characters.length;
+    const first = escapeLabel(characters.slice(0, split).join(''));
+    const second = escapeLabel(characters.slice(split).join(''));
+    const lines = second ? `<tspan x="${x}" dy="-12">${first}</tspan><tspan x="${x}" dy="20">${second}</tspan>` : first;
+    return `<text x="${x}" y="158" text-anchor="middle" fill="${ink}" font-size="17" font-weight="600">${lines}</text>`;
+  }
+
+  function process(step, done) {
+    const sector = window.SECTOR_DATA;
+    const pair = processPairs[sector?.id]?.[sector.steps.indexOf(step)];
+    if (!pair) return picture(step, done, false);
+    const [source, result] = pair.split(':').map(kind => processShapes[kind]);
+    const sourceLabel = step.visual.before.replace('：準備了解', '').replace(/^先了解/, '');
+    const resultLabel = step.visual.after.replace('：已探索', '').replace(/^再考慮/, '');
+    const anchor = (x, story, drawing, fill, ink, change = false) => {
+      const marker = change && drawing ? ' data-sector-change=""' : '';
+      return `<g${marker}><rect x="${x - 80}" y="25" width="160" height="159" rx="15" fill="${fill}" stroke="${ink}" stroke-width="2" ${drawing ? '' : 'stroke-dasharray="6 5"'}/>` +
+        (drawing ? `<g transform="translate(${x - 36} 46) scale(2.25)" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${drawing}</g>${processLabel(x, story, ink)}` : '') + '</g>';
+    };
+    const route = done ? '<path d="M181 103h38m-9-9 9 9-9 9" fill="none" stroke="#18816f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+      : '<path d="M181 103h38" stroke="#6e879a" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>';
+    return `<svg viewBox="0 0 400 210" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g data-scene>${anchor(92, sourceLabel, source, '#e7f2fc', '#315f86')}${route}${anchor(308, resultLabel, done ? result : '', done ? '#e3f4ed' : '#f1f5f9', done ? '#206e5f' : '#91aabd', true)}</g></svg>`;
+  }
+
+  window.SectorVisuals = Object.freeze({ picture, process });
 })();

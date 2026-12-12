@@ -4,6 +4,7 @@ const {runInNewContext} = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const readingVersion = 'visual-map-20261212';
 const diagramVersion = 'inline-diagram-20261212';
+const stepsVersion = 'step-diagrams-20261212';
 const diagramDataByIndustry = new Map();
 for (const kind of ['core', 'technical', 'services', 'public']) {
   const asset = 'data/diagram-' + kind + '.js';
@@ -22,20 +23,17 @@ const versions = {
   'studio-theme.css': 'design-final3-20261207',
   'quiz-ui.js': 'review-20261209',
   'studio-shell.js': 'reading-map-20261212b',
-  'modules/sector-visuals.js': readingVersion,
-  'modules/sector-interactions.js': 'scenarios-20261210',
+  'modules/sector-visuals.js': stepsVersion,
+  'modules/sector-interactions.js': stepsVersion,
   'sector-app.js': readingVersion,
   'app.js': 'play-20261207',
-  'modules/chip-micro-lab.js': 'play-20261207',
-  'studio-play.css': 'scenarios-20261210',
-  'studio-play.js': 'scenarios-20261210'
+  'modules/chip-micro-lab.js': stepsVersion,
+  'studio-play.css': stepsVersion,
+  'studio-play.js': stepsVersion
 };
 const chipVersions = {
   'lessons.js': 'litho-20261210',
-  'app.js': readingVersion,
-  'modules/chip-micro-lab.js': 'process-20261210',
-  'studio-play.css': 'process-20261210',
-  'studio-play.js': 'process-20261210'
+  'app.js': stepsVersion
 };
 function withVersion(html, asset, version) {
   const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -64,6 +62,7 @@ for (const file of files) {
   const scripts = chip ? ['modules/chip-packaging-game.js', 'modules/basic-reading-map.js'] : ['modules/basic-reading-map.js'];
   html = addReadingAssets(html, prefix, scripts, chip ? ['chip-packaging-game.css'] : []);
   const id = chip ? 'chip' : path.basename(path.dirname(file));
+  if (['chemicals', 'environment', 'legal', 'tourism'].includes(id)) html = withVersion(html, 'data.js', stepsVersion);
   const diagramData = diagramDataByIndustry.get(id);
   if (!diagramData) throw new Error('Missing diagram for ' + id);
   const inlineScript = 'modules/inline-industry-diagram.js';

@@ -19,12 +19,12 @@ function boot(id) {
 }
 
 (async () => {
+  const diagramVersion = 'step-diagrams-20261212';
   for (const item of industries) {
     const html = fs.readFileSync(item.id === 'chip' ? 'chip.html' : `${item.id}/index.html`, 'utf8');
-    const version = item.id === 'chip' ? 'process-20261210' : 'scenarios-20261210';
-    assert.ok(html.includes(`studio-play.css?v=${version}`), `${item.id}: visual stylesheet missing`);
-    assert.ok(html.includes(`studio-play.js?v=${version}`), `${item.id}: visual module missing`);
-    if (item.id !== 'chip') assert.ok(html.includes('modules/sector-interactions.js?v=scenarios-20261210'), `${item.id}: scenario module missing`);
+    assert.ok(html.includes(`studio-play.css?v=${diagramVersion}`), `${item.id}: visual stylesheet missing`);
+    assert.ok(html.includes(`studio-play.js?v=${diagramVersion}`), `${item.id}: visual module missing`);
+    if (item.id !== 'chip') assert.ok(html.includes(`modules/sector-interactions.js?v=${diagramVersion}`), `${item.id}: scenario module missing`);
   }
   const chip = boot('chip');
   const { window } = chip;
@@ -111,7 +111,7 @@ function boot(id) {
     const dom = boot(id);
     const w = dom.window, d = w.document;
     const find = selector => d.querySelector(selector);
-    assert.match(find('#lab .lab-heading').textContent, /特色實驗/, `${id}: instructions match the controls`);
+    assert.match(find('#lab .lab-heading').textContent, /點圖操作/, `${id}: instructions match the controls`);
     assert.equal(d.querySelectorAll('.exploded-layer').length, 0, `${id}: unrelated steps are not object layers`);
     assert.equal(d.querySelectorAll('.sector-overview-option').length, 4, `${id}: four introductory steps`);
     assert.equal(find('#exploded-range'), null, `${id}: no object disassembly slider`);
@@ -124,11 +124,15 @@ function boot(id) {
     assert.equal(find('#micro-lab .sector-view-art svg').querySelectorAll('text[y="31"]').length, 0, `${id}: label stays outside drawing`);
     assert.equal(find('#micro-lab .sector-view-art').querySelectorAll('svg').length, 1, `${id}: only one diagram is visible`);
     assert.equal(find('#action-button').hidden, true, `${id}: no duplicate action button`);
-    const afterButton = find('[data-sector-view="after"]');
-    afterButton.focus();
-    afterButton.click();
+    const graphic = find('button[data-sector-operate]');
+    const before = graphic.querySelector('[data-scene]').innerHTML;
+    assert.equal(find('#micro-lab').dataset.view, 'before', `${id}: starts before the operation`);
+    graphic.focus();
+    graphic.click();
     await Promise.resolve(); await Promise.resolve();
-    assert.equal(d.activeElement, afterButton, `${id}: keyboard focus remains on the result button`);
+    assert.equal(d.activeElement, graphic, `${id}: keyboard focus remains on the diagram`);
+    assert.notEqual(graphic.querySelector('[data-scene]').innerHTML, before, `${id}: main drawing changes`);
+    assert.equal(find('#micro-lab').dataset.view, 'after', `${id}: displays result state`);
     assert.match(find('#progress-text').textContent, /1 \/ /, `${id}: direct interaction completion`);
     assert.equal(find('[data-sector-view="after"]').getAttribute('aria-pressed'), 'true', `${id}: result selected`);
     assert.match(find('.sector-view-label').textContent, /結果/, `${id}: result label visible`);

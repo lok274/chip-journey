@@ -181,9 +181,6 @@
   $('quick-next')?.addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else location.hash = 'industry'; });
   $('previous-step').addEventListener('click', () => { if (current > 0) { current--; renderStep(); } });
   $('next-step').addEventListener('click', () => { if (current < lessons.length - 1) { current++; renderStep(); } else { location.hash = 'industry'; } });
-  document.addEventListener('reading-viewchange', event => {
-    if (event.detail.id !== 'lab' && $('micro-lab').dataset.playing === 'true') renderStep();
-  });
   document.addEventListener('keydown', event => {
     if ($('lab').hidden) return;
     if (event.target?.matches?.('input, textarea, select, [contenteditable="true"]') || event.target?.closest?.('button, a, [role="tab"]') || document.activeElement?.matches?.('button, a, [role="tab"]')) return;
