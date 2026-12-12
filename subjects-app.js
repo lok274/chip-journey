@@ -195,8 +195,8 @@
         card.append(points);
         card.append(element('h4', '行業怎樣用'));
         card.append(element('p', item.lesson.application));
-        const videoRecord = window.SubjectVideos?.[industryId];
-        if (selected.id === videoRecord?.level && videoRecord.subjectIndex === index) {
+        const videoRecord = window.SubjectMedia?.videoFor(industryId, selected.id, index);
+        if (videoRecord) {
           const video = window.SubjectMedia?.video(videoRecord, visualData);
           if (video) card.append(video);
         }

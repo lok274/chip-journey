@@ -83,7 +83,17 @@
     const play = element('button', null, 'subject-video-play');
     play.type = 'button';
     play.setAttribute('aria-label', `播放影片：${record.title}`);
-    if (record.poster) play.style.backgroundImage = `linear-gradient(#0e2044bb,#0e2044aa),url("${record.poster}")`;
+    if (record.poster) {
+      play.classList.add('has-poster');
+      const poster = element('img', null, 'subject-video-poster');
+      poster.src = record.poster;
+      poster.width = 1280;
+      poster.height = 720;
+      poster.loading = 'lazy';
+      poster.alt = '';
+      poster.decoding = 'async';
+      play.append(poster);
+    }
     play.append(element('span', '▶', 'subject-video-play-icon'), element('span', record.title));
     if (!record.poster && visual?.labels?.length) {
       const cover = element('span', null, 'subject-video-cover');
@@ -94,7 +104,7 @@
     stage.append(play);
     section.append(stage);
     const source = element('p', null, 'subject-video-source');
-    const anchor = element('a', '在原網站開啟影片', 'subject-video-link');
+    const anchor = element('a', record.type === 'local' ? '開啟原創影片檔' : '在原網站開啟影片', 'subject-video-link');
     anchor.href = record.url || record.src;
     anchor.target = '_blank';
     anchor.rel = 'noopener noreferrer';
@@ -165,5 +175,13 @@
     return section;
   }
 
-  window.SubjectMedia = {diagram, video};
+  function videoFor(industryId, level, subjectIndex) {
+    const key = `${industryId}:${level}:${subjectIndex}`;
+    const added = window.SubjectVideosByLesson?.[key];
+    if (added) return added;
+    const existing = window.SubjectVideos?.[industryId];
+    return existing?.level === level && existing.subjectIndex === subjectIndex ? existing : null;
+  }
+
+  window.SubjectMedia = {diagram, video, videoFor};
 })();

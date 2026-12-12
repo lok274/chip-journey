@@ -42,6 +42,19 @@ test('原創影片按播放才載入，有繁體字幕與文字稿；換學科�
   await expect(page.locator('#subject-1 .subject-video-play')).not.toHaveAttribute('hidden', '');
 });
 
+test('大學程度的新影片亦提供字幕、逐字稿並按播放載入', async ({page, siteUrl}) => {
+  const mediaRequests=[];
+  page.on('request',request=>{if(request.url().endsWith('/lesson-chip-university-0.mp4'))mediaRequests.push(request.url());});
+  await page.goto(new URL('subjects.html?industry=chip&level=university#subject-1',siteUrl).href);
+  const section=page.locator('#subject-1 .subject-video');
+  await expect(section).toBeVisible();
+  expect(mediaRequests).toHaveLength(0);
+  await expect(section.locator('.subject-video-transcript')).toContainText('核心概念');
+  await section.getByRole('button',{name:/播放影片/}).click();
+  await expect(section.locator('video track[kind="captions"][srclang="zh-Hant"]')).toHaveCount(1);
+  await expect.poll(()=>mediaRequests.length).toBeGreaterThan(0);
+});
+
 test('外部影片按播放才建立播放器，並保留原片連結', async ({page, siteUrl}) => {
   const thirdPartyRequests = [];
   await page.route('https://www.youtube-nocookie.com/**', async route => {

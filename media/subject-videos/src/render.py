@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import subprocess
+import tempfile
 import wave
 from pathlib import Path
 
@@ -250,6 +251,111 @@ DIAGRAMS = {
 }
 
 
+def diagram_generic(d, stage, progress, lesson):
+    labels = lesson["labels"]
+    count = len(labels)
+    kind = lesson["kind"]
+    left, right = 118, 1162
+    top, bottom = 251, 479
+
+    def node(index, x, y, w, h, active=False, fill=WHITE):
+        ink = BLUE if active else LINE
+        box(d, (x, y, x+w, y+h), fill=PALE if active else fill, outline=ink, radius=18, width=4 if active else 3)
+        lines = wrap(d, labels[index], w-28, 25)
+        line_height = 34
+        start = y + h/2 - (len(lines)-1)*line_height/2
+        for row, value in enumerate(lines[:3]):
+            text(d, (x+w/2, start+row*line_height), value, 25, NAVY if active else MUTED, "mm")
+
+    if kind in ("flow", "cycle"):
+        gap = 38 if count >= 4 else 68
+        width = min(250, int((right-left-gap*(count-1))/count))
+        total = count*width + gap*(count-1)
+        xs = [int((WIDTH-total)/2)+i*(width+gap) for i in range(count)]
+        y, height = 308, 116
+        visited = 0
+        if stage >= 3:
+            visited = count
+        elif stage == 2:
+            visited = max(1, min(count, int(progress*(count-1))+1))
+        elif stage == 1:
+            visited = 1
+        for i, x in enumerate(xs):
+            node(i,x,y,width,height,active=i<visited)
+            if i < count-1:
+                arrow(d,x+width+8,y+height/2,xs[i+1]-9,y+height/2,BLUE if i<visited-1 else LINE,5)
+        if stage == 2 and count > 1:
+            distance = progress*(count-1)
+            segment = min(count-2,int(distance))
+            fraction = distance-segment
+            x1 = xs[segment]+width+8
+            x2 = xs[segment+1]-9
+            moving_dot(d,x1,y+height/2,x2,y+height/2,fraction,GOLD,12)
+        if kind == "cycle":
+            d.line((xs[-1]+width/2, y+height+10, xs[-1]+width/2, 493), fill=TEAL, width=5)
+            d.line((xs[-1]+width/2,493,xs[0]+width/2,493), fill=TEAL, width=5)
+            arrow(d,xs[0]+width/2,493,xs[0]+width/2, y+height+12,TEAL,5)
+            text(d,(640,528),"完成後回到起點，循環再次開始",22,TEAL,"mm")
+
+    elif kind == "compare":
+        gap = 28
+        width = int((right-left-gap*(count-1))/count)
+        xs = [left+i*(width+gap) for i in range(count)]
+        for i,x in enumerate(xs):
+            active = stage >= 3 or (stage >= 2 and i < min(2,count)) or (stage == 1 and i == 0)
+            node(i,x,top,width,178,active=active)
+        if count >= 2:
+            text(d,(640,477),"選項並排，逐項比較差異",24,TEAL,"mm")
+
+    elif kind == "parts":
+        cols = 2 if count > 2 else count
+        rows = math.ceil(count/cols)
+        gap_x, gap_y = 34, 22
+        width = int((right-left-gap_x*(cols-1))/cols)
+        height = int((bottom-top-gap_y*(rows-1))/rows)
+        for i in range(count):
+            row, col = divmod(i,cols)
+            x, y = left+col*(width+gap_x), top+row*(height+gap_y)
+            active = stage >= 3 or (stage >= 2 and i < min(count,3)) or (stage == 1 and i == 0)
+            node(i,x,y,width,height,active=active)
+
+    elif kind == "bars":
+        values = lesson.get("values", [])
+        max_value = max([1,*values])
+        scale = max_value*1.2
+        row_height = min(60, int((bottom-top-12*(count-1))/count))
+        for i,label in enumerate(labels):
+            y=top+i*(row_height+12)
+            ink = BLUE if (stage >= 3 or (stage >= 2 and i == 0)) else MUTED
+            text(d,(left,y+row_height/2),label,22,ink,"lm")
+            xbar=left+315
+            width_bar=670
+            d.rounded_rectangle((xbar,y+13,xbar+width_bar,y+row_height-13),radius=11,fill=PALE)
+            amount=values[i] if i<len(values) else 0
+            portion=progress if stage==2 and i==0 else (1 if stage>=3 or (stage>=2 and i>0) else .45)
+            fill_width=int(width_bar*min(1,amount/scale)*portion)
+            if fill_width>0:
+                d.rounded_rectangle((xbar,y+13,xbar+fill_width,y+row_height-13),radius=11,fill=BLUE if i==0 else TEAL)
+            shown=amount if not (stage==2 and i==0) else amount*progress
+            unit=lesson.get("unit","")
+            text(d,(xbar+width_bar+18,y+row_height/2),f"{shown:.1f}{unit}",21,NAVY,"lm")
+
+    else:
+        cols = 2 if count > 2 else count
+        rows = math.ceil(count/cols)
+        gap_x, gap_y = 28, 22
+        width = int((right-left-gap_x*(cols-1))/cols)
+        height = int((bottom-top-gap_y*(rows-1))/rows)
+        for i in range(count):
+            row,col=divmod(i,cols)
+            x,y=left+col*(width+gap_x),top+row*(height+gap_y)
+            active = stage >= 3 or (stage >= 2 and i < min(count,3)) or (stage == 1 and i == 0)
+            node(i,x,y,width,height,active=active)
+
+    if stage >= 3:
+        pill(d, 500, 220, "讀圖重點", fill="#D9F4F1", ink=TEAL, w=280)
+
+
 def wrap(draw, phrase, max_width, size=30):
     lines, line = [], ""
     for ch in phrase:
@@ -268,14 +374,21 @@ def frame(lesson_id, stage, progress, caption, video_progress):
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, 16, HEIGHT), fill=BLUE)
     d.rectangle((0, 0, WIDTH, 8), fill=TEAL)
-    text(d, (68, 33), "探索相關學科知識  /  中學入門", 22, BLUE)
+    text(d, (68, 33), f"探索相關學科知識  /  {DATA[lesson_id].get('levelLabel','中學入門')}", 22, BLUE)
     text(d, (68, 78), DATA[lesson_id]["title"], 48, NAVY)
     pill(d, 995, 37, DATA[lesson_id]["industry"], fill="#E1EEF9", ink=BLUE, w=215)
-    for i in range(4):
+    for i in range(len(DATA[lesson_id]["segments"])):
+        bar_count=len(DATA[lesson_id]["segments"])
+        bar_gap=12
+        bar_width=int((1142-bar_gap*(bar_count-1))/bar_count)
+        x=70+i*(bar_width+bar_gap)
         fill = BLUE if i <= stage else LINE
-        d.rounded_rectangle((70+i*287, 161, 334+i*287, 170), radius=5, fill=fill)
+        d.rounded_rectangle((x, 161, x+bar_width, 170), radius=5, fill=fill)
     box(d, (68, 191, 1211, 568), fill=WHITE, outline=LINE, radius=28, width=3)
-    DIAGRAMS[lesson_id](d, stage, progress)
+    if lesson_id in DIAGRAMS:
+        DIAGRAMS[lesson_id](d, stage, progress)
+    else:
+        diagram_generic(d,stage,progress,DATA[lesson_id])
     box(d, (69, 584, 1211, 700), fill=NAVY, outline=NAVY, radius=20, width=1)
     lines = wrap(d, caption, 1050, 30)
     if len(lines) > 2:
@@ -360,8 +473,55 @@ def render_one(lesson_id, lesson):
     print(f"{lesson_id}: {duration:.2f}s, {(OUT / f'{lesson_id}.mp4').stat().st_size/1024:.0f} KiB", flush=True)
 
 
+def render_slideshow_one(lesson_id, lesson):
+    """Render a lightweight animated four-scene video for lesson-data topics."""
+    spans, duration = make_audio_and_captions(lesson_id, lesson)
+    frame(lesson_id, 0, .7, lesson["segments"][0], 0).save(OUT / f"{lesson_id}.jpg", quality=86, optimize=True)
+    with tempfile.TemporaryDirectory(prefix="subject-video-frames-") as directory:
+        frame_paths=[]
+        for stage, segment in enumerate(lesson["segments"]):
+            image=frame(lesson_id,stage,.72,segment,(stage+1)/len(lesson["segments"]))
+            frame_path=Path(directory)/f"scene-{stage}.jpg"
+            image.save(frame_path,quality=88,optimize=True)
+            frame_paths.append(frame_path)
+
+        fps=12
+        command=["ffmpeg","-hide_banner","-loglevel","error","-y"]
+        for frame_path,(start,end) in zip(frame_paths,spans):
+            command += ["-loop","1","-framerate",str(fps),"-t",f"{end-start:.3f}","-i",str(frame_path)]
+        audio_index=len(frame_paths)
+        command += ["-i",str(ROOT/"audio"/f"{lesson_id}-complete.wav")]
+        filters=[]
+        labels=[]
+        for index in range(len(frame_paths)):
+            label=f"v{index}"
+            labels.append(f"[{label}]")
+            filters.append(
+                f"[{index}:v]zoompan=z='min(zoom+0.00015,1.035)':"
+                f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                f"d=1:s={WIDTH}x{HEIGHT}:fps={fps},settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p[{label}]"
+            )
+        filters.append(f"{''.join(labels)}concat=n={len(frame_paths)}:v=1:a=0[vout]")
+        command += [
+            "-filter_complex",";".join(filters),"-map","[vout]","-map",f"{audio_index}:a",
+            "-c:v","libx264","-preset","veryfast","-crf","28","-pix_fmt","yuv420p",
+            "-c:a","aac","-b:a","64k","-shortest","-movflags","+faststart",
+            str(OUT/f"{lesson_id}.mp4")
+        ]
+        result=subprocess.run(command,capture_output=True,text=True)
+        if result.returncode:
+            raise RuntimeError(f"FFmpeg failed for {lesson_id}: {result.stderr}")
+    print(f"{lesson_id}: {duration:.2f}s, {(OUT / f'{lesson_id}.mp4').stat().st_size/1024:.0f} KiB", flush=True)
+
+
 if __name__ == "__main__":
     import sys
-    requested = sys.argv[1:] or list(DATA)
+    args=sys.argv[1:]
+    if args and args[0].endswith('.json'):
+        DATA=json.loads(Path(args.pop(0)).read_text(encoding="utf-8"))
+    requested = args or list(DATA)
     for lesson_id in requested:
-        render_one(lesson_id, DATA[lesson_id])
+        if lesson_id in DIAGRAMS:
+            render_one(lesson_id, DATA[lesson_id])
+        else:
+            render_slideshow_one(lesson_id, DATA[lesson_id])

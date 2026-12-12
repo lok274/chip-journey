@@ -16,12 +16,14 @@ for (const file of ['data/subject-visuals-tech.js','data/subject-visuals-service
   vm.runInNewContext(fs.readFileSync(file,'utf8'), context, {filename:file});
 }
 vm.runInNewContext(fs.readFileSync('data/subject-videos.js','utf8'), context, {filename:'data/subject-videos.js'});
+vm.runInNewContext(fs.readFileSync('data/subject-videos-extended.js','utf8'), context, {filename:'data/subject-videos-extended.js'});
 for (const file of ['data/subject-experiments-tech.js','data/subject-experiments-services.js','data/subject-experiments-public.js']) {
   vm.runInNewContext(fs.readFileSync(file,'utf8'), context, {filename:file});
 }
 const subjects = context.window.IndustrySubjects;
 const visuals = context.window.SubjectVisuals;
 const videos = context.window.SubjectVideos;
+const extendedVideos = context.window.SubjectVideosByLesson;
 const experiments = context.window.SubjectExperiments;
 const videoTopics = {
   software:'指令與順序', cybersecurity:'帳戶與驗證', networks:'資料與封包', fintech:'付款流程',
@@ -38,6 +40,7 @@ const videoTopics = {
 assert.deepEqual(Object.keys(subjects).sort(), manifest.map(item => item.id).sort());
 assert.deepEqual(Object.keys(visuals).sort(), manifest.map(item => item.id).sort());
 assert.deepEqual(Object.keys(videos).sort(), manifest.map(item => item.id).sort());
+assert.equal(Object.keys(extendedVideos).length,518,'應有 518 節新增原創影片');
 assert.deepEqual(Object.keys(experiments).sort(), manifest.map(item => item.id).sort());
 assert.equal(Object.values(videos).filter(record => record.type === 'local').length,7);
 for (const [industry, topic] of Object.entries(videoTopics)) {
@@ -56,6 +59,27 @@ for (const [industry, topic] of Object.entries(videoTopics)) {
     assert.ok(record.guide?.length >= 10,`${industry}: 英語片欠缺繁體中文導讀`);
   }
 }
+function lessonVideo(industryId, level, subjectIndex) {
+  return extendedVideos[`${industryId}:${level}:${subjectIndex}`]
+    || (videos[industryId]?.level === level && videos[industryId]?.subjectIndex === subjectIndex ? videos[industryId] : null);
+}
+let lessonVideoCount=0;
+for(const industry of manifest) for(const [subjectIndex,subject] of subjects[industry.id].subjects.entries()) for(const level of levels) {
+  const record=lessonVideo(industry.id,level,subjectIndex);
+  const lesson=subject.levels[level];
+  assert.ok(record,`${industry.id}/${level}/${subjectIndex}: 缺少影片介紹`);
+  assert.equal(record.level,level,`${industry.id}/${level}/${subjectIndex}: 影片程度不符`);
+  assert.equal(record.subjectIndex,subjectIndex,`${industry.id}/${level}/${subjectIndex}: 影片學科不符`);
+  for(const field of ['title','publisher','language','captionsLabel','focus','before','after','verifiedOn']) assert.ok(record[field]?.trim(),`${industry.id}/${level}/${subjectIndex}: 影片缺少 ${field}`);
+  if(record.type==='local') {
+    for(const field of ['src','poster','captions']) assert.ok(fs.existsSync(record[field]),`${industry.id}/${level}/${subjectIndex}: 缺少 ${field}`);
+    assert.ok(record.duration?.trim(),`${industry.id}/${level}/${subjectIndex}: 缺少片長`);
+    assert.ok(fs.readFileSync(record.captions,'utf8').startsWith('WEBVTT'),`${industry.id}/${level}/${subjectIndex}: 字幕格式錯誤`);
+    assert.ok(record.transcript?.length>=40,`${industry.id}/${level}/${subjectIndex}: 缺少影片逐字稿`);
+  } else assert.match(record.url,/^https:\/\//,`${industry.id}/${level}/${subjectIndex}: 外部影片缺少來源網址`);
+  lessonVideoCount++;
+}
+assert.equal(lessonVideoCount,555,'每節只能對應一段影片介紹');
 for (const industry of manifest) {
   const id = industry.id, experiment = experiments[id], lesson = subjects[id].subjects[experiment.subjectIndex]?.levels.basic;
   const visual = visuals[id].basic[experiment.subjectIndex];
@@ -125,7 +149,7 @@ for (const el of parsedPage.querySelectorAll('script[src],link[rel="stylesheet"]
   const asset=(el.getAttribute('src') || el.getAttribute('href')).split('?')[0];
   assert.ok(fs.existsSync(asset),`學科頁缺少資源：${asset}`);
 }
-for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js','data/subjects-extra.js','data/subject-visuals-tech.js','data/subject-visuals-services.js','data/subject-visuals-public.js','data/subject-videos.js','data/subject-experiments-tech.js','data/subject-experiments-services.js','data/subject-experiments-public.js','modules/subject-media.js','modules/subject-experiments.js','modules/subject-exploration.js']) {
+for (const asset of ['data/subjects-tech.js','data/subjects-industry.js','data/subjects-services.js','data/subjects-extra.js','data/subject-visuals-tech.js','data/subject-visuals-services.js','data/subject-visuals-public.js','data/subject-videos.js','data/subject-videos-extended.js','data/subject-experiments-tech.js','data/subject-experiments-services.js','data/subject-experiments-public.js','modules/subject-media.js','modules/subject-experiments.js','modules/subject-exploration.js']) {
   assert.ok(pageScripts.indexOf(asset) >= 0 && pageScripts.indexOf(asset) < pageScripts.indexOf('subjects-app.js'), `學科資料載入次序不正確：${asset}`);
 }
 parser.window.close();
@@ -134,6 +158,7 @@ async function view(industry, level, failFetch = false) {
   dom.window.IndustrySubjects = subjects;
   dom.window.SubjectVisuals = visuals;
   dom.window.SubjectVideos = videos;
+  dom.window.SubjectVideosByLesson = extendedVideos;
   dom.window.SubjectExperiments = experiments;
   dom.window.fetch = async () => failFetch ? {ok:false} : {ok:true,json:async () => manifest};
   dom.window.eval(readingMap);
@@ -186,7 +211,7 @@ async function view(industry, level, failFetch = false) {
       assert.equal(doc.querySelectorAll('.subject-card').length,3,`${industry.id}/${level}: 卡片未顯示`);
       assert.equal(doc.querySelectorAll('.subject-concept-figure').length,3,`${industry.id}/${level}: 課節圖解未顯示`);
       assert.equal(doc.querySelectorAll('.subject-experiment-stage').length, level === 'basic' ? 1 : 0, `${industry.id}/${level}: 實驗數量錯誤`);
-      assert.equal(doc.querySelectorAll('.subject-video').length,level === 'basic' ? 1 : 0,`${industry.id}/${level}: 影片數量錯誤`);
+      assert.equal(doc.querySelectorAll('.subject-video').length,3,`${industry.id}/${level}: 每科應有一段影片介紹`);
       assert.deepEqual([...doc.querySelectorAll('#reading-map .reading-map-grid a')].map(link => link.hash), ['#subject-1','#subject-2','#subject-3']);
       assert.equal(doc.querySelectorAll('#reading-map .subject-thumbnail svg[aria-hidden="true"]').length,3,`${industry.id}/${level}: 學科圖解缺失`);
       if (industry.id === 'solar' && level === 'basic') {
@@ -212,6 +237,7 @@ async function view(industry, level, failFetch = false) {
         }
         assert.ok(card.querySelector('.subject-concept-caption')?.textContent.includes(visuals[industry.id][level][index].caption),`${industry.id}/${level}: 缺少讀圖重點`);
         for (const field of fields) assert.ok(card.textContent.includes(lesson[field]),`${industry.id}/${level}: ${field} 沒有呈現`);
+        assert.equal(card.querySelectorAll('.subject-video').length,1,`${industry.id}/${level}/${index}: 缺少課節影片`);
         const details = card.querySelector('.subject-exercise details');
         assert.equal(details.open,false);
         details.querySelector('summary').click();
