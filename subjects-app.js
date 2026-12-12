@@ -92,6 +92,54 @@
     return null;
   }
 
+  function renderDeepDive(record) {
+    const details = element('details', null, 'subject-deep-dive');
+    details.append(element('summary', `再深入一步：${record.title}`));
+    const content = element('div', null, 'subject-deep-dive-content');
+    const goal = element('p', null, 'subject-deep-dive-goal');
+    goal.append(element('strong', '本節目標：'), document.createTextNode(record.goal));
+    content.append(goal);
+    content.append(element('h4', '核心推理'));
+    const steps = element('ol');
+    for (const step of record.steps) {
+      const item = element('li');
+      item.append(element('strong', `${step.label}：`), document.createTextNode(step.text));
+      steps.append(item);
+    }
+    content.append(steps);
+    const model = element('figure', null, 'subject-deep-dive-model');
+    model.append(element('figcaption', record.model.label));
+    model.append(element('p', record.model.expression, 'subject-deep-dive-formula'));
+    model.append(element('p', record.model.explanation));
+    content.append(model);
+    const application = element('p', null, 'subject-deep-dive-application');
+    application.append(element('strong', '產業工程連結：'), document.createTextNode(record.application));
+    content.append(application);
+    const misconception = element('p', null, 'subject-deep-dive-misconception');
+    misconception.append(element('strong', '常見誤解：'), document.createTextNode(record.misconception.claim + ' ' + record.misconception.correction));
+    content.append(misconception);
+    content.append(element('h4', '換個情境試一試'));
+    content.append(element('p', record.question));
+    const answer = element('details', null, 'subject-deep-dive-answer');
+    answer.append(element('summary', '查看答案與推理'));
+    answer.append(element('p', record.answer));
+    content.append(answer);
+    content.append(element('h4', '院校及標準機構參考資料'));
+    const sources = element('ul', null, 'subject-deep-dive-sources');
+    for (const source of record.sources) {
+      const item = element('li');
+      const anchor = link(source.label, source.url);
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      item.append(anchor);
+      sources.append(item);
+    }
+    content.append(sources);
+    if (record.nextStep) content.append(link(record.nextStep.label, record.nextStep.href, 'subject-deep-dive-next'));
+    details.append(content);
+    return details;
+  }
+
   async function render() {
     try {
       const response = await fetch('data/industries.json?v=home-20261207');
@@ -200,6 +248,8 @@
           const video = window.SubjectMedia?.video(videoRecord, visualData);
           if (video) card.append(video);
         }
+        const deepDive = window.SubjectDeepDives?.[`${industryId}:${selected.id}:${index}`];
+        if (deepDive) card.append(renderDeepDive(deepDive));
         const example = element('div', null, 'subject-example');
         example.append(element('h4', '一步一步看例子'));
         const visual = workedVisual(item.lesson.topic);
